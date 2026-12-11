@@ -1,13 +1,13 @@
 ---
-version: 1.2.1
-last_updated: 2026-07-26
+version: 1.5.0
+last_updated: 2026-12-11
 ---
 
 # Lumina Framework Roadmap
 
-**Version:** 1.2.1
+**Version:** 1.5.0
 **Status:** Active
-**Last updated:** 2026-07-26
+**Last updated:** 2026-12-11
 
 ---
 
@@ -19,6 +19,123 @@ acceptance criteria.
 
 Slices are numbered sequentially. Each slice is documented in its own file
 under `docs/roadmap/slices/` and delivered as a focused PR.
+
+---
+
+## Framework Restoration: Current Priority
+
+Restore and validate the domain-independent Framework before resuming Lumina
+Biz application work. Lumina Biz owns business packs, modules, applications,
+and capability servers; it consumes the Framework rather than adding vertical
+logic to the core. Lumina Dev owns software-development orchestration.
+The [slice index](#slice-index) retains existing work and status records; it
+does not set the restoration order or establish readiness.
+
+### Baseline and evidence
+
+The starting point is Framework `origin/main` at `b14805e`. That revision
+includes the [Slice 31 connector routing core](https://github.com/fractalsense-ai/lumina-framework/pull/93);
+deterministic connector resolution is not execution authority or evidence of
+MCP interoperability.
+
+The three candidate patches are available for review. Their starting file
+fingerprints match `b14805e` or the expected output of an earlier patch, not
+the local Slice 51 feature tip as a set. That establishes compatibility with
+this baseline, not the exact source commit. None was applied or runtime-tested.
+These patch labels do not refer to numbered slices 01–03 below.
+
+| Candidate | Verified so far | Review before integration |
+|---|---|---|
+| 01. Scoped glossary routing | Passes a standalone `git apply --check` on the Framework baseline. | Confirm routing stays within Tool Token scope and that removing invariant and prerequisite entries from the discovery index does not remove behavior other consumers still need. |
+| 02. HMVC foundations | Passes a standalone `git apply --check` on the Framework baseline. | Confirm the module glossary reader is only called after authorization; pack-layout validation is not authorization. |
+| 03. Selective activation | Not standalone: expected starting fingerprints match outputs from both 01 and 02. The full stack was not applied. | Verify authorization before activation on each entry path and reject malformed request bodies instead of passing an empty body to handlers. |
+
+### Infrastructure adoption review
+
+Use maintained, specialized infrastructure where it removes duplicated
+mechanics without moving Lumina's operational rules into a dependency. This is
+a staged evaluation, not a commitment to add every technology. Keep the
+default deployment suitable for a business-owned workstation; add services
+only when a demonstrated requirement justifies their operational cost.
+
+| Responsibility | Existing or standard option | Direction and adoption trigger |
+|---|---|---|
+| Repository-managed document revisions | Git | Adopt as the revision source during restoration. Inventory every `MANIFEST.yaml` consumer before retiring document hashes. Keep execution and audit-chain evidence separate from source revision tracking. |
+| External capability interface | MCP | Prefer MCP for tools and supporting information scoped by business category. Packs retain contracts and operational rules, and reference capabilities rather than duplicating tool implementations. Prove backend substitution without core changes. |
+| Structural validation | Pydantic and JSON Schema | Both are already present in the dependency/codebase. Review overlap as contracts are restored; use them for structure and types, while Lumina owns domain validity and progression rules. |
+| Dependency ordering | Python `graphlib` | Evaluate when restoring multi-operation execution. Replace custom ordering only if it preserves the required validation, error reporting, and deterministic behavior. |
+| Authorization policy | Tool Token; evaluate OPA | Implement token-scoped enforcement first. Keep identity, scope, and policy decisions distinct from domain physics and invariants. Add OPA only if policy complexity or deployment needs justify it. |
+| Authentication | Existing identity provider / OpenID Connect; maintained token libraries | Audit current authentication and token handling during the Tool Token phase. Prefer standards-based provider integration where required; do not make an external identity service mandatory for local deployments. |
+| Workflow persistence | Existing lightweight persistence; evaluate Temporal | Keep the workstation-friendly path. Evaluate Temporal only if durable, distributed workflow requirements cannot be met by the existing persistence and checkpoint model. |
+| Event delivery | Existing in-process log bus; evaluate NATS/JetStream | Keep in-process dispatch for single-process deployments. Consider NATS only when cross-process or distributed delivery, persistence, or replay is a real requirement. |
+| Exact-term retrieval | SQLite FTS5 | Evaluate during knowledge restoration for scoped lexical retrieval; it complements rather than replaces source-of-truth data or semantic routing. |
+| Semantic retrieval | Existing NumPy vector store; evaluate FAISS or an embedded alternative | Keep the current implementation until representative benchmarks show a scale or performance gap. Any replacement must preserve retrieval scoping and lazy activation. |
+| Observability | OpenTelemetry | Evaluate during performance benchmarking for standard traces and metrics. It complements, and does not replace, Lumina's structured execution evidence and integrity checks. |
+| Mathematical computation | SymPy, NumPy, SciPy as appropriate | Use established libraries for supported calculations when needed. Lumina retains the domain-specific constraints, inputs, and validation of results. |
+| Inference serving | Deployment-selected provider (for example, vLLM) | Keep serving/runtime selection outside the core. Lumina owns model selection and invocation policy, not a mandatory inference server. |
+
+### Restoration sequence
+
+| Phase | Work | Evidence required to exit |
+|---|---|---|
+| 1. Establish the baseline | Review the three candidate diffs against Framework main, inventory existing runtime and test coverage, and reconcile overlapping slice status. | Pin the baseline commit and test results. For each patch, record what already exists and what needs integration or replacement. |
+| 2. Restore scoped packs and routing | Integrate only the missing behavior from the earlier patches: scoped glossary routing, declarative HMVC pack/module contracts, and selective activation. Authenticate the actor and mint a Tool Token before spaCy triage and MiniLM glossary routing. | Route to the right pack and module without loading unrelated knowledge, modules, or capabilities. Ambiguity must not broaden access; selection never grants authority. |
+| 3. Separate knowledge versioning from runtime evidence | Use Git as the revision source for repository-managed knowledge and configuration. Activate pack/module libraries lazily and invalidate only affected index scopes. Retire redundant document-version tracking only after its consumers are accounted for. | A knowledge change refreshes affected scopes without a full rebuild. Source revisions remain distinct from execution evidence; this roadmap change does not remove current integrity checks. |
+| 4. Standardize governed capabilities | Use MCP as the preferred external interface. Packs declare capability references rather than duplicate native tools; cross-domain calls use the owning domain's API. External systems remain authoritative for their data, with Frappe/ERPNext optional. | Swap a compatible MCP backend without modifying core orchestration. Denied capabilities are absent from generated context and rejected at execution; connector discovery alone never authorizes invocation. |
+| 5. Restore invariant-driven PPA | Use standing orders, current state, and invariant requirements to resolve what an operation still needs. Execute established workflows deterministically. Build a just-in-time Prompt Packet Assembly (PPA) payload only when inference is needed, with relevant knowledge and Tool Token-authorized capabilities. | An established workflow makes zero reasoning-model calls. An inference-required turn excludes unrelated context and unauthorized tools. Missing required evidence prevents progression. |
+| 6. Complete bounded execution and governance | Resolve dependencies across operations in a turn, validate intermediate results, and persist resumable state and structured execution evidence outside models. Keep transactional state in the owning system of record and SOPs/playbooks in institutional memory; never store raw chat there. | Resume an interrupted workflow without model memory. Verify dependency order, denial of unauthorized reads/actions/transitions, and trace integrity independently of model assertions. |
+| 7. Validate across domains | Run representative education (algebra assessment), food service (forecasting and production planning), and automotive (estimates and repair workflow) scenarios through the same core. Prefer local execution where practical and authorize any external inference. | All three scenarios pass without domain-specific core edits. Record commands, outcomes, and performance baselines before approving the Lumina Biz handoff. |
+
+### Restoration workstreams
+
+Deliver the phases through focused workstreams. Each workstream starts from the
+current Framework main, lands in small reviewable PRs, and records the commands
+and results that satisfy its exit evidence. A workstream may begin in parallel
+only when its listed dependencies are satisfied.
+
+| Workstream | Phases | Depends on | First deliverable | Done when |
+|---|---|---|---|---|
+| WS0. Baseline and governance | 1 | — | Merge this roadmap update and record the baseline test and demo results. | Restoration work has a pinned baseline, reconciled branch source, and repeatable validation commands. |
+| WS1. Framework boundary cleanup | 1–2 | WS0 | Add a boundary test that fails when `src/` references a vertical pack path or vertical-specific vocabulary, with an allowlist of current violations. | `model-packs/` contains only `system` and `template`; `src/` loads no vertical pack by path; actor roles, escalation targets, and subject fields come from pack physics rather than core constants; core tests use neutral fixtures. |
+| WS2. Scoped routing and HMVC | 2 | WS1 | Integrate candidate patch 01 with discovery-index regressions checked. | Routing selects the correct pack and module without broad loading; patch 02 and 03 concerns are resolved before their behavior lands. |
+| WS3. Actor authority and Tool Token | 2, 4–6 | WS1 | Define the Tool Token contract and a minimal fixture-backed issuance and validation path. | Authority constrains routing, retrieval, prompt context, and capability execution; current token handling has been reviewed against maintained standards. |
+| WS4. Knowledge revisions and retrieval | 3 | WS2 | Inventory `MANIFEST.yaml` consumers and identify Git revision inputs. | Repository revisions drive scoped refresh, integrity responsibilities are preserved, and FTS5 is adopted or rejected based on evaluation. |
+| WS5. Governed MCP capabilities | 4 | WS2, WS3 | Add capability references and one fixture-backed business-category MCP server. | One compatible backend can be swapped without core changes, and unauthorized capabilities are absent from context and rejected on execution. |
+| WS6. Invariant-driven PPA and execution | 5–6 | WS2, WS3 | Trace existing PPA, standing-order, invariant, and multi-task paths against the restoration exit evidence. | Deterministic workflows avoid inference, required evidence gates progress, and interrupted work resumes from persisted state. |
+| WS7. Cross-domain validation and benchmarks | 7 | WS4, WS5, WS6 | Define representative scenarios, metrics, and budgets. | Education, food service, and automotive scenarios pass on a pinned revision with published evidence for the Lumina Biz gate. Scenario packs are supplied as external fixtures or by consuming projects, not shipped in Framework `model-packs/`. |
+
+Start with WS0, then WS1. The education, agriculture, assistant,
+coding-agent, and business-ops packs were learning and experimental verticals;
+preserve their history with a Git tag before removal, then remove them from the
+Framework. WS1 removes the core's dependence on them before routing work
+changes behavior. Begin WS3 contract work once WS1 lands, so later routing,
+MCP, and PPA changes use the same authority model.
+
+#### WS1 scope decisions
+
+| Item | Decision |
+|---|---|
+| Vertical pack history | Tag the pre-removal state as `archive/learning-verticals-2026-12`, then remove `education`, `agriculture`, `assistant`, and `coding-agent` from `model-packs/`. |
+| `business-ops` pack | Remove from the Framework. Lumina Biz holds its copy. Core routes that hardcode its thread-routing and decision-precedent policies are removed rather than generalized. |
+| Journal and affect processing | Keep as a generic pack-declared hook. The core invokes an NLP pre-interpreter only when the active pack declares one; it never imports a pack file by path. |
+| Holodeck | Rename to **Physics Sandbox** (`/api/sandbox/simulate`, `sandbox-{uuid}` session IDs) with no deprecated alias. Remove the `holodeck` flag from `/api/chat`; the sandbox endpoint is the only path that may bypass inspection denial, and only against ephemeral sandbox physics. |
+| Default domain | `system` becomes the default and unauthenticated domain; `template` stays as the authoring scaffold. |
+### Lumina Biz resume gate
+
+Lumina Biz application work stays paused until the restoration exit criteria
+are demonstrated on a pinned Framework revision. Publish repeatable evidence,
+including packet token counts as unrelated knowledge grows, reasoning call
+counts, capability discovery and module activation costs, model memory, index
+refresh scope, and deterministic workflow latency. Set measurable budgets
+against the baseline rather than assuming improvement. Missing evidence or a
+failed gate keeps the handoff closed.
+
+Terms in the restoration brief are not automatically new contracts. In
+particular, its Domain–State–Action terminology differs from the current
+[Domain–State–Actor contract](../7-concepts/dsa-framework.md). Resolve that
+terminology during baseline reconciliation; do not silently rename the
+existing contract. Capability registry, invariant-state, and multi-operation
+schemas likewise require review before implementation.
 
 ---
 
@@ -68,10 +185,9 @@ under `docs/roadmap/slices/` and delivered as a focused PR.
 ## Alignment Note
 
 Slice 1 preserved the initial follow-up roadmap as the planning record at that
-time. This index is the active discoverability surface for the implementation
-sequence that actually followed. When the two differ, use this index for current
-slice ordering and use Slice 1 for the authoritative framework-boundary
-invariants it established.
+time. This index is the discoverability surface for the implementation
+sequence that followed. Use the restoration sequence above to prioritize new
+work and Slice 1 for the framework-boundary invariants it established.
 
 ---
 
