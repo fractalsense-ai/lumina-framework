@@ -1,1 +1,0 @@
-"""Deterministic, scope-safe decision precedent evaluation."""

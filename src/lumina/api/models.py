@@ -11,7 +11,6 @@ from pydantic import BaseModel, Field
 
 class ChatRequest(BaseModel):
     session_id: str | None = None
-    thread_id: str | None = None
     message: str
     deterministic_response: bool = False
     turn_data_override: dict[str, Any] | None = None
@@ -39,78 +38,6 @@ class ChatResponse(BaseModel):
     transcript_seal: str | None = None
     transcript_seal_metadata: dict[str, Any] | None = None
     transcript_snapshot: list[dict[str, Any]] | None = None
-
-
-# ── Thread routing ───────────────────────────────────────────
-
-class ThreadRoutingPreflightRequest(BaseModel):
-    message: str = Field(min_length=1)
-    active_thread_id: str | None = None
-    session_id: str | None = None
-
-
-class ThreadRoutingCandidateResponse(BaseModel):
-    thread_id: str
-    summary_record_id: str
-    score: float
-
-
-class ThreadRoutingPreflightResponse(BaseModel):
-    decision_id: str
-    organization_id: str
-    site_id: str
-    actor_id: str
-    decision: str
-    thread_id: str
-    source_thread_id: str | None = None
-    policy_version: int
-    confidence: float
-    rationale_code: str
-    operator_confirmation_required: bool
-    operator_override: bool = False
-    candidates: list[ThreadRoutingCandidateResponse]
-
-
-class ThreadRoutingConfirmationRequest(BaseModel):
-    action: str = "accept"
-
-
-class ThreadRoutingConfirmationResponse(BaseModel):
-    application_id: str
-    decision_id: str
-    thread_id: str
-    source_thread_id: str | None = None
-    decision: str
-    operator_override: bool
-    session_id: str
-
-
-# ── Decision precedent ───────────────────────────────────────
-
-class DecisionPrecedentPreflightRequest(BaseModel):
-    message: str = Field(min_length=1)
-    risk_class: str = Field(min_length=1)
-    session_id: str | None = None
-
-
-class DecisionPrecedentPreflightResponse(BaseModel):
-    confidence_record_id: str
-    organization_id: str
-    site_id: str
-    actor_id: str
-    policy_version: int
-    risk_class: str
-    final_score: float
-    tier: str
-    rationale_codes: list[str]
-    confirmation_required: bool
-    escalation_record_id: str | None = None
-
-
-class DecisionPrecedentConfirmationResponse(BaseModel):
-    confirmation_id: str
-    confidence_record_id: str
-    tier: str
 
 
 # ── Physics Sandbox ──────────────────────────────────────────
