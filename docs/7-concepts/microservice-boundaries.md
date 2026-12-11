@@ -181,7 +181,7 @@ service is mounted on the **gateway** (the former `server.py`) so a single
 | Attribute | Value |
 |-----------|-------|
 | **Package** | `src/lumina/services/core/` (or remains at `src/lumina/api/`) |
-| **Owns** | chat/session lifecycle, LLM orchestration, tool execution, health, consent, holodeck simulation, domain info |
+| **Owns** | chat/session lifecycle, LLM orchestration, tool execution, health, consent, physics sandbox simulation, domain info |
 | **Persistence** | session containers, chat transcripts, consent records |
 | **Internal** | `session.py`, `processing.py`, domain-declared route mounting |
 
@@ -196,10 +196,10 @@ service is mounted on the **gateway** (the former `server.py`) so a single
 | GET | `/api/domain-info` | any | Domain detail |
 | POST | `/api/tool/{tool_id}` | user | Execute tool |
 | POST | `/api/consent/accept` | user | Record consent |
-| POST | `/api/holodeck/simulate` | user (root/da) | Run simulation |
+| POST | `/api/sandbox/simulate` | user (root/da) | Run simulation |
 | GET | `/api/panels/{panel_id}` | user | Panel data |
 
-**Source routes:** `routes/chat.py`, `routes/system.py`, `routes/consent.py`, `routes/holodeck.py`, `routes/panels.py`
+**Source routes:** `routes/chat.py`, `routes/system.py`, `routes/consent.py`, `routes/sandbox.py`, `routes/panels.py`
 
 ---
 

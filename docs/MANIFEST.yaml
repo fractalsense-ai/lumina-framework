@@ -1,5 +1,5 @@
 schema_version: 1.0.0
-last_updated: 2026-07-26
+last_updated: 2026-12-11
 artifacts:
 - path: docs/5-standards/manifest-regen-policy.md
   type: doc
@@ -308,14 +308,14 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-06-15
-  sha256: 9af6bee777b4c88fdace607f70d713070c691926ca5c567471872843fbb3a9c0
+  sha256: 53413f439def60593ddaa7689965768f40286257d31e9180087943b42066b117
 - path: docs/2-syscalls/lumina-api-server.md
   type: doc
   section: 2
   doc_version: 1.4.0
   status: active
   last_updated: 2026-06-15
-  sha256: 9613ca9dcca631d25a2f4163c5d59831bc94f1a7ec84234a48beb4afd6b08c89
+  sha256: 0fdd2fa5ff0500681acba01fc68a1bbdef65154df37521503f741b3d3b3cf443
 - path: docs/3-functions/README.md
   type: doc
   section: 3
@@ -420,7 +420,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-18
-  sha256: ab1568fb019bdb12c4f908b52946524058fd8df987d0c583a024bedad19db679
+  sha256: 0bf90d73728ee6553020927cc5521781ef922c0a8b7b5e35ec91e9c7395e3f5f
 - path: docs/7-concepts/context-is-not-conversation.md
   type: doc
   section: 7
@@ -518,7 +518,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-11
-  sha256: ca69fe01e3e9571c561f9631f074f83358ca4c6f290b1a8f0f6f10798d99b101
+  sha256: b091961772db09443d7eb24b0bc75719e928474f700e929d1aea631774f3ef69
 - path: docs/8-admin/daemon-batch-processing.md
   type: doc
   section: 8
@@ -723,13 +723,13 @@ artifacts:
   status: active
   last_updated: 2026-03-28
   sha256: eadb943bae2b896dc1a8ee18f6b5e49776cccc91ecd6c0b492136952154a5980
-- path: docs/7-concepts/holodeck-physics-sandbox.md
+- path: docs/7-concepts/physics-sandbox.md
   type: doc
   section: 7
-  doc_version: 1.0.0
+  doc_version: 2.0.0
   status: active
-  last_updated: 2026-03-28
-  sha256: b5633f41a533f012483beeea8087af57897e6d3c3526148928d6df2c7772a9df
+  last_updated: 2026-12-11
+  sha256: 2c9816494ab67718ed1f560878f9abb65d1bd9e1ca26d6e99ce9b8cd875c2aed
 - path: docs/7-concepts/authoring-a-domain-pack.md
   type: doc
   section: 7

@@ -118,7 +118,7 @@ def check_turn_0(
     runtime: dict[str, Any],
     resolved_domain_id: str,
     system_prompt: str,
-    holodeck: bool,
+    sandbox_mode: bool,
     deterministic_response: bool,
     active_mod: dict[str, Any],
     session_containers: dict,
@@ -140,7 +140,7 @@ def check_turn_0(
     has_equation = t0_fn(
         session=session,
         current_task=current_task,
-        holodeck=holodeck,
+        sandbox_mode=sandbox_mode,
         deterministic_response=deterministic_response,
     )
     if not has_equation:
@@ -177,7 +177,7 @@ def check_turn_0(
         )
 
     seal, seal_meta, transcript = compute_seal_fn(
-        session_id, session, resolved_domain_id, user, holodeck,
+        session_id, session, resolved_domain_id, user, sandbox_mode,
     )
 
     result: dict[str, Any] = {
@@ -204,7 +204,7 @@ def check_turn_0(
 def resolve_greeting_eligible(
     session: dict[str, Any],
     domain_physics: dict[str, Any],
-    holodeck: bool,
+    sandbox_mode: bool,
     deterministic_response: bool,
     has_equation: bool,
 ) -> bool:
@@ -213,7 +213,7 @@ def resolve_greeting_eligible(
     return (
         session.get("turn_count", 0) == 0
         and not has_equation
-        and not holodeck
+        and not sandbox_mode
         and not deterministic_response
         and isinstance(greeting_cfg, dict)
         and greeting_cfg.get("enabled") is True
@@ -231,7 +231,7 @@ def check_greeting(
     system_prompt: str,
     session_containers: dict,
     user: dict[str, Any] | None,
-    holodeck: bool,
+    sandbox_mode: bool,
     *,
     slm_available_fn,
     compute_seal_fn,
@@ -283,7 +283,7 @@ def check_greeting(
         )
 
     seal, seal_meta, transcript = compute_seal_fn(
-        session_id, session, resolved_domain_id, user, holodeck,
+        session_id, session, resolved_domain_id, user, sandbox_mode,
     )
 
     result: dict[str, Any] = {

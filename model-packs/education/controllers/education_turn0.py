@@ -21,10 +21,10 @@ def education_turn0_check(
     *,
     session: dict[str, Any],
     current_task: dict[str, Any],
-    holodeck: bool,
+    sandbox_mode: bool,
     deterministic_response: bool,
 ) -> bool:
     """Return True if this turn qualifies for turn-0 equation presentation."""
     _turn_count = session.get("turn_count", 0)
     _has_equation = isinstance(current_task, dict) and bool(current_task.get("equation"))
-    return _turn_count == 0 and _has_equation and not holodeck and not deterministic_response
+    return _turn_count == 0 and _has_equation and not sandbox_mode and not deterministic_response

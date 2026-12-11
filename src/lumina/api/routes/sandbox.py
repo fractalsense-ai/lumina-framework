@@ -1,4 +1,4 @@
-"""POST /api/holodeck/simulate — physics sandbox for staged changes.
+"""POST /api/sandbox/simulate — physics sandbox for staged changes.
 
 Allows domain authorities and root to run test messages through the full
 D.S.A. pipeline using *proposed* physics (from a HITL staged command or
@@ -20,7 +20,7 @@ from starlette.concurrency import run_in_threadpool
 
 from lumina.api import config as _cfg
 from lumina.api.middleware import _bearer_scheme, get_current_user
-from lumina.api.models import HolodeckSimulateRequest, HolodeckSimulateResponse
+from lumina.api.models import SandboxSimulateRequest, SandboxSimulateResponse
 from lumina.api.processing import process_message
 from lumina.api.session import _session_containers
 from lumina.core.domain_registry import DomainNotFoundError
@@ -30,7 +30,7 @@ log = logging.getLogger("lumina-api")
 
 router = APIRouter()
 
-_HOLODECK_ROLES = frozenset({"root", "admin"})
+_SANDBOX_ROLES = frozenset({"root", "admin"})
 
 
 def _canonical_hash(obj: dict[str, Any]) -> str:
@@ -113,19 +113,19 @@ def _resolve_staged_physics_updates(staged_id: str) -> dict[str, Any]:
     raise HTTPException(status_code=404, detail=f"Staged entry not found: {staged_id}")
 
 
-@router.post("/api/holodeck/simulate", response_model=HolodeckSimulateResponse)
-async def holodeck_simulate(
-    req: HolodeckSimulateRequest,
+@router.post("/api/sandbox/simulate", response_model=SandboxSimulateResponse)
+async def sandbox_simulate(
+    req: SandboxSimulateRequest,
     credentials: HTTPAuthorizationCredentials = Depends(_bearer_scheme),
-) -> HolodeckSimulateResponse:
+) -> SandboxSimulateResponse:
     """Run a test message through the pipeline with proposed physics changes."""
 
     # ── Auth ──
     user = await get_current_user(credentials)
-    if user is None or user.get("role") not in _HOLODECK_ROLES:
+    if user is None or user.get("role") not in _SANDBOX_ROLES:
         raise HTTPException(
             status_code=403,
-            detail="Holodeck simulation is restricted to root and admin roles.",
+            detail="Sandbox simulation is restricted to root and admin roles.",
         )
 
     # ── Domain authority scope check ──
@@ -173,7 +173,7 @@ async def holodeck_simulate(
     physics_diff = _compute_physics_diff(live_physics, sandbox_physics)
 
     # ── Ephemeral sandbox session ──
-    sandbox_session_id = f"holodeck-{uuid.uuid4()}"
+    sandbox_session_id = f"sandbox-{uuid.uuid4()}"
 
     try:
         result = await run_in_threadpool(
@@ -184,10 +184,7 @@ async def holodeck_simulate(
             req.deterministic_response,
             resolved_domain_id,
             user,
-            None,   # model_id
-            None,   # model_version
-            True,   # holodeck
-            sandbox_physics,
+            physics_sandbox=sandbox_physics,
         )
     except DomainNotFoundError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -197,7 +194,7 @@ async def holodeck_simulate(
         # Tear down ephemeral session — no persistence needed
         _session_containers.pop(sandbox_session_id, None)
 
-    return HolodeckSimulateResponse(
+    return SandboxSimulateResponse(
         session_id=sandbox_session_id,
         response=result.get("response", ""),
         action=result.get("action", ""),

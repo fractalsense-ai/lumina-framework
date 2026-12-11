@@ -1,4 +1,4 @@
-"""Response assembly: escalation cards, holodeck data, result dict.
+"""Response assembly: escalation cards, sandbox_mode data, result dict.
 
 See also:
     docs/7-concepts/zero-trust-architecture.md
@@ -76,10 +76,10 @@ def build_escalation_content(
 
 
 # ---------------------------------------------------------------------------
-# Holodeck evidence attachment
+# Sandbox evidence attachment
 # ---------------------------------------------------------------------------
 
-def attach_holodeck_data(
+def attach_sandbox_evidence(
     result: dict[str, Any],
     orchestrator: Any,
     turn_data: dict[str, Any],
@@ -87,7 +87,7 @@ def attach_holodeck_data(
     world_sim_theme: dict[str, Any],
     mud_world_state: dict[str, Any],
 ) -> dict[str, Any]:
-    """Attach raw structured holodeck evidence to the result dict.
+    """Attach raw structured sandbox_mode evidence to the result dict.
 
     Mutates and returns *result*.
     """
@@ -101,7 +101,7 @@ def attach_holodeck_data(
     else:
         state_snap = {}
 
-    holodeck_data: dict[str, Any] = {
+    sandbox_data: dict[str, Any] = {
         "state_snapshot": state_snap,
         "inspection_result": inspection_result.to_dict(),
         "invariant_checks": inspection_result.invariant_results,
@@ -112,7 +112,7 @@ def attach_holodeck_data(
 
     if result.get("structured_content") is None:
         result["structured_content"] = {}
-    result["structured_content"]["holodeck"] = holodeck_data
+    result["structured_content"]["sandbox"] = sandbox_data
     return result
 
 

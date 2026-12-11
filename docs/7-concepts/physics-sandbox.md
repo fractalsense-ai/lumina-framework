@@ -1,21 +1,21 @@
 ---
-version: 1.0.0
-last_updated: 2026-03-28
+version: 2.0.0
+last_updated: 2026-12-11
 ---
 
-# Concept — Physics Sandbox (Holodeck)
+# Concept — Physics Sandbox
 
-**Version:** 1.0.0  
+**Version:** 2.0.0  
 **Status:** Active  
-**Last updated:** 2026-03-28  
+**Last updated:** 2026-12-11  
 
 ---
 
 ## NAME
 
-holodeck-physics-sandbox — a synthetic test environment for previewing proposed domain-physics changes through the full D.S.A. pipeline before they enter the live system.
+physics-sandbox — a synthetic test environment for previewing proposed domain-physics changes through the full D.S.A. pipeline before they enter the live system.
 
-> **Internal project name:** *Holodeck.* This name appears in the route path (`/api/holodeck/simulate`), in ephemeral session IDs (`holodeck-{uuid}`), and throughout the test suite. The terms are used interchangeably in this document.
+> Formerly called *Holodeck*. Version 2.0.0 renamed the route to `/api/sandbox/simulate`, ephemeral session IDs to `sandbox-{uuid}`, and the evidence block to `sandbox`, with no deprecated alias. The `holodeck` flag on `/api/chat` was removed: sandbox mode exists only on this endpoint, with ephemeral physics, so live sessions can never bypass inspection denial.
 
 ## SYNOPSIS
 
@@ -26,7 +26,7 @@ Two input modes are supported:
 - **`physics_override`** — supply an inline dict of proposed physics changes directly in the request body. Used for rapid exploration during physics authoring.
 - **`staged_id`** — reference an in-flight HITL staged command from the admin pipeline. Used to preview a proposed change before a root user approves or rejects it.
 
-The response contains the full simulation result alongside a physics diff, live-vs-sandbox hashes, and a `holodeck` evidence block in the structured content.
+The response contains the full simulation result alongside a physics diff, live-vs-sandbox hashes, and a `sandbox` evidence block in the structured content.
 
 ---
 
@@ -108,21 +108,20 @@ Request (physics_override or staged_id)
     │     sandbox_physics_hash = sha256(sandbox_physics)
     │     physics_diff = {added, removed, changed}
     │
-    ├── Create ephemeral session: holodeck-{uuid}
+    ├── Create ephemeral session: sandbox-{uuid}
     │
     ├── process_message(
-    │       session_id=holodeck-{uuid},
+    │       session_id=sandbox-{uuid},
     │       message=req.message,
     │       turn_data_override=req.turn_data_override,
-    │       holodeck=True,
-    │       physics_override=sandbox_physics
+    │       physics_sandbox=sandbox_physics
     │   )
     │     ── runs full pipeline: NLP → invariant check → tools → LLM
     │
-    └── (finally) remove holodeck-{uuid} from _session_containers
+    └── (finally) remove sandbox-{uuid} from _session_containers
 ```
 
-The `holodeck=True` flag tells `process_message` to use the provided `sandbox_physics` instead of loading physics from the registry. The live registry is never written.
+Passing `physics_sandbox` puts `process_message` in sandbox mode and uses the provided physics instead of loading physics from the registry. Sandbox mode cannot be enabled any other way. The live registry is never written.
 
 ---
 
@@ -130,28 +129,28 @@ The `holodeck=True` flag tells `process_message` to use the provided `sandbox_ph
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `session_id` | string | The ephemeral session ID (`holodeck-{uuid}`). Always starts with `holodeck-`. |
+| `session_id` | string | The ephemeral session ID (`sandbox-{uuid}`). Always starts with `sandbox-`. |
 | `response` | string | The LLM (or deterministic) text response. |
 | `action` | string | The resolved action from the D.S.A. orchestrator. |
 | `prompt_type` | string | The prompt contract type that was resolved. |
 | `escalated` | bool | Whether an escalation was triggered during the simulation. |
 | `tool_results` | object \| null | Results from tool adapter calls, if any. |
 | `domain_id` | string | The resolved domain ID that was simulated. |
-| `structured_content` | object | Structured output from the domain adapter. Contains a `holodeck` evidence block (see below). |
+| `structured_content` | object | Structured output from the domain adapter. Contains a `sandbox` evidence block (see below). |
 | `sandbox_physics` | object | The full physics dict that was used for the simulation. |
 | `physics_diff` | object | Shallow diff between live and sandbox physics: `{added, removed, changed}`. |
 | `live_physics_hash` | string | SHA-256 of the live physics (canonical JSON). |
 | `sandbox_physics_hash` | string | SHA-256 of the sandbox physics (canonical JSON). |
 | `staged_id` | string \| null | Echo of the `staged_id` from the request, if provided. |
 
-### The `holodeck` Evidence Block
+### The `sandbox` Evidence Block
 
-When the domain adapter produces structured content, it includes a `holodeck` sub-object with simulation-specific diagnostic fields:
+When the domain adapter produces structured content, it includes a `sandbox` sub-object with simulation-specific diagnostic fields:
 
 ```json
 {
   "structured_content": {
-    "holodeck": {
+    "sandbox": {
       "state_snapshot": { ... },     // session state at simulation time
       "inspection_result": { ... },  // tool adapter verification output
       "invariant_checks": [ ... ]    // which invariants were evaluated and their outcomes
@@ -169,7 +168,7 @@ This block is the primary mechanism for inspecting how proposed physics behaves 
 Three mechanisms ensure the sandbox cannot affect the live system:
 
 1. **Deep copy** — `sandbox_physics = copy.deepcopy(live_physics)` before any merge. No reference to live physics objects survives into the simulation.
-2. **Registry never written** — `DOMAIN_REGISTRY.get_runtime_context()` is read-only during simulation. The `holodeck=True` flag routes physics through `process_message`'s override path, bypassing the registry entirely.
+2. **Registry never written** — `DOMAIN_REGISTRY.get_runtime_context()` is read-only during simulation. The `physics_sandbox` argument routes physics through `process_message`'s override path, bypassing the registry entirely.
 3. **`finally` cleanup** — the ephemeral session container is unconditionally removed from `_session_containers` after the request completes, whether `process_message` succeeds or raises. No sandbox session state leaks into subsequent requests.
 
 ---
@@ -179,17 +178,17 @@ Three mechanisms ensure the sandbox cannot affect the live system:
 The physics sandbox fits into the domain authority workflow at the preview step:
 
 ```
-1. A teacher (user) notices the domain physics needs adjustment.
+1. A domain user notices the domain physics needs adjustment.
    └─ They issue a natural-language change request to the system.
 
 2. The system interprets the request, drafts a proposed physics change,
    and submits it as a HITL staged command via POST /api/admin/command.
 
 3. The domain authority (or root) receives the staged command ID.
-   └─ They call POST /api/holodeck/simulate with staged_id to preview
+   └─ They call POST /api/sandbox/simulate with staged_id to preview
       how the proposed change would behave against a representative message.
 
-4. The holodeck response shows:
+4. The sandbox response shows:
    - What the LLM would have responded under the new physics
    - Which invariants fired / changed behaviour
    - The exact diff between live and proposed physics
@@ -204,8 +203,8 @@ The physics sandbox fits into the domain authority workflow at the preview step:
 
 ## OPERATING NOTES
 
-- **No System Log record is written** for holodeck simulations. The `holodeck=True` flag suppresses the log commit requirement (`@requires_log_commit` semantics do not apply to the sandbox route). The simulation is diagnostic, not operational.
-- **The black-box trigger system may fire** during simulation if, for example, the sandbox physics trigger an escalation. The resulting blackbox file will have a session ID starting with `holodeck-` — this is expected and identifiable.
+- **No System Log record is written** for sandbox simulations. Sandbox mode suppresses the log commit requirement (`@requires_log_commit` semantics do not apply to the sandbox route). The simulation is diagnostic, not operational.
+- **The black-box trigger system may fire** during simulation if, for example, the sandbox physics trigger an escalation. The resulting blackbox file will have a session ID starting with `sandbox-` — this is expected and identifiable.
 - **`turn_data_override`** allows the caller to inject pre-computed turn evidence (e.g., `substitution_check: true`, `method_recognized: true`) to test specific invariant paths without depending on LLM-extracted fields.
 - **`deterministic_response`** bypasses the LLM and uses the domain-pack's deterministic response renderer. Useful for rapid physics testing where the response text is not the focus.
 
@@ -215,17 +214,17 @@ The physics sandbox fits into the domain authority workflow at the preview step:
 
 | File | Role |
 |------|------|
-| `src/lumina/api/routes/holodeck.py` | Route handler, physics diff, staged-command resolution |
-| `src/lumina/api/models.py` | `HolodeckSimulateRequest`, `HolodeckSimulateResponse` Pydantic models |
-| `src/lumina/api/processing.py` | `process_message()` — the full pipeline; respects `holodeck=True` flag |
-| `tests/test_holodeck_sandbox.py` | Feature I test suite |
+| `src/lumina/api/routes/sandbox.py` | Route handler, physics diff, staged-command resolution |
+| `src/lumina/api/models.py` | `SandboxSimulateRequest`, `SandboxSimulateResponse` Pydantic models |
+| `src/lumina/api/processing.py` | `process_message()` — the full pipeline; enters sandbox mode only when `physics_sandbox` is supplied |
+| `tests/test_physics_sandbox.py` | Physics Sandbox test suite |
 
 ---
 
 ## SEE ALSO
 
-- [`prompt-packet-assembly(7)`](prompt-packet-assembly.md) — the pipeline that holodeck drives end-to-end
+- [`prompt-packet-assembly(7)`](prompt-packet-assembly.md) — the pipeline that the sandbox drives end-to-end
 - [`domain-pack-anatomy(7)`](domain-pack-anatomy.md) — domain physics structure and invariant authoring
-- [`state-change-commit-policy(7)`](state-change-commit-policy.md) — why holodeck does not write a log record
+- [`state-change-commit-policy(7)`](state-change-commit-policy.md) — why the sandbox does not write a log record
 - [`execution-route-compilation(7)`](execution-route-compilation.md) — compiled routes that are rebuilt when physics changes are committed
 - [`telemetry-and-blackbox(7)`](telemetry-and-blackbox.md) — the black-box snapshot that may be triggered during simulation

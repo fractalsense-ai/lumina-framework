@@ -341,7 +341,7 @@ Dispatched via `POST /api/admin/command` with a natural-language `instruction`. 
 
 ## 7. Core Orchestrator
 
-**Source routes:** `routes/chat.py`, `routes/system.py`, `routes/consent.py`, `routes/holodeck.py`, `routes/panels.py`, `routes/vocabulary.py`
+**Source routes:** `routes/chat.py`, `routes/system.py`, `routes/consent.py`, `routes/sandbox.py`, `routes/panels.py`, `routes/vocabulary.py`
 
 ### Chat
 
@@ -353,7 +353,7 @@ Dispatched via `POST /api/admin/command` with a natural-language `instruction`. 
 
 **Request:** `{session_id?, message, deterministic_response?, turn_data_override?, domain_id?}`
 **Response:** `{session_id, response, action, prompt_type, escalated, tool_results, domain_id}`
-**Errors:** 400 (empty message), 403 (holodeck role gate), 422 (policy commitment failure), 500 (generic), 503 (system physics error)
+**Errors:** 400 (empty message), 403 (module access denied), 422 (policy commitment failure), 500 (generic), 503 (system physics error)
 
 **Pipeline:** glossary detection → NLP pre-analysis → SLM physics interpretation → LLM turn interpreter → domain adapter dispatch → weight-routed response
 
@@ -376,17 +376,19 @@ Dispatched via `POST /api/admin/command` with a natural-language `instruction`. 
 |--------|------|-------|-------|-------------|
 | POST | `/api/consent/accept` | user | any | Record consent acceptance |
 
-### Holodeck
+### Physics Sandbox
 
 | Method | Path | Track | Roles | Description |
 |--------|------|-------|-------|-------------|
-| POST | `/api/holodeck/simulate` | user | root, da | Run physics sandbox simulation |
+| POST | `/api/sandbox/simulate` | user | root, da | Run physics sandbox simulation |
 
-#### POST `/api/holodeck/simulate`
+#### POST `/api/sandbox/simulate`
 
-**Request:** `{domain_id, scenario, parameters?}`
-**Response:** `{simulation_id, results, warnings, domain_id}`
-**Errors:** 403 (insufficient role), 404 (domain not found)
+**Request:** `{domain_id, message, staged_id? | physics_override?, turn_data_override?, deterministic_response?}` (exactly one of `staged_id` or `physics_override`)
+**Response:** `{session_id, response, action, prompt_type, escalated, tool_results, domain_id, structured_content.sandbox, sandbox_physics, physics_diff, live_physics_hash, sandbox_physics_hash, staged_id}`
+**Errors:** 400 (unknown domain), 403 (insufficient role or domain scope), 404 (staged entry not found), 409 (staged entry already resolved), 422 (invalid input combination)
+
+See [physics-sandbox(7)](../7-concepts/physics-sandbox.md).
 
 ### Panels
 

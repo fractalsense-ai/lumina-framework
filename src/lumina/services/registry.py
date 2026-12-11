@@ -57,7 +57,7 @@ SERVICES: dict[str, dict] = {
 CORE_ROUTES: list[str] = [
     "chat",
     "consent",
-    "holodeck",
+    "sandbox",
     "panels",
     "system",
     "vocabulary",

@@ -45,7 +45,7 @@ from lumina.api.pipeline.interceptors import (
 from lumina.api.pipeline.payload import assemble_llm_payload
 from lumina.api.pipeline.payload import invoke_llm as _invoke_llm
 from lumina.api.pipeline.response import (
-    attach_holodeck_data,
+    attach_sandbox_evidence,
     build_escalation_content,
     build_result,
 )
@@ -101,14 +101,14 @@ def _compute_transcript_seal(
     session: dict[str, Any],
     resolved_domain_id: str,
     user: dict[str, Any] | None,
-    holodeck: bool,
+    sandbox_mode: bool,
 ) -> tuple[str | None, dict[str, Any] | None, list[dict[str, Any]] | None]:
     """Compute the rolling transcript seal for client-side persistence.
 
     Returns ``(seal, seal_metadata, transcript_snapshot)`` or
     ``(None, None, None)`` when sealing is not applicable.
     """
-    if holodeck or user is None:
+    if sandbox_mode or user is None:
         return None, None, None
     container = _session_containers.get(session_id)
     if container is None or not hasattr(container, "ring_buffer"):
@@ -170,14 +170,13 @@ def process_message(
     user: dict[str, Any] | None = None,
     model_id: str | None = None,
     model_version: str | None = None,
-    holodeck: bool = False,
     physics_sandbox: dict[str, Any] | None = None,
     journal_entity_salt: str | None = None,
     journal_mode: bool = False,
 ) -> dict[str, Any]:
-    # physics_sandbox implies holodeck
-    if physics_sandbox is not None:
-        holodeck = True
+    # Sandbox mode exists only with ephemeral sandbox physics; it cannot be
+    # requested for a live session.
+    sandbox_mode = physics_sandbox is not None
 
     session = get_or_create_session(session_id, domain_id=domain_id, user=user)
 
@@ -305,7 +304,7 @@ def process_message(
     _t0_result = check_turn_0(
         session_id, session, input_text, current_task, task_spec,
         domain_physics, runtime, resolved_domain_id, system_prompt,
-        holodeck, deterministic_response, _active_mod,
+        sandbox_mode, deterministic_response, _active_mod,
         _session_containers, user,
         slm_available_fn=slm_available,
         call_llm_fn=call_llm,
@@ -317,7 +316,7 @@ def process_message(
 
     # If check_turn_0 did not intercept, _has_equation is False.
     _greeting_eligible = resolve_greeting_eligible(
-        session, domain_physics, holodeck, deterministic_response,
+        session, domain_physics, sandbox_mode, deterministic_response,
         has_equation=False,
     )
 
@@ -518,7 +517,7 @@ def process_message(
         _g_result = check_greeting(
             session_id, session, input_text, turn_data,
             domain_physics, runtime, resolved_domain_id, system_prompt,
-            _session_containers, user, holodeck,
+            _session_containers, user, sandbox_mode,
             slm_available_fn=slm_available,
             compute_seal_fn=_compute_transcript_seal,
             sync_session_fn=_sync_session_back,
@@ -575,7 +574,7 @@ def process_message(
     _inspection_result = _inspection.run(
         turn_data, input_text=input_text, task_context=task_context,
     )
-    if not _inspection_result.approved and not holodeck:
+    if not _inspection_result.approved and not sandbox_mode:
         log.warning(
             "[%s] Inspection denied: %s",
             session_id,
@@ -813,7 +812,7 @@ def process_message(
     # ── Transcript seal ───────────────────────────────────────
     vlog.debug("[SEAL] Computing transcript seal")
     _seal, _seal_meta, _transcript = _compute_transcript_seal(
-        session_id, session, resolved_domain_id, user, holodeck,
+        session_id, session, resolved_domain_id, user, sandbox_mode,
     )
 
     # ── Timer hook ────────────────────────────────────────────
@@ -855,9 +854,9 @@ def process_message(
         _seal, _seal_meta, _transcript,
     )
 
-    # ── Holodeck: attach raw structured evidence ──────────────
-    if holodeck:
-        result = attach_holodeck_data(
+    # ── Sandbox: attach raw structured evidence ──────────────
+    if sandbox_mode:
+        result = attach_sandbox_evidence(
             result, orch, turn_data, _inspection_result,
             world_sim_theme, mud_world_state,
         )

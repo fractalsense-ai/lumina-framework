@@ -1,7 +1,7 @@
-"""Tests for Feature I — Holodeck Physics Sandbox.
+"""Tests for the Physics Sandbox.
 
 Tests that domain authorities and root can simulate proposed physics changes
-via POST /api/holodeck/simulate before approving them into the live system.
+via POST /api/sandbox/simulate before approving them into the live system.
 """
 from __future__ import annotations
 
@@ -107,19 +107,19 @@ def client(api_module):
 
 
 # ═══════════════════════════════════════════════════════════════════════
-# Feature I — Holodeck Physics Sandbox
+# Physics Sandbox
 # ═══════════════════════════════════════════════════════════════════════
 
 
-class TestHolodeckSandbox:
-    """Feature I: Simulate proposed physics changes before they enter the live system."""
+class TestPhysicsSandbox:
+    """Simulate proposed physics changes before they enter the live system."""
 
     @pytest.mark.integration
-    def test_sandbox_with_physics_override_returns_holodeck_evidence(
+    def test_sandbox_with_physics_override_returns_sandbox_evidence(
         self, client: TestClient
     ) -> None:
         """Root user can simulate with inline physics_override and gets
-        holodeck evidence, physics_diff, and hashes in response."""
+        sandbox evidence, physics_diff, and hashes in response."""
         token = _make_token("root")
         override = {
             "invariants": [
@@ -132,7 +132,7 @@ class TestHolodeckSandbox:
             ],
         }
         resp = client.post(
-            "/api/holodeck/simulate",
+            "/api/sandbox/simulate",
             json={
                 "domain_id": "_default",
                 "message": "solve x + 1 = 3",
@@ -144,10 +144,10 @@ class TestHolodeckSandbox:
         )
         assert resp.status_code == 200
         body = resp.json()
-        # Should have holodeck evidence
+        # Should have sandbox evidence
         sc = body.get("structured_content") or {}
-        assert "holodeck" in sc, f"Expected holodeck key, got: {list(sc.keys())}"
-        hd = sc["holodeck"]
+        assert "sandbox" in sc, f"Expected sandbox key, got: {list(sc.keys())}"
+        hd = sc["sandbox"]
         assert "state_snapshot" in hd
         assert "inspection_result" in hd
         assert "invariant_checks" in hd
@@ -161,15 +161,15 @@ class TestHolodeckSandbox:
         # Diff should show invariants changed
         diff = body["physics_diff"]
         assert "invariants" in diff.get("changed", {})
-        # Session ID should be ephemeral (holodeck-prefixed)
-        assert body["session_id"].startswith("holodeck-")
+        # Session ID should be ephemeral (sandbox-prefixed)
+        assert body["session_id"].startswith("sandbox-")
 
     @pytest.mark.integration
     def test_sandbox_user_forbidden(self, client: TestClient) -> None:
         """Regular user cannot access the sandbox — 403."""
         token = _make_token("user")
         resp = client.post(
-            "/api/holodeck/simulate",
+            "/api/sandbox/simulate",
             json={
                 "domain_id": "_default",
                 "message": "hello",
@@ -184,7 +184,7 @@ class TestHolodeckSandbox:
         """admin can simulate physics changes for governed domains."""
         token = _make_token("admin", governed_modules=["_default"])
         resp = client.post(
-            "/api/holodeck/simulate",
+            "/api/sandbox/simulate",
             json={
                 "domain_id": "_default",
                 "message": "solve x + 1 = 3",
@@ -204,7 +204,7 @@ class TestHolodeckSandbox:
         token = _make_token("root")
         # Neither provided
         resp = client.post(
-            "/api/holodeck/simulate",
+            "/api/sandbox/simulate",
             json={"domain_id": "_default", "message": "hello"},
             headers=_auth_header(token),
         )
@@ -217,7 +217,7 @@ class TestHolodeckSandbox:
         """Providing both staged_id AND physics_override is rejected."""
         token = _make_token("root")
         resp = client.post(
-            "/api/holodeck/simulate",
+            "/api/sandbox/simulate",
             json={
                 "domain_id": "_default",
                 "message": "hello",
@@ -235,7 +235,7 @@ class TestHolodeckSandbox:
         """Referencing a non-existent staged_id returns 404."""
         token = _make_token("root")
         resp = client.post(
-            "/api/holodeck/simulate",
+            "/api/sandbox/simulate",
             json={
                 "domain_id": "_default",
                 "message": "hello",
@@ -278,7 +278,7 @@ class TestHolodeckSandbox:
         try:
             token = _make_token("root")
             resp = client.post(
-                "/api/holodeck/simulate",
+                "/api/sandbox/simulate",
                 json={
                     "domain_id": "_default",
                     "message": "solve x + 1 = 3",
@@ -300,9 +300,9 @@ class TestHolodeckSandbox:
             # Physics diff shows description changed
             diff = body["physics_diff"]
             assert "description" in diff.get("changed", {})
-            # Holodeck evidence present
+            # Sandbox evidence present
             sc = body.get("structured_content") or {}
-            assert "holodeck" in sc
+            assert "sandbox" in sc
         finally:
             # Cleanup staged command
             with _STAGED_COMMANDS_LOCK:
@@ -318,7 +318,7 @@ class TestHolodeckSandbox:
         count_before = len(_session_containers)
         token = _make_token("root")
         resp = client.post(
-            "/api/holodeck/simulate",
+            "/api/sandbox/simulate",
             json={
                 "domain_id": "_default",
                 "message": "hello",
@@ -331,7 +331,7 @@ class TestHolodeckSandbox:
         assert resp.status_code == 200
         body = resp.json()
         sandbox_sid = body["session_id"]
-        assert sandbox_sid.startswith("holodeck-")
+        assert sandbox_sid.startswith("sandbox-")
         # Session should have been cleaned up
         assert sandbox_sid not in _session_containers
         # Container count should be unchanged (sandbox was removed)
@@ -347,7 +347,7 @@ class TestHolodeckSandbox:
 
         token = _make_token("root")
         resp = client.post(
-            "/api/holodeck/simulate",
+            "/api/sandbox/simulate",
             json={
                 "domain_id": "_default",
                 "message": "solve x + 1 = 3",
@@ -396,7 +396,7 @@ class TestHolodeckSandbox:
         try:
             token = _make_token("root")
             resp = client.post(
-                "/api/holodeck/simulate",
+                "/api/sandbox/simulate",
                 json={
                     "domain_id": "_default",
                     "message": "hello",

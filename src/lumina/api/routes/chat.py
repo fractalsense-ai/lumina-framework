@@ -192,15 +192,6 @@ async def chat(
             if not has_access:
                 raise HTTPException(status_code=403, detail="Module access denied")
 
-    # ── Holodeck role gate ──
-    if req.holodeck:
-        _holodeck_roles = {"root", "admin"}
-        if user is None or user.get("role") not in _holodeck_roles:
-            raise HTTPException(
-                status_code=403,
-                detail="Holodeck mode is restricted to root and admin roles.",
-            )
-
     # ── Log routing decision to meta-ledger ──
     try:
         _cfg.PERSISTENCE.append_log_record(
@@ -222,10 +213,8 @@ async def chat(
             user,
             req.model_id,
             req.model_version,
-            req.holodeck,
-            None,                      # physics_sandbox
-            req.journal_entity_salt,
-            req.journal_mode,
+            journal_entity_salt=req.journal_entity_salt,
+            journal_mode=req.journal_mode,
         )
     except DomainNotFoundError as exc:
         raise HTTPException(status_code=400, detail=str(exc))

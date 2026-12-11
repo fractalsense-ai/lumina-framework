@@ -2,7 +2,7 @@
 
 Covers pure-logic paths in:
   - response.build_result
-  - response.attach_holodeck_data
+  - response.attach_sandbox_evidence
   - slm_normalizer._normalize_slm_command
   - commands.build_clarification_response
 
@@ -24,7 +24,7 @@ import pytest
 # response.build_result
 # ═══════════════════════════════════════════════════════════════════════════
 
-from lumina.api.pipeline.response import attach_holodeck_data, build_result
+from lumina.api.pipeline.response import attach_sandbox_evidence, build_result
 
 
 class TestBuildResult:
@@ -159,7 +159,7 @@ class TestBuildResult:
     @pytest.mark.unit
     def test_structured_content_included_when_not_none(self) -> None:
         """structured_content dict is added to the result when provided."""
-        sc = {"holodeck": {"state_snapshot": {}}}
+        sc = {"sandbox": {"state_snapshot": {}}}
         r = build_result(
             llm_response="x",
             resolved_action="task_presentation",
@@ -179,7 +179,7 @@ class TestBuildResult:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# response.attach_holodeck_data
+# response.attach_sandbox_evidence
 # ═══════════════════════════════════════════════════════════════════════════
 
 
@@ -189,8 +189,8 @@ class _FakeState:
     level: str = "algebra"
 
 
-class TestAttachHolodeckData:
-    """Tests for attach_holodeck_data() structured_content assembly."""
+class TestAttachSandboxData:
+    """Tests for attach_sandbox_evidence() structured_content assembly."""
 
     def _make_inspection(self, invariant_results: list | None = None) -> Any:
         ir = MagicMock()
@@ -209,14 +209,14 @@ class TestAttachHolodeckData:
         orch = self._make_orchestrator(_FakeState(score=0.8, level="geometry"))
         ir = self._make_inspection()
         result: dict[str, Any] = {}
-        out = attach_holodeck_data(
+        out = attach_sandbox_evidence(
             result, orch,
             turn_data={"q": 1},
             inspection_result=ir,
             world_sim_theme={},
             mud_world_state={},
         )
-        assert out["structured_content"]["holodeck"]["state_snapshot"] == {
+        assert out["structured_content"]["sandbox"]["state_snapshot"] == {
             "score": 0.8,
             "level": "geometry",
         }
@@ -227,14 +227,14 @@ class TestAttachHolodeckData:
         orch = self._make_orchestrator({"health": 100})
         ir = self._make_inspection()
         result: dict[str, Any] = {}
-        out = attach_holodeck_data(
+        out = attach_sandbox_evidence(
             result, orch,
             turn_data={},
             inspection_result=ir,
             world_sim_theme={},
             mud_world_state={"zone": "forest"},
         )
-        hd = out["structured_content"]["holodeck"]
+        hd = out["structured_content"]["sandbox"]
         assert hd["state_snapshot"] == {"health": 100}
         assert hd["world_sim_active"] is True
         assert hd["mud_world_state"] == {"zone": "forest"}
@@ -245,24 +245,24 @@ class TestAttachHolodeckData:
         orch = self._make_orchestrator("plain-string-state")
         ir = self._make_inspection(invariant_results=[{"check": "pass"}])
         result: dict[str, Any] = {}
-        out = attach_holodeck_data(
+        out = attach_sandbox_evidence(
             result, orch,
             turn_data={"k": "v"},
             inspection_result=ir,
             world_sim_theme={},
             mud_world_state={},
         )
-        hd = out["structured_content"]["holodeck"]
+        hd = out["structured_content"]["sandbox"]
         assert hd["state_snapshot"] == {}
         assert hd["invariant_checks"] == [{"check": "pass"}]
 
     @pytest.mark.unit
     def test_existing_structured_content_is_extended(self) -> None:
-        """If structured_content already exists, holodeck is added without overwriting it."""
+        """If structured_content already exists, sandbox is added without overwriting it."""
         orch = self._make_orchestrator({})
         ir = self._make_inspection()
         result: dict[str, Any] = {"structured_content": {"previous_key": "value"}}
-        out = attach_holodeck_data(
+        out = attach_sandbox_evidence(
             result, orch,
             turn_data={},
             inspection_result=ir,
@@ -270,7 +270,7 @@ class TestAttachHolodeckData:
             mud_world_state={},
         )
         assert out["structured_content"]["previous_key"] == "value"
-        assert "holodeck" in out["structured_content"]
+        assert "sandbox" in out["structured_content"]
 
     @pytest.mark.unit
     def test_empty_mud_world_state_gives_world_sim_inactive(self) -> None:
@@ -278,15 +278,15 @@ class TestAttachHolodeckData:
         orch = self._make_orchestrator({})
         ir = self._make_inspection()
         result: dict[str, Any] = {}
-        out = attach_holodeck_data(
+        out = attach_sandbox_evidence(
             result, orch,
             turn_data={},
             inspection_result=ir,
             world_sim_theme={},
             mud_world_state={},
         )
-        assert out["structured_content"]["holodeck"]["world_sim_active"] is False
-        assert out["structured_content"]["holodeck"]["mud_world_state"] is None
+        assert out["structured_content"]["sandbox"]["world_sim_active"] is False
+        assert out["structured_content"]["sandbox"]["mud_world_state"] is None
 
 
 # ═══════════════════════════════════════════════════════════════════════════

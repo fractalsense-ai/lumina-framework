@@ -3261,16 +3261,16 @@
         ]
       }
     },
-    "/api/holodeck/simulate": {
+    "/api/sandbox/simulate": {
       "post": {
-        "summary": "Holodeck Simulate",
+        "summary": "Sandbox Simulate",
         "description": "Run a test message through the pipeline with proposed physics changes.",
-        "operationId": "holodeck_simulate_api_holodeck_simulate_post",
+        "operationId": "sandbox_simulate_api_sandbox_simulate_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/HolodeckSimulateRequest"
+                "$ref": "#/components/schemas/SandboxSimulateRequest"
               }
             }
           },
@@ -3282,7 +3282,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HolodeckSimulateResponse"
+                  "$ref": "#/components/schemas/SandboxSimulateResponse"
                 }
               }
             }
@@ -3720,11 +3720,6 @@
               }
             ],
             "title": "Model Version"
-          },
-          "holodeck": {
-            "type": "boolean",
-            "title": "Holodeck",
-            "default": false
           }
         },
         "type": "object",
@@ -4010,7 +4005,7 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
-      "HolodeckSimulateRequest": {
+      "SandboxSimulateRequest": {
         "properties": {
           "staged_id": {
             "anyOf": [
@@ -4066,10 +4061,10 @@
           "domain_id",
           "message"
         ],
-        "title": "HolodeckSimulateRequest",
+        "title": "SandboxSimulateRequest",
         "description": "Run a test message through the pipeline with proposed physics changes.\n\nProvide *either* ``staged_id`` (referencing a pending HITL staged command\nwhose operation is ``update_domain_physics``) *or* ``physics_override``\n(an inline dict of physics fields to merge onto the live physics)."
       },
-      "HolodeckSimulateResponse": {
+      "SandboxSimulateResponse": {
         "properties": {
           "session_id": {
             "type": "string",
@@ -4195,7 +4190,7 @@
           "prompt_type",
           "escalated"
         ],
-        "title": "HolodeckSimulateResponse"
+        "title": "SandboxSimulateResponse"
       },
       "InviteUserRequest": {
         "properties": {

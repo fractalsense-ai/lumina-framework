@@ -80,7 +80,7 @@ def _auth_header(token: str) -> dict:
 
 def _fake_process_message(
     session_id, message, turn_data_override, deterministic_response,
-    domain_id, user, model_id, model_version, holodeck,
+    domain_id, user, model_id, model_version,
     physics_sandbox=None, journal_entity_salt=None, journal_mode=False,
 ):
     """Stub for process_message that returns a valid ChatResponse dict."""
@@ -154,30 +154,22 @@ class TestChatEndpoint:
         )
         assert resp.status_code == 400
 
-    def test_holodeck_requires_elevated_role(self, client: TestClient) -> None:
-        _register_root(client)
-        user = _register_user(client, "student")
-        user_token = client.post(
-            "/api/auth/login",
-            json={"username": "student", "password": "test-pass-123"},
-        ).json()["access_token"]
-        with patch("lumina.api.routes.chat.process_message", side_effect=_fake_process_message):
-            resp = client.post(
-                "/api/chat",
-                json={"message": "test holodeck", "holodeck": True},
-                headers=_auth_header(user_token),
-            )
-        assert resp.status_code == 403
-
-    def test_holodeck_allowed_for_root(self, client: TestClient) -> None:
+    def test_chat_cannot_enable_physics_sandbox(self, client: TestClient) -> None:
         root_token = _register_root(client)
-        with patch("lumina.api.routes.chat.process_message", side_effect=_fake_process_message):
+        calls: list[dict] = []
+
+        def _capture(*args, **kwargs):
+            calls.append(kwargs)
+            return _fake_process_message(*args, **kwargs)
+
+        with patch("lumina.api.routes.chat.process_message", side_effect=_capture):
             resp = client.post(
                 "/api/chat",
-                json={"message": "holodeck sim", "holodeck": True},
+                json={"message": "hello", "holodeck": True, "physics_sandbox": {"x": 1}},
                 headers=_auth_header(root_token),
             )
         assert resp.status_code == 200
+        assert calls and calls[0].get("physics_sandbox") is None
 
     def test_process_message_runtime_error_policy(self, client: TestClient) -> None:
         root_token = _register_root(client)

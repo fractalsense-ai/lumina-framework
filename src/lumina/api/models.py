@@ -18,7 +18,6 @@ class ChatRequest(BaseModel):
     domain_id: str | None = None
     model_id: str | None = None
     model_version: str | None = None
-    holodeck: bool = False
     # ── Journal SVA ───────────────────────────────────────────
     # Device-local 32-byte hex salt used to hash named entities before
     # they reach the orchestrator.  Never persisted server-side.
@@ -114,9 +113,9 @@ class DecisionPrecedentConfirmationResponse(BaseModel):
     tier: str
 
 
-# ── Holodeck Sandbox ─────────────────────────────────────────
+# ── Physics Sandbox ──────────────────────────────────────────
 
-class HolodeckSimulateRequest(BaseModel):
+class SandboxSimulateRequest(BaseModel):
     """Run a test message through the pipeline with proposed physics changes.
 
     Provide *either* ``staged_id`` (referencing a pending HITL staged command
@@ -131,7 +130,7 @@ class HolodeckSimulateRequest(BaseModel):
     deterministic_response: bool = True
 
 
-class HolodeckSimulateResponse(BaseModel):
+class SandboxSimulateResponse(BaseModel):
     session_id: str
     response: str
     action: str
