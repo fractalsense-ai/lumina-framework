@@ -170,7 +170,7 @@ def _normalize_slm_command(parsed_command: dict[str, Any], original_instruction:
             _domain_hint = cmd.get("target", "") or params.get("domain_id", "")
             try:
                 if _domain_hint and _cfg.DOMAIN_REGISTRY is not None:
-                    # Resolve prefixes (e.g. "edu" → "education") before lookup
+                    # Resolve prefixes (e.g. "tmpl" → "template") before lookup
                     _domain_hint = _cfg.DOMAIN_REGISTRY._prefix_to_domain.get(_domain_hint, _domain_hint)
                     _resolved_domain = _cfg.DOMAIN_REGISTRY.resolve_domain_id(_domain_hint)
                     _mod_list = _cfg.DOMAIN_REGISTRY.list_modules_for_domain(_resolved_domain)
@@ -181,7 +181,7 @@ def _normalize_slm_command(parsed_command: dict[str, Any], original_instruction:
                 # will catch it downstream
                 pass
 
-        # ── Expand wildcard patterns: "domain/edu/*" → actual module IDs ──
+        # ── Expand wildcard patterns: "domain/tmpl/*" → actual module IDs ──
         gm_list = params.get("governed_modules")
         if isinstance(gm_list, list) and _cfg.DOMAIN_REGISTRY is not None:
             expanded: list[str] = []
@@ -193,7 +193,7 @@ def _normalize_slm_command(parsed_command: dict[str, Any], original_instruction:
                     if not _hint:
                         _hint = _parts[-2] if len(_parts) > 1 else ""
                     try:
-                        # Resolve prefixes (e.g. "edu" → "education") before lookup
+                        # Resolve prefixes (e.g. "tmpl" → "template") before lookup
                         _hint = _cfg.DOMAIN_REGISTRY._prefix_to_domain.get(_hint, _hint)
                         _resolved = _cfg.DOMAIN_REGISTRY.resolve_domain_id(_hint)
                         _mods = _cfg.DOMAIN_REGISTRY.list_modules_for_domain(_resolved)

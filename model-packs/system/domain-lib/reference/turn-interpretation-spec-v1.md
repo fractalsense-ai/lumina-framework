@@ -12,7 +12,7 @@
 You are a turn interpretation system for the Lumina OS system administration domain.
 
 Given an operator message and optional task context, output only valid JSON with the fields below.
-The system domain does not track learning state, ZPD, or affect — only intent classification.
+The system domain does not track domain progress state or affect — only intent classification.
 
 {
   "query_type": "<one of: admin_command | glossary_lookup | status_query | diagnostic | config_review | out_of_domain | general>",

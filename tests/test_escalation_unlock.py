@@ -1,9 +1,9 @@
-"""Tests for the education escalation-unlock feature set (Phase 3).
+"""Tests for the escalation-unlock feature set.
 
 Covers:
   - Unit tests for ``lumina.core.session_unlock`` PIN OTP functions.
-  - Integration tests for ``POST /api/escalations/{id}/resolve`` with
-    ``generate_pin=True`` / ``intervention_notes``.
+  - Integration tests for the system pack's ``POST /api/escalations/{id}/resolve``
+    with ``generate_pin=True`` / ``intervention_notes``.
   - Integration tests for ``POST /api/sessions/{id}/unlock`` (OTP endpoint).
   - Integration tests for the frozen-session gate in ``process_message()``.
 """
@@ -19,7 +19,9 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from lumina.api import config as _cfg
 from lumina.auth import auth
+from lumina.core.domain_registry import DomainRegistry
 from lumina.core import session_unlock as _su
 from lumina.persistence.adapter import NullPersistenceAdapter
 from lumina.core.yaml_loader import load_yaml as _load_yaml
@@ -53,8 +55,19 @@ def clear_pin_store():
 
 @pytest.fixture
 def api_module(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/education/cfg/runtime-config.yaml")
-    monkeypatch.delenv("LUMINA_DOMAIN_REGISTRY_PATH", raising=False)
+    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/template/cfg/runtime-config.yaml")
+    monkeypatch.setenv("LUMINA_DOMAIN_REGISTRY_PATH", "tests/fixtures/template-default-registry.yaml")
+    # lumina.api.config may already be cached by earlier tests; swap in a
+    # registry that mounts the system pack's escalation routes.
+    monkeypatch.setattr(
+        _cfg,
+        "DOMAIN_REGISTRY",
+        DomainRegistry(
+            repo_root=_REPO_ROOT,
+            registry_path="tests/fixtures/template-default-registry.yaml",
+            load_runtime_context_fn=_cfg.load_runtime_context,
+        ),
+    )
     mod = _load_api_module()
     mod.PERSISTENCE = NullPersistenceAdapter()
     mod.BOOTSTRAP_MODE = True
@@ -90,10 +103,10 @@ def _register_root(client: TestClient) -> str:
     return resp.json()["access_token"]
 
 
-def _register_student(client: TestClient) -> dict[str, Any]:
+def _register_member(client: TestClient) -> dict[str, Any]:
     resp = client.post(
         "/api/auth/register",
-        json={"username": "student-u", "password": "pass-123", "role": "user"},
+        json={"username": "member-u", "password": "pass-123", "role": "user"},
     )
     assert resp.status_code == 200
     return resp.json()
@@ -119,8 +132,8 @@ def _auth(token: str) -> dict[str, str]:
 def _make_esc_record(
     record_id: str = "esc-test-001",
     session_id: str = "session-abc",
-    actor_id: str = "student-123",
-    model_pack_id: str = "education",
+    actor_id: str = "member-123",
+    model_pack_id: str = "template",
 ) -> dict[str, Any]:
     return {
         "record_type": "EscalationRecord",
@@ -129,7 +142,7 @@ def _make_esc_record(
         "actor_id": actor_id,
         "actor_role": "subject",
         "status": "open",
-        "trigger": "frustration_threshold",
+        "trigger": "manual_escalation",
         "model_pack_id": model_pack_id,
         "target_role": "admin",
     }
@@ -221,7 +234,7 @@ class TestResolveEscalationWithPin:
         _inject_escalation(api_module, esc)
         resp = client.post(
             f"/api/escalations/{esc['record_id']}/resolve",
-            json={"decision": "approve", "reasoning": "Teacher reviewed.", "generate_pin": True},
+            json={"decision": "approve", "reasoning": "Supervisor reviewed.", "generate_pin": True},
             headers=_auth(root_token),
         )
         assert resp.status_code == 200
@@ -290,8 +303,8 @@ class TestResolveEscalationWithPin:
             f"/api/escalations/{esc['record_id']}/resolve",
             json={
                 "decision": "approve",
-                "reasoning": "Teacher helped.",
-                "intervention_notes": "Worked on multiplication table with student.",
+                "reasoning": "Supervisor helped.",
+                "intervention_notes": "Worked on multiplication table with member.",
             },
             headers=_auth(root_token),
         )
@@ -366,13 +379,13 @@ class TestSessionUnlockEndpoint:
         self, client: TestClient, api_module
     ) -> None:
         root_token = _register_root(client)          # first → auto-promoted to root
-        _register_student(client)                     # second → stays "user"
-        student_token = _login(client, "student-u")
+        _register_member(client)                     # second → stays "user"
+        member_token = _login(client, "member-u")
         session_id, pin = self._setup_frozen_session(client, api_module, root_token)
         resp = client.post(
             f"/api/sessions/{session_id}/unlock",
             json={"pin": pin},
-            headers=_auth(student_token),
+            headers=_auth(member_token),
         )
         assert resp.status_code == 200
         body = resp.json()
@@ -383,14 +396,14 @@ class TestSessionUnlockEndpoint:
         self, client: TestClient, api_module
     ) -> None:
         root_token = _register_root(client)
-        _register_student(client)
-        student_token = _login(client, "student-u")
+        _register_member(client)
+        member_token = _login(client, "member-u")
         session_id, pin = self._setup_frozen_session(client, api_module, root_token)
         bad_pin = "000000" if pin != "000000" else "111111"
         resp = client.post(
             f"/api/sessions/{session_id}/unlock",
             json={"pin": bad_pin},
-            headers=_auth(student_token),
+            headers=_auth(member_token),
         )
         assert resp.status_code == 403
 
@@ -399,14 +412,14 @@ class TestSessionUnlockEndpoint:
     ) -> None:
         from lumina.api.session import _session_containers
         root_token = _register_root(client)
-        _register_student(client)
-        student_token = _login(client, "student-u")
+        _register_member(client)
+        member_token = _login(client, "member-u")
         session_id, pin = self._setup_frozen_session(client, api_module, root_token)
         assert _session_containers[session_id].frozen is True
         client.post(
             f"/api/sessions/{session_id}/unlock",
             json={"pin": pin},
-            headers=_auth(student_token),
+            headers=_auth(member_token),
         )
         assert _session_containers[session_id].frozen is False
 
@@ -415,14 +428,14 @@ class TestSessionUnlockEndpoint:
     ) -> None:
         from lumina.api.session import _session_containers
         root_token = _register_root(client)
-        _register_student(client)
-        student_token = _login(client, "student-u")
+        _register_member(client)
+        member_token = _login(client, "member-u")
         session_id, pin = self._setup_frozen_session(client, api_module, root_token)
         bad_pin = "000000" if pin != "000000" else "111111"
         client.post(
             f"/api/sessions/{session_id}/unlock",
             json={"pin": bad_pin},
-            headers=_auth(student_token),
+            headers=_auth(member_token),
         )
         assert _session_containers[session_id].frozen is True
 
@@ -436,19 +449,59 @@ class TestSessionUnlockEndpoint:
         assert resp.status_code == 401
 
 
+@pytest.mark.integration
+class TestEscalationListAndDetail:
+    def test_list_escalations_empty(self, client: TestClient) -> None:
+        root_token = _register_root(client)
+        resp = client.get("/api/escalations", headers=_auth(root_token))
+        assert resp.status_code == 200
+        assert resp.json() == []
+
+    def test_user_role_cannot_list_escalations(self, client: TestClient) -> None:
+        _register_root(client)
+        member_token = _register_member(client)["access_token"]
+        resp = client.get("/api/escalations", headers=_auth(member_token))
+        assert resp.status_code == 403
+
+    def test_list_enriches_records(self, client: TestClient, api_module) -> None:
+        root_token = _register_root(client)
+        _inject_escalation(api_module, _make_esc_record())
+        resp = client.get("/api/escalations", headers=_auth(root_token))
+        assert resp.status_code == 200
+        (rec,) = resp.json()
+        assert rec["actor_username"] == "member-123"
+        assert rec["active_module"] == "template"
+        assert rec["reason"].startswith("Manual escalation")
+
+    def test_detail_not_found(self, client: TestClient) -> None:
+        root_token = _register_root(client)
+        resp = client.get("/api/escalations/nonexistent-id", headers=_auth(root_token))
+        assert resp.status_code == 404
+
+    def test_detail_returns_record(self, client: TestClient, api_module) -> None:
+        root_token = _register_root(client)
+        esc = _make_esc_record()
+        _inject_escalation(api_module, esc)
+        resp = client.get(f"/api/escalations/{esc['record_id']}", headers=_auth(root_token))
+        assert resp.status_code == 200
+        assert resp.json()["record_id"] == esc["record_id"]
+
+    def test_detail_rbac_regular_user_denied(self, client: TestClient) -> None:
+        _register_root(client)
+        member_token = _register_member(client)["access_token"]
+        resp = client.get("/api/escalations/esc-test-001", headers=_auth(member_token))
+        assert resp.status_code == 403
+
+
 # ─────────────────────────────────────────────────────────────
 # § 4 — Integration: frozen-session gate in process_message()
 # ─────────────────────────────────────────────────────────────
 
 
 _CHAT_TURN_OVERRIDE = {
-    "correctness": "correct",
-    "frustration_marker_count": 0,
-    "step_count": 2,
-    "hint_used": False,
-    "repeated_error": False,
+    "on_track": True,
+    "response_latency_sec": 5.0,
     "off_task_ratio": 0.0,
-    "response_latency_sec": 5,
 }
 
 
@@ -464,7 +517,7 @@ class TestFrozenSessionChatFlow:
             "/api/chat",
             json={
                 "session_id": session_id,
-                "message": "I checked by substitution.",
+                "message": "The example widget is done.",
                 "deterministic_response": True,
                 "turn_data_override": _CHAT_TURN_OVERRIDE,
             },
@@ -561,7 +614,7 @@ class TestFrozenSessionChatFlow:
         resp = client.post(
             "/api/chat",
             json={
-                "message": "I checked by substitution.",
+                "message": "The example widget is done.",
                 "deterministic_response": True,
                 "turn_data_override": _CHAT_TURN_OVERRIDE,
             },

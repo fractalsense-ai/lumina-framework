@@ -88,8 +88,6 @@ def invoke_llm(
     session_id: str,
     slm_weight_overrides: dict[str, Any],
     turn_provenance: dict[str, Any],
-    world_sim_theme: dict[str, Any],
-    mud_world_state: dict[str, Any],
     *,
     call_llm_fn,
     call_slm_fn,
@@ -113,12 +111,7 @@ def invoke_llm(
         return f"Executed {op} successfully."
 
     if deterministic_response:
-        return render_contract_response_fn(
-            prompt_contract,
-            runtime,
-            mud_world_state=mud_world_state,
-            world_sim_theme=world_sim_theme,
-        )
+        return render_contract_response_fn(prompt_contract, runtime)
 
     payload_json = json.dumps(llm_payload, indent=2, ensure_ascii=False)
     log.debug(

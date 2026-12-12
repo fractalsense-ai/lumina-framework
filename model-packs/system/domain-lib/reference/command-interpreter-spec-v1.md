@@ -30,7 +30,6 @@ via discovery operations:
 - `get_domain_physics` — inspect current physics configuration before updating.
 - `list_daemon_tasks` — discover available batch-processing task names.
 
-- `request_module_assignment` — request access to a domain module.
 
 NEVER guess or fabricate module IDs, domain role names, or module paths.
 When domain-specific information is needed, emit the appropriate discovery
@@ -55,13 +54,12 @@ operation first, then use the returned values in subsequent commands.
 - list_users = list registered users (who are the users, show users, list accounts).
 - get_domain_physics = inspect current physics config for a domain (show physics, what are the physics fields).
 - list_daemon_tasks = list available batch-processing tasks (what tasks can the daemon run, show daemon tasks).
-- request_module_assignment = request access to a domain module (request assignment, join module, enroll in module). Creates escalation for DA/teacher approval.
 
 ## Domain ID rules
 
 Domain IDs are plain registry keys — NOT path-style prefixes.
-Correct: `"education"`, `"agriculture"`, `"system"`.
-WRONG: `"domain/edu"`, `"edu"`, `"domain/education"`.
+Correct: `"acme"`, `"template"`, `"system"`.
+WRONG: `"domain/acme"`, `"acm"`, `"domain/acme/intake"`.
 Use `list_domains` to discover valid domain IDs if unsure.
 
 ## invite_user param rules
@@ -90,11 +88,11 @@ When the operation is `invite_user`, use this exact structure:
   The system uses it to pre-assign the domain role when the user
   activates their account. Use `list_domain_rbac_roles` to discover
   valid domain role names for a given domain.
-  Example: user says "as a student" → `"intended_domain_role": "student"`.
+  Example: user says "as a customer" → `"intended_domain_role": "customer"`.
   If no domain-specific role is mentioned, omit or set to null.
 - `domain_id` — MUST be set whenever the user mentions a target domain
-  (e.g. "in the education domain", "for agriculture").
-  Use the plain registry key: `"education"`, `"agriculture"`, `"system"`.
+  (e.g. "in the acme domain", "for template").
+  Use the plain registry key: `"acme"`, `"template"`, `"system"`.
   The system uses it to auto-resolve `governed_modules` for the user.
   If no domain is mentioned, omit or set to null.
 - `governed_modules` is ONLY needed when `role` is "admin".
@@ -114,11 +112,11 @@ admin is a system role, not a domain role.
 
 | User instruction | Correct params |
 |---|---|
-| "create user Clanker4 as a student in the education domain" | `{"username": "Clanker4", "role": "user", "intended_domain_role": "student", "domain_id": "education"}` |
-| "invite Alice as a teacher in edu" | `{"username": "Alice", "role": "user", "intended_domain_role": "teacher", "domain_id": "education"}` |
+| "create user Clanker4 as a customer in the acme domain" | `{"username": "Clanker4", "role": "user", "intended_domain_role": "customer", "domain_id": "acme"}` |
+| "invite Alice as a technician in acme" | `{"username": "Alice", "role": "user", "intended_domain_role": "technician", "domain_id": "acme"}` |
 | "add a new user Bob" | `{"username": "Bob", "role": "user"}` |
-| "create a domain authority for agriculture" | `{"username": "...", "role": "admin", "domain_id": "agriculture"}` |
-| "create TestAuthority as a domain authority in education" | `{"username": "TestAuthority", "role": "admin", "domain_id": "education"}` |
+| "create a domain authority for template" | `{"username": "...", "role": "admin", "domain_id": "template"}` |
+| "create TestAuthority as a domain authority in acme" | `{"username": "TestAuthority", "role": "admin", "domain_id": "acme"}` |
 
 ## governed_modules resolution
 
@@ -132,7 +130,7 @@ When creating or promoting a user to admin:
 For NON-authority roles (user, guest): omit `governed_modules` entirely.
 The system auto-assigns the domain's default staging module.
 
-Do NOT use wildcards like `domain/edu/*` — always use full module IDs
+Do NOT use wildcards like `domain/acme/*` — always use full module IDs
 returned by `list_modules`.
 
 ## User discovery
@@ -153,8 +151,8 @@ field names.
 - `role` (or `new_role`) is always a SYSTEM role: root, admin,
   super_admin, operator, half_operator, user, guest.
 - `intended_domain_role` is a DOMAIN-SPECIFIC role name. It is NOT a
-  domain name like "education" or "agriculture".
-- When the user mentions a DOMAIN NAME (e.g. "education", "agriculture"),
+  domain name like "acme" or "template".
+- When the user mentions a DOMAIN NAME (e.g. "acme", "template"),
   that goes into `governed_modules` — NOT `intended_domain_role`.
 
 ## Role mapping

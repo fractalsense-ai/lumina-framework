@@ -282,34 +282,6 @@ class TestRenderContractResponse:
         result = render_contract_response({"prompt_type": "inference", "task_id": "t1"}, runtime)
         assert result == "Hello {undefined_key}."
 
-    @pytest.mark.unit
-    def test_mud_template_used_when_zone_present(self) -> None:
-        runtime = {
-            "deterministic_templates": {"default": "fallback"},
-            "deterministic_templates_mud": {"inference": "MUD: {task_id} in {zone}"},
-        }
-        mud = {"zone": "dungeon"}
-        result = render_contract_response(
-            {"prompt_type": "inference", "task_id": "t1"},
-            runtime,
-            mud_world_state=mud,
-        )
-        assert "MUD:" in result
-        assert "dungeon" in result
-
-    @pytest.mark.unit
-    def test_mud_template_fallback_to_plain_when_no_zone(self) -> None:
-        runtime = {
-            "deterministic_templates": {"inference": "Plain: {task_id}"},
-            "deterministic_templates_mud": {"inference": "MUD: {zone}"},
-        }
-        result = render_contract_response(
-            {"prompt_type": "inference", "task_id": "t1"},
-            runtime,
-            mud_world_state={"zone": ""},  # empty zone → skip MUD template
-        )
-        assert "Plain:" in result
-
 
 # ═══════════════════════════════════════════════════════════════════════════
 # runtime_helpers — invoke_runtime_tool

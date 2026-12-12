@@ -1,0 +1,23 @@
+{
+  "id": "domain/acme/role-hierarchy/v1",
+  "domain_roles": {
+    "roles": [
+      {
+        "role_id": "supervisor",
+        "hierarchy_level": 0
+      },
+      {
+        "role_id": "lead",
+        "hierarchy_level": 1
+      },
+      {
+        "role_id": "associate",
+        "hierarchy_level": 2
+      },
+      {
+        "role_id": "member",
+        "hierarchy_level": 3
+      }
+    ]
+  }
+}

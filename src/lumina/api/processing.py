@@ -330,10 +330,6 @@ def process_message(
         has_equation=False,
     )
 
-    # ── World-sim state ───────────────────────────────────────
-    world_sim_theme = getattr(orch.state, "world_sim_theme", {}) or {}
-    mud_world_state = getattr(orch.state, "mud_world_state", {}) or {}
-
     # ── Layer 2½a: Pre-enrichment RAG retrieval ───────────────
     # RAG only needs input_text + domain_id — no turn_data dependency.
     # Runs before turn interpretation so the interpreter (and downstream
@@ -459,7 +455,6 @@ def process_message(
         else:
             turn_data = interpret_turn_input(
                 input_text, task_context, runtime,
-                world_sim_theme=world_sim_theme, mud_world_state=mud_world_state,
                 slm_weight_overrides=runtime.get("slm_weight_overrides") or {},
             )
     turn_data = normalize_turn_data(turn_data, runtime.get("turn_input_schema") or {})
@@ -783,7 +778,6 @@ def process_message(
         llm_payload, prompt_contract, system_prompt, runtime,
         structured_content, deterministic_response, session_id,
         slm_weight_overrides, turn_provenance,
-        world_sim_theme, mud_world_state,
         call_llm_fn=call_llm,
         call_slm_fn=call_slm,
         slm_available_fn=slm_available,
@@ -853,7 +847,6 @@ def process_message(
     if sandbox_mode:
         result = attach_sandbox_evidence(
             result, orch, turn_data, _inspection_result,
-            world_sim_theme, mud_world_state,
         )
 
     return result

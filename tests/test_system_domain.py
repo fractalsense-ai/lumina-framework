@@ -232,6 +232,16 @@ class TestInterpretTurnInput:
 # ===========================================================================
 
 
+@pytest.fixture()
+def fixture_registry(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Point tool_adapters at the two-domain (system + template) test registry."""
+    import tool_adapters as ta
+    monkeypatch.setattr(
+        ta, "_DOMAIN_REGISTRY_PATH",
+        Path(__file__).resolve().parent / "fixtures" / "multi-domain-registry.yaml",
+    )
+
+
 class TestListDomains:
 
     @pytest.mark.unit
@@ -248,11 +258,17 @@ class TestListDomains:
         assert result["count"] == len(result["domains"])
 
     @pytest.mark.unit
-    def test_includes_known_domains(self) -> None:
+    def test_includes_shipped_system_domain(self) -> None:
         result = list_domains({})
         domain_ids = [d["domain_id"] for d in result["domains"]]
-        assert "education" in domain_ids
         assert "system" in domain_ids
+
+    @pytest.mark.unit
+    def test_includes_all_registered_domains(self, fixture_registry) -> None:
+        result = list_domains({})
+        domain_ids = [d["domain_id"] for d in result["domains"]]
+        assert sorted(domain_ids) == ["system", "template"]
+        assert result["count"] == 2
 
     @pytest.mark.unit
     def test_keywords_excluded_by_default(self) -> None:
@@ -288,10 +304,10 @@ class TestShowDomainPhysics:
         assert result["id"] == "domain/sys/system-core/v1"
 
     @pytest.mark.unit
-    def test_education_domain_returns_expected_fields(self) -> None:
-        result = show_domain_physics({"domain_id": "education"})
+    def test_second_domain_returns_expected_fields(self, fixture_registry) -> None:
+        result = show_domain_physics({"domain_id": "template"})
         assert "error" not in result
-        assert result["domain"] == "education"
+        assert result["domain"] == "template"
 
     @pytest.mark.unit
     def test_missing_domain_id_returns_error(self) -> None:
@@ -347,8 +363,8 @@ class TestModuleStatus:
         assert "status" in result
 
     @pytest.mark.unit
-    def test_status_is_ok_or_uncommitted(self) -> None:
-        result = module_status({"domain_id": "education"})
+    def test_status_is_ok_or_uncommitted(self, fixture_registry) -> None:
+        result = module_status({"domain_id": "template"})
         assert result["status"] in ("ok", "uncommitted", "unknown")
 
 

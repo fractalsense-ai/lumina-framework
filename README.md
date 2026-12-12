@@ -44,7 +44,7 @@ Every session contract is built on three structural pillars:
 |--------|------|------|------------|
 | **D** | Domain | Immutable rules, invariants, standing orders, escalation triggers | Immutable per session |
 | **S** | State | Compact entity profile updated from structured evidence | Mutable |
-| **A** | Actor | Evidence-producing entity (student, sensor, operator, device) | Identified per session |
+| **A** | Actor | Evidence-producing entity (user, sensor, operator, device) | Identified per session |
 
 The orchestrator's response is derived from all three pillars — it is not itself a pillar. The orchestrator is an **executor and translator**: it observes incoming evidence, updates State, checks Domain invariants, selects a response within standing orders, and escalates when it cannot stabilize.
 
@@ -141,8 +141,8 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 # Set the runtime config
-export LUMINA_RUNTIME_CONFIG_PATH="model-packs/education/cfg/runtime-config.yaml"
-# Windows: $env:LUMINA_RUNTIME_CONFIG_PATH="model-packs/education/cfg/runtime-config.yaml"
+export LUMINA_RUNTIME_CONFIG_PATH="model-packs/system/cfg/runtime-config.yaml"
+# Windows: $env:LUMINA_RUNTIME_CONFIG_PATH="model-packs/system/cfg/runtime-config.yaml"
 
 # Start the server
 python -m lumina.api.server
@@ -179,13 +179,12 @@ lumina-os/
 ├── src/lumina/           ← core engine (API, orchestrator, middleware, persistence, system log)
 ├── src/web/              ← Vite + React reference UI
 ├── model-packs/         ← self-contained modeled systems + behavior
-│   ├── education/        ← algebra, world-sim, MUD builder
-│   ├── agriculture/      ← sensor ops, group library reference implementation
-│   └── system/           ← SLM-only routing, no external LLM
+│   ├── system/           ← SLM-only routing, no external LLM
+│   └── template/         ← scaffold for new vertical packs (verticals live in their own repos, e.g. lumina-biz)
 ├── specs/                ← formal specifications (DSA, principles, RBAC)
 ├── standards/            ← JSON schemas and conformance standards
 ├── docs/                 ← UNIX man-page reference (sections 1–8)
-├── tests/                ← pytest suite (3690+ tests, zero regressions)
+├── tests/                ← pytest suite (framework tests; packs own their own tests)
 ├── scripts/              ← build, integrity, migration, and verification tools
 └── data/                 ← retrieval indices, profiles, blackbox snapshots
 ```

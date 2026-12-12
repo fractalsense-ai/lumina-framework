@@ -61,7 +61,7 @@
       "label": "Admin Onboarding SOP",
       "description": "Standard operating procedure for creating an admin account with explicit module-boundary definition.",
       "steps": [
-        "1. Root or super_admin identifies the module IDs the admin will govern (e.g. domain/edu/algebra-level-1/v1).",
+        "1. Root or super_admin identifies the module IDs the admin will govern (e.g. domain/acme/intake/v1).",
         "2. Issue POST /api/auth/invite with role=admin and governed_modules=[list of module IDs].  The request is rejected (400) if governed_modules is absent or empty.",
         "3. Deliver the setup_url to the incoming DA via the user_management_sop flow.",
         "4. After the DA activates their account, optionally assign domain-scoped roles via PATCH /api/auth/users/{id} with domain_roles.",
@@ -80,15 +80,15 @@
       "label": "SLM Command Translation Guidance",
       "description": "Rules for translating natural-language admin commands into structured JSON before schema validation.",
       "steps": [
-        "1. When the user specifies a domain-specific role (student, teacher, teaching_assistant, parent, observer, field_operator, site_manager), map it to the system role 'user' and preserve the original name in the 'intended_domain_role' field.",
+        "1. When the user specifies a domain-specific role (e.g. employee, customer, observer, field_operator, site_manager), map it to the system role 'user' and preserve the original name in the 'intended_domain_role' field.",
         "2. Strip domain prefixes from role names: 'education_user' → 'user', 'agriculture_field_operator' → 'field_operator' → 'user'.",
         "3. Valid system roles are: root, admin, super_admin, operator, half_operator, user, guest.",
-        "4. If governed_modules is 'all' or omitted, attempt to resolve the target domain from context (e.g. 'add a student to education' → domain=education) and list concrete module IDs.",
+        "4. If governed_modules is 'all' or omitted, attempt to resolve the target domain from context (e.g. 'add a customer to acme' → domain=acme) and list concrete module IDs.",
         "5. If the domain is ambiguous, request clarification — do not guess.",
         "6. For discovery queries (list domains, list modules, module status), produce the matching operation directly — these are HITL-exempt and execute immediately."
       ],
       "notes": [
-        "Domain roles live in domain-physics.json, not in the RBAC system. A 'student' is a user with a domain role, not a separate system role.",
+        "Domain roles live in domain-physics.json, not in the RBAC system. A 'customer' is a user with a domain role, not a separate system role.",
         "The intended_domain_role field is advisory — it guides downstream domain-role assignment after the user account is created."
       ]
     },
@@ -100,8 +100,8 @@
         "1. Run GET /api/admin/escalations (or list_escalations via chat) to view pending escalations.",
         "2. For each escalation, review the System Logs trace to understand the triggering condition.",
         "3. Issue POST /api/admin/escalations/{id}/resolve with decision (approve/reject/defer), reasoning, and optional intervention_notes.",
-        "4. If the escalation involves a frozen student session, set generate_pin=true to issue a PIN the student can enter to self-unlock.",
-        "5. If the teacher recorded intervention_notes, optionally set generate_proposal=true to trigger a domain-physics update proposal.",
+        "4. If the escalation involves a frozen session, set generate_pin=true to issue a PIN the actor can enter to self-unlock.",
+        "5. If the resolver recorded intervention_notes, optionally set generate_proposal=true to trigger a domain-physics update proposal.",
         "6. Confirm the escalation record status transitions to resolved in the System Logs."
       ],
       "notes": [
@@ -224,15 +224,15 @@
     { "term": "domain_lib",         "definition": "A domain-pack library of pure functions available to controller adapters without LLM involvement." },
     { "term": "pseudonymous_id",    "definition": "The opaque, non-reversible identifier stored in the System Logs in place of a real user identifier." },
     { "term": "ingestion_pipeline", "definition": "The upload → extract → SLM-interpret → DA-review → commit workflow for importing external content into a domain pack." },
-    { "term": "governed_modules",   "definition": "The list of module IDs (e.g. domain/edu/algebra-level-1/v1) that an admin has authoring and approval rights over.  Required at invite time; cannot be empty for the admin role." },
+    { "term": "governed_modules",   "definition": "The list of module IDs (e.g. domain/acme/intake/v1) that an admin has authoring and approval rights over.  Required at invite time; cannot be empty for the admin role." },
     { "term": "invite_token",       "definition": "A single-use, URL-safe token generated when an admin invites a new user.  Embedded in the setup_url; consumed by POST /api/auth/setup-password to activate the account.  Expires after LUMINA_INVITE_TOKEN_TTL_SECONDS (default 24 h)." },
     { "term": "pending_user",       "definition": "A user account that has been created by invitation but not yet activated.  active=false, password_hash is empty.  Cannot log in until POST /api/auth/setup-password is called with a valid invite_token." },
     { "term": "user_management_sop","definition": "The standing order defining the invite → setup-link → password-set → active account workflow.  Ensures passwords are never transmitted over the admin interface." },
     { "term": "admin_onboarding_sop", "definition": "The standing order for creating admin accounts with explicit governed_modules definitions before the invite is issued." },
     { "term": "escalation_review_sop", "definition": "The standing order for reviewing, resolving, and optionally PIN-unlocking sessions tied to open escalation events." },
-    { "term": "domain_role",          "definition": "A role defined in a module's domain-physics.json (e.g. student, teacher, parent) that is scoped to that domain.  Domain roles are not system roles; they map to the system role 'user' via maps_to_system_role.  Domain roles carry module-specific capabilities and access levels." },
+    { "term": "domain_role",          "definition": "A role defined in a module's domain-physics.json (e.g. employee, customer, observer) that is scoped to that domain.  Domain roles are not system roles; they map to the system role 'user' via maps_to_system_role.  Domain roles carry module-specific capabilities and access levels." },
     { "term": "system_role",          "definition": "One of the seven RBAC roles recognised by the Lumina kernel: root, admin, super_admin, operator, half_operator, user, guest.  System roles are stored in the user record and govern API-level access.  Domain roles are assigned separately within a module context." },
-    { "term": "intended_domain_role", "definition": "An advisory field set during SLM command normalisation when the user requests a domain-specific role (e.g. 'student').  The system role is set to 'user' and the original domain role name is preserved in this field for downstream domain-role assignment." }
+    { "term": "intended_domain_role", "definition": "An advisory field set during SLM command normalisation when the user requests a domain-specific role (e.g. 'customer').  The system role is set to 'user' and the original domain role name is preserved in this field for downstream domain-role assignment." }
   ],
 
   "default_task_spec": {

@@ -293,8 +293,8 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
             repo_root, _ptr_cfg["module_path"], _ptr_cfg["callable"],
         )
 
-    # Optional post-turn processor adapter (education domain uses this for
-    # fluency-gated advancement, problem_solved override, etc.)
+    # Optional post-turn processor adapter (pack-defined advancement or
+    # completion overrides).
     post_turn_processor_fn: Callable[..., Any] | None = None
     _ptp_cfg = adapters_cfg.get("post_turn_processor")
     if _ptp_cfg is not None:
@@ -310,7 +310,7 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
             repo_root, _ptt_cfg["module_path"], _ptt_cfg["callable"],
         )
 
-    # Optional profile serializer (education domain extracts fluency/learning_state).
+    # Optional profile serializer (pack-defined profile fields).
     profile_serializer_fn: Callable[..., Any] | None = None
     _ps_cfg = adapters_cfg.get("profile_serializer")
     if _ps_cfg is not None:
@@ -318,7 +318,7 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
             repo_root, _ps_cfg["module_path"], _ps_cfg["callable"],
         )
 
-    # Optional turn-0 presenter check (education domain presents equations).
+    # Optional turn-0 presenter check (pack presents an opening task).
     turn_0_presenter_fn: Callable[..., Any] | None = None
     _t0_cfg = adapters_cfg.get("turn_0_presenter")
     if _t0_cfg is not None:
@@ -389,7 +389,6 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
         })
 
     deterministic_templates = runtime_cfg.get("deterministic_templates") or {}
-    deterministic_templates_mud = runtime_cfg.get("deterministic_templates_mud") or {}
     tool_call_policies = runtime_cfg.get("tool_call_policies") or {}
     if tool_call_policies is not None and not isinstance(tool_call_policies, dict):
         raise RuntimeError("'runtime.tool_call_policies' must be a mapping/dict when provided")
@@ -409,8 +408,6 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
     if slm_weight_overrides and not isinstance(slm_weight_overrides, dict):
         raise RuntimeError("'runtime.slm_weight_overrides' must be a mapping/dict when provided")
 
-    _world_sim_cfg = runtime_cfg.get("world_sim") or None
-
     ctx = {
         "domain_physics_path": str(domain_physics_path),
         "module_id": domain_physics.get("id", ""),
@@ -421,7 +418,6 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
         "turn_input_schema": runtime_cfg.get("turn_input_schema") or {},
         "action_prompt_type_map": runtime_cfg.get("action_prompt_type_map") or {},
         "deterministic_templates": deterministic_templates,
-        "deterministic_templates_mud": deterministic_templates_mud,
         "tool_call_policies": tool_call_policies,
         "slm_weight_overrides": slm_weight_overrides,
         "ui_manifest": ui_manifest,
@@ -447,7 +443,6 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
         "task_initializer_fn": task_initializer_fn,
         "tool_fns": tool_fns,
         "api_route_defs": api_route_defs,
-        "world_sim": _world_sim_cfg,
         "local_only": bool(runtime_cfg.get("local_only", False)),
         "pre_turn_checks": runtime_cfg.get("pre_turn_checks") or [],
     }

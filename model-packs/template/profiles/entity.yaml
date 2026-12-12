@@ -8,7 +8,7 @@
 #   3. THIS FILE                     (role-specific fields)
 #
 # TODO: Rename this file to match your primary entity type
-#       (e.g. operator.yaml, patient.yaml, student.yaml).
+#       (e.g. operator.yaml, patient.yaml, customer.yaml).
 # TODO: Add fields your domain step and subsystems need to read.
 # ──────────────────────────────────────────────────────────────────────
 
