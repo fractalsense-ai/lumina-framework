@@ -1,11 +1,11 @@
 ---
-version: 1.5.0
+version: 1.6.0
 last_updated: 2026-12-11
 ---
 
 # Lumina Framework Roadmap
 
-**Version:** 1.5.0
+**Version:** 1.6.0
 **Status:** Active
 **Last updated:** 2026-12-11
 
@@ -96,7 +96,7 @@ only when its listed dependencies are satisfied.
 | Workstream | Phases | Depends on | First deliverable | Done when |
 |---|---|---|---|---|
 | WS0. Baseline and governance | 1 | — | Merge this roadmap update and record the baseline test and demo results. | Restoration work has a pinned baseline, reconciled branch source, and repeatable validation commands. |
-| WS1. Framework boundary cleanup | 1–2 | WS0 | Add a boundary test that fails when `src/` references a vertical pack path or vertical-specific vocabulary, with an allowlist of current violations. | `model-packs/` contains only `system` and `template`; `src/` loads no vertical pack by path; actor roles, escalation targets, and subject fields come from pack physics rather than core constants; core tests use neutral fixtures. |
+| WS1. Framework boundary cleanup | 1–2 | WS0 | Establish a pack-declared NLP context hook, then add a boundary test that fails when `src/` references a vertical pack path or vertical-specific vocabulary, with an allowlist of current violations. | `model-packs/` contains only `system` and `template`; `src/` loads no vertical pack by path; actor roles, escalation targets, and subject fields come from pack physics rather than core constants; core tests use neutral fixtures. |
 | WS2. Scoped routing and HMVC | 2 | WS1 | Integrate candidate patch 01 with discovery-index regressions checked. | Routing selects the correct pack and module without broad loading; patch 02 and 03 concerns are resolved before their behavior lands. |
 | WS3. Actor authority and Tool Token | 2, 4–6 | WS1 | Define the Tool Token contract and a minimal fixture-backed issuance and validation path. | Authority constrains routing, retrieval, prompt context, and capability execution; current token handling has been reviewed against maintained standards. |
 | WS4. Knowledge revisions and retrieval | 3 | WS2 | Inventory `MANIFEST.yaml` consumers and identify Git revision inputs. | Repository revisions drive scoped refresh, integrity responsibilities are preserved, and FTS5 is adopted or rejected based on evaluation. |
@@ -117,9 +117,63 @@ MCP, and PPA changes use the same authority model.
 |---|---|
 | Vertical pack history | Tag the pre-removal state as `archive/learning-verticals-2026-12`, then remove `education`, `agriculture`, `assistant`, and `coding-agent` from `model-packs/`. |
 | `business-ops` pack | Remove from the Framework. Lumina Biz holds its copy. Core routes that hardcode its thread-routing and decision-precedent policies are removed rather than generalized. |
-| Journal and affect processing | Keep as a generic pack-declared hook. The core invokes an NLP pre-interpreter only when the active pack declares one; it never imports a pack file by path. |
+| Journal and affect processing | Keep as an opt-in pack-declared NLP context hook. The core passes opaque `nlp_options` to the active pack's configured hook and never imports a pack file by path or interprets pack-specific option keys. |
 | Holodeck | Rename to **Physics Sandbox** (`/api/sandbox/simulate`, `sandbox-{uuid}` session IDs) with no deprecated alias. Remove the `holodeck` flag from `/api/chat`; the sandbox endpoint is the only path that may bypass inspection denial, and only against ephemeral sandbox physics. |
 | Default domain | `system` becomes the default and unauthenticated domain; `template` stays as the authoring scaffold. |
+
+The first boundary guard covers hardcoded learning-pack paths and web aliases
+under `src/`, with one temporary exception for the Education vocabulary test.
+Remove that exception with the test when the pack is retired. Role and profile
+semantics are a separate cleanup: replace the core's student/teacher defaults
+with pack-declared behavior before switching the registry to system-only.
+
+### Operational contract model
+
+Restoration uses one model for what an operation requires. Packs declare the
+contract; the core evaluates it, enforces it, and records evidence. Each element
+maps to an existing or planned mechanism rather than a new subsystem.
+
+| Element | Meaning | Mechanism |
+|---|---|---|
+| Preconditions | What must hold before the operation may start. | Actor authentication, Tool Token scope, and routing gates (WS2, WS3). |
+| Invariants | What must hold on every turn while the operation is active. | Domain physics invariants evaluated per turn; failures already appear in `TraceEvent` records. |
+| Postconditions | What must be true after a state transition. | Governed state progression (WS6). |
+| Acceptance criteria | When the operation counts as complete. | Standing orders and completion checks (WS6). |
+| Evidence requirements | What must be recorded to prove the result. | System Log records. Evidence captures decisions and state changes, not conversation content. |
+| Capability dependencies | The tools and information sources the operation needs. | Capability references resolved through MCP and constrained by the Tool Token (WS3, WS5). |
+| Validation mechanisms | How each requirement is checked. | Deterministic checks first; inference only when a requirement cannot be resolved deterministically (WS6). |
+| Exception and escalation policy | What happens when any element above fails. | A pack-declared escalation policy, recorded as an `EscalationRecord`. |
+
+Escalation is the contract's failure branch, not a vertical feature. The pack
+declares, per trigger, the target role, how the target is resolved, the service
+level, and the session effect (`continue` or `freeze`; a `pause` effect may be
+added later if a pack needs it). The core validates and executes that
+declaration and records it in the System Log.
+Learning-specific behavior, such as freezing a student session until a teacher
+unlocks it, becomes one pack's declaration rather than a core default.
+
+The System Log records how the system changed on each interaction, whether the
+input came from a user, a model, or a sensor, without retaining the
+conversation. Short-term context lives in an in-memory sliding window, and the
+client owns conversation history. A trigger-gated black-box snapshot of the
+last *N* turns is the only bounded exception; see
+[memory-spec](../7-concepts/memory-spec.md).
+
+#### WS1 escalation slice (done on `feat/ws1-framework-boundary`)
+
+1. Define the escalation policy shape in pack physics, extending the existing
+   `escalation_triggers` entries (`target_role`, `sla_minutes`) with target
+   resolution and session effect.
+2. Prove the behavior with a neutral fixture pack: recipient, role, SLA,
+   session effect, and failure handling when a trigger has no matching policy.
+3. Remove core defaults that assume a learning domain: the `teacher` target
+   role, the `assigned_teacher_id` lookup, `student_id` subject fallbacks, and
+   default session freezing. The framework default is to record the escalation
+   without freezing the session.
+4. Move the Education behavior into its pack declaration until the pack is
+   retired, then address the related response, panel, profile, and unlock
+   wording in follow-up slices.
+
 ### Lumina Biz resume gate
 
 Lumina Biz application work stays paused until the restoration exit criteria
@@ -194,15 +248,15 @@ work and Slice 1 for the framework-boundary invariants it established.
 ## Roadmap Posture
 
 The repository is being finalised into the reusable base framework. The final
-base framework consists of exactly three model packs:
+base framework ships exactly two model packs:
 
 - **System Model Pack** — sole governance/authority/ingress layer
-- **Coding Agent Model Pack** — bounded artifact factory
 - **Template Model Pack** — reusable approved framework template shapes
 
-Domain packs currently in the repository (education, agriculture, assistant)
-are provisional scaffolding used while validating the framework shape. They
-will be extracted, moved, or removed in later PRs.
+The education, agriculture, assistant, coding-agent, and business-ops packs
+were learning and experimental verticals. They are archived under the
+`archive/learning-verticals-2026-12` tag and removed during WS1. Lumina Dev
+owns software-development orchestration, and Lumina Biz owns business packs.
 
 See [`docs/7-concepts/framework-boundary.md`](../7-concepts/framework-boundary.md)
 for the authoritative framework boundary contract.
