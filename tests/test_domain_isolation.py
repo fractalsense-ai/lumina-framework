@@ -8,36 +8,17 @@ Validates that:
 - list_escalations enforces can_govern_domain boundary.
 - _normalize_slm_command infers domain_id for list_users/list_escalations/
   list_modules from instruction text.
-- Education NLP fallback injects domain_id: "education" automatically.
 """
 
 from __future__ import annotations
 
 import asyncio
-import importlib.util
-import sys
-from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
 
 from lumina.system_log.admin_operations import can_govern_domain
-
-REPO_ROOT = Path(__file__).resolve().parents[1]
-_EDU_CONTROLLERS = REPO_ROOT / "model-packs" / "education" / "controllers"
-if str(_EDU_CONTROLLERS) not in sys.path:
-    sys.path.insert(0, str(_EDU_CONTROLLERS))
-
-
-def _load_governance_adapters():
-    spec = importlib.util.spec_from_file_location(
-        "edu_governance_adapters_test",
-        str(_EDU_CONTROLLERS / "governance_adapters.py"),
-    )
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 
 # ── can_govern_domain with registry ──────────────────────────────────────────
@@ -506,34 +487,3 @@ def test_normalize_does_not_override_existing_domain_id() -> None:
         assert result["params"]["domain_id"] == "agriculture"
     finally:
         _cfg.DOMAIN_REGISTRY = original
-
-
-# ── Education NLP domain injection ───────────────────────────────────────────
-
-
-@pytest.mark.unit
-def test_education_fallback_injects_domain_for_list_users() -> None:
-    """Education _deterministic_command_fallback injects domain_id: education."""
-    mod = _load_governance_adapters()
-    result = mod._deterministic_command_fallback("list users", {"query_type": "admin_command"})
-    assert result is not None
-    assert result["operation"] == "list_users"
-    assert result["params"]["domain_id"] == "education"
-
-
-@pytest.mark.unit
-def test_education_fallback_injects_domain_for_list_escalations() -> None:
-    mod = _load_governance_adapters()
-    result = mod._deterministic_command_fallback("list escalations", {"query_type": "admin_command"})
-    assert result is not None
-    assert result["operation"] == "list_escalations"
-    assert result["params"]["domain_id"] == "education"
-
-
-@pytest.mark.unit
-def test_education_fallback_injects_domain_for_list_modules() -> None:
-    mod = _load_governance_adapters()
-    result = mod._deterministic_command_fallback("show modules", {"query_type": "admin_command"})
-    assert result is not None
-    assert result["operation"] == "list_modules"
-    assert result["params"]["domain_id"] == "education"

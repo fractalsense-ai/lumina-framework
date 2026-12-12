@@ -52,32 +52,29 @@ def _auth_header(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-# Correct evidence fields for the education algebra domain invariants:
-#   solution_verifies → check: "substitution_check"
-#   standard_method_preferred → check: "method_recognized"
-#   no_illegal_operations → check: "illegal_operations == []"
+# Evidence fields for the template example-module invariants:
+#   threshold_exceeded → check: "score > 0.9"
+#   response_delayed   → check: "response_latency_sec > 30"
+#   safety_violation   → check: "safety_flags != []"
 _VALID_TURN_DATA = {
-    "substitution_check": True,
-    "method_recognized": True,
-    "illegal_operations": [],
-    "equivalence_preserved": True,
-    "step_count": 3,
-    "min_steps": 1,
-    "problem_solved": True,
-    "student_answer": "x = 5",
+    "on_track": True,
+    "score": 0.5,
+    "response_latency_sec": 5.0,
+    "off_task_ratio": 0.0,
+    "safety_flags": [],
 }
 
 
 @pytest.fixture
 def api_module(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/education/cfg/runtime-config.yaml")
+    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/template/cfg/runtime-config.yaml")
     monkeypatch.delenv("LUMINA_DOMAIN_REGISTRY_PATH", raising=False)
     mod = _load_api_module()
     mod.PERSISTENCE = NullPersistenceAdapter()
     mod.BOOTSTRAP_MODE = True
     mod.DOMAIN_REGISTRY = DomainRegistry(
         repo_root=_REPO_ROOT,
-        single_config_path="model-packs/education/cfg/runtime-config.yaml",
+        single_config_path="model-packs/template/cfg/runtime-config.yaml",
         load_runtime_context_fn=load_runtime_context,
     )
     mod._session_containers.clear()
@@ -258,14 +255,14 @@ class TestPhysicsSandbox:
         with _STAGED_COMMANDS_LOCK:
             _STAGED_COMMANDS[staged_id] = {
                 "staged_id": staged_id,
-                "actor_id": "test_teacher",
+                "actor_id": "test_reviewer",
                 "actor_role": "user",
                 "parsed_command": {
                     "operation": "update_domain_physics",
                     "params": {
                         "domain_id": "_default",
                         "updates": {
-                            "description": "Modified by teacher proposal — pending review",
+                            "description": "Modified by reviewer proposal — pending review",
                         },
                     },
                 },
@@ -293,7 +290,7 @@ class TestPhysicsSandbox:
 
             # Sandbox physics should have the proposed description
             assert body["sandbox_physics"]["description"] == (
-                "Modified by teacher proposal — pending review"
+                "Modified by reviewer proposal — pending review"
             )
             # staged_id echoed back
             assert body["staged_id"] == staged_id
@@ -378,7 +375,7 @@ class TestPhysicsSandbox:
         with _STAGED_COMMANDS_LOCK:
             _STAGED_COMMANDS[staged_id] = {
                 "staged_id": staged_id,
-                "actor_id": "test_teacher",
+                "actor_id": "test_reviewer",
                 "actor_role": "user",
                 "parsed_command": {
                     "operation": "update_domain_physics",

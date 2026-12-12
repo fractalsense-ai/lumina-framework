@@ -36,7 +36,7 @@ def _load_api_module():
 
 @pytest.fixture
 def api_module(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/education/cfg/runtime-config.yaml")
+    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/template/cfg/runtime-config.yaml")
     monkeypatch.delenv("LUMINA_DOMAIN_REGISTRY_PATH", raising=False)
     mod = _load_api_module()
     mod.PERSISTENCE = NullPersistenceAdapter()
@@ -44,11 +44,10 @@ def api_module(monkeypatch: pytest.MonkeyPatch):
     mod._session_containers.clear()
     monkeypatch.setattr(auth, "JWT_SECRET", "test-secret-discovery")
 
-    # Wire up the real domain registry so list_domains / list_modules work
     from lumina.api import config as _cfg
     registry = DomainRegistry(
         repo_root=_REPO_ROOT,
-        registry_path=str(_REPO_ROOT / "model-packs" / "system" / "cfg" / "domain-registry.yaml"),
+        registry_path=str(_REPO_ROOT / "tests" / "fixtures" / "multi-domain-registry.yaml"),
     )
     monkeypatch.setattr(_cfg, "DOMAIN_REGISTRY", registry)
 
@@ -108,8 +107,8 @@ def test_list_modules_hitl_exempt(client: TestClient, api_module) -> None:
     token = _register_root(client)
     parsed = {
         "operation": "list_modules",
-        "target": "education",
-        "params": {"domain_id": "education"},
+        "target": "template",
+        "params": {"domain_id": "template"},
     }
     with (
         patch.object(api_module, "slm_available", return_value=True),
@@ -117,15 +116,16 @@ def test_list_modules_hitl_exempt(client: TestClient, api_module) -> None:
     ):
         resp = client.post(
             "/api/admin/command",
-            json={"instruction": "list modules for education"},
+            json={"instruction": "list modules for template"},
             headers=_auth_header(token),
         )
     assert resp.status_code == 200
     body = resp.json()
     assert body["staged_id"] is None
     assert body["hitl_exempt"] is True
-    assert body["result"]["domain_id"] == "education"
-    assert isinstance(body["result"]["modules"], list)
+    assert body["result"]["domain_id"] == "template"
+    module_ids = [m["module_id"] for m in body["result"]["modules"]]
+    assert "domain/tmpl/example-module/v1" in module_ids
 
 
 @pytest.mark.integration
@@ -158,23 +158,23 @@ def test_list_modules_da_with_domain_roles(client: TestClient, api_module) -> No
     from lumina.auth.auth import create_scoped_jwt
 
     token = create_scoped_jwt(
-        user_id="da-edu-001",
+        user_id="da-tmpl-001",
         role="admin",
         governed_modules=[],
-        domain_roles={"education": "admin"},
+        domain_roles={"template": "admin"},
     )
     resp = client.post(
         "/api/domain/command",
         json={
             "operation": "list_modules",
-            "params": {"domain_id": "education"},
+            "params": {"domain_id": "template"},
         },
         headers=_auth_header(token),
     )
     assert resp.status_code == 200
     body = resp.json()
     assert body["hitl_exempt"] is True
-    assert body["result"]["domain_id"] == "education"
+    assert body["result"]["domain_id"] == "template"
     assert isinstance(body["result"]["modules"], list)
 
 
@@ -184,13 +184,12 @@ def test_list_modules_da_with_governed_modules(client: TestClient, api_module) -
     from lumina.auth.auth import create_scoped_jwt
     from lumina.api import config as _cfg
 
-    # Get a real module ID from the education domain
-    modules = _cfg.DOMAIN_REGISTRY.list_modules_for_domain("education")
-    assert modules, "education domain should have at least one module"
+    modules = _cfg.DOMAIN_REGISTRY.list_modules_for_domain("template")
+    assert modules, "template domain should have at least one module"
     first_mod = modules[0]["module_id"]
 
     token = create_scoped_jwt(
-        user_id="da-edu-002",
+        user_id="da-tmpl-002",
         role="admin",
         governed_modules=[first_mod],
     )
@@ -198,32 +197,32 @@ def test_list_modules_da_with_governed_modules(client: TestClient, api_module) -
         "/api/domain/command",
         json={
             "operation": "list_modules",
-            "params": {"domain_id": "education"},
+            "params": {"domain_id": "template"},
         },
         headers=_auth_header(token),
     )
     assert resp.status_code == 200
     body = resp.json()
     assert body["hitl_exempt"] is True
-    assert body["result"]["domain_id"] == "education"
+    assert body["result"]["domain_id"] == "template"
 
 
 @pytest.mark.integration
 def test_list_modules_da_wrong_domain_403(client: TestClient, api_module) -> None:
-    """DA for education cannot list_modules for agriculture."""
+    """DA for template cannot list_modules for system."""
     from lumina.auth.auth import create_scoped_jwt
 
     token = create_scoped_jwt(
-        user_id="da-edu-003",
+        user_id="da-tmpl-003",
         role="admin",
         governed_modules=[],
-        domain_roles={"education": "admin"},
+        domain_roles={"template": "admin"},
     )
     resp = client.post(
         "/api/domain/command",
         json={
             "operation": "list_modules",
-            "params": {"domain_id": "agriculture"},
+            "params": {"domain_id": "system"},
         },
         headers=_auth_header(token),
     )

@@ -23,6 +23,7 @@ from lumina.core.domain_registry import DomainRegistry
 from lumina.core.runtime_loader import load_runtime_context
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
+_TEMPLATE_DEFAULT_REGISTRY = "tests/fixtures/template-default-registry.yaml"
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -42,7 +43,7 @@ def _load_api_module(module_name: str = "lumina.api.server"):
 
 @pytest.fixture
 def api_module(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/education/cfg/runtime-config.yaml")
+    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/template/cfg/runtime-config.yaml")
     monkeypatch.delenv("LUMINA_DOMAIN_REGISTRY_PATH", raising=False)
     mod = _load_api_module()
     mod.PERSISTENCE = NullPersistenceAdapter()
@@ -55,7 +56,7 @@ def api_module(monkeypatch: pytest.MonkeyPatch):
 
 @pytest.fixture
 def multi_api_module(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("LUMINA_DOMAIN_REGISTRY_PATH", "model-packs/system/cfg/domain-registry.yaml")
+    monkeypatch.setenv("LUMINA_DOMAIN_REGISTRY_PATH", _TEMPLATE_DEFAULT_REGISTRY)
     monkeypatch.delenv("LUMINA_RUNTIME_CONFIG_PATH", raising=False)
     mod = _load_api_module("lumina_api_server_threefeat_multi")
     mod.PERSISTENCE = NullPersistenceAdapter()
@@ -64,7 +65,7 @@ def multi_api_module(monkeypatch: pytest.MonkeyPatch):
     mod.PERSISTENCE.load_subject_profile = _load_yaml
     mod.DOMAIN_REGISTRY = DomainRegistry(
         repo_root=_REPO_ROOT,
-        registry_path="model-packs/system/cfg/domain-registry.yaml",
+        registry_path=_TEMPLATE_DEFAULT_REGISTRY,
         load_runtime_context_fn=load_runtime_context,
     )
     monkeypatch.setattr(auth, "JWT_SECRET", "test-secret-three-features-multi")
@@ -209,8 +210,8 @@ class TestListCommandsOperation:
         assert names == sorted(names), "Commands should be alphabetically sorted"
 
 
-# ── Education-only operations that must NOT appear in system domain ──
-_EDUCATION_ONLY_OPS = frozenset({
+# ── Retired vertical-pack operations that must NOT appear in system domain ──
+_RETIRED_PACK_OPS = frozenset({
     "assign_student",
     "remove_student",
     "assign_module",
@@ -243,29 +244,8 @@ class TestListCommandsDomainScoping:
             )
         assert resp.status_code == 200
         names = {c["name"] for c in resp.json()["result"]["commands"]}
-        leaked = names & _EDUCATION_ONLY_OPS
+        leaked = names & _RETIRED_PACK_OPS
         assert not leaked, f"Education ops leaked into system domain: {leaked}"
-
-    @pytest.mark.integration
-    def test_education_domain_includes_education_ops(self, multi_client: TestClient, multi_api_module) -> None:
-        """When domain_id='education', education-specific ops should appear."""
-        token = _register_root(multi_client)
-        with patch("lumina.core.slm.slm_available", return_value=True), \
-             patch("lumina.core.slm.slm_parse_admin_command") as mock_parse:
-            mock_parse.return_value = {
-                "operation": "list_commands",
-                "params": {"domain_id": "education"},
-            }
-            resp = multi_client.post(
-                "/api/command",
-                json={"instruction": "list commands", "domain_id": "education"},
-                headers=_auth_header(token),
-            )
-        assert resp.status_code == 200
-        names = {c["name"] for c in resp.json()["result"]["commands"]}
-        # At minimum assign_student and remove_student should be present
-        assert "assign_student" in names, "assign_student missing from education domain"
-        assert "remove_student" in names, "remove_student missing from education domain"
 
     @pytest.mark.integration
     def test_domain_id_from_request_body(self, multi_client: TestClient, multi_api_module) -> None:
@@ -285,7 +265,7 @@ class TestListCommandsDomainScoping:
             )
         assert resp.status_code == 200
         names = {c["name"] for c in resp.json()["result"]["commands"]}
-        leaked = names & _EDUCATION_ONLY_OPS
+        leaked = names & _RETIRED_PACK_OPS
         assert not leaked, f"Education ops leaked when domain_id set via body: {leaked}"
 
 
@@ -371,16 +351,10 @@ class TestDepartmentTag:
         assert "department" in schema["properties"]
 
     @pytest.mark.unit
-    def test_algebra1_department(self) -> None:
-        path = _REPO_ROOT / "model-packs" / "education" / "modules" / "algebra-1" / "domain-physics.json"
+    def test_template_module_department(self) -> None:
+        path = _REPO_ROOT / "model-packs" / "template" / "modules" / "example-module" / "domain-physics.json"
         data = json.loads(path.read_text(encoding="utf-8"))
-        assert data["department"] == "Mathematics"
-
-    @pytest.mark.unit
-    def test_agriculture_department(self) -> None:
-        path = _REPO_ROOT / "model-packs" / "agriculture" / "modules" / "operations-level-1" / "domain-physics.json"
-        data = json.loads(path.read_text(encoding="utf-8"))
-        assert data["department"] == "Field Operations"
+        assert data["department"] == "General"
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -401,7 +375,7 @@ class TestGracefulDegradationChat:
         ):
             resp = multi_client.post(
                 "/api/chat",
-                json={"message": "hello", "domain_id": "education"},
+                json={"message": "hello", "domain_id": "template"},
             )
         assert resp.status_code == 422
         detail = resp.json()["detail"]
@@ -418,7 +392,7 @@ class TestGracefulDegradationChat:
         ):
             resp = multi_client.post(
                 "/api/chat",
-                json={"message": "hello", "domain_id": "education"},
+                json={"message": "hello", "domain_id": "template"},
             )
         assert resp.status_code == 503
         detail = resp.json()["detail"]
@@ -432,7 +406,7 @@ class TestGracefulDegradationChat:
         ):
             resp = multi_client.post(
                 "/api/chat",
-                json={"message": "hello", "domain_id": "education"},
+                json={"message": "hello", "domain_id": "template"},
             )
         assert resp.status_code == 500
 
@@ -477,13 +451,13 @@ class TestRoleAwareDomainInfo:
     """Feature D: /api/domain-info resolves domain based on authenticated user role."""
 
     @pytest.mark.integration
-    def test_anonymous_returns_education(self, multi_client: TestClient) -> None:
-        """Unauthenticated request defaults to education (unauthenticated_domain)."""
+    def test_anonymous_returns_unauthenticated_domain(self, multi_client: TestClient) -> None:
+        """Unauthenticated request defaults to unauthenticated_domain (template)."""
         resp = multi_client.get("/api/domain-info")
         assert resp.status_code == 200
         body = resp.json()
-        assert body["ui_manifest"]["domain_label"] == "Education"
-        assert body["ui_manifest"]["subtitle"] == "Education"
+        assert body["ui_manifest"]["domain_label"] == "Template"
+        assert body["ui_manifest"]["subtitle"] == "Example Domain"
 
     @pytest.mark.integration
     def test_root_returns_system(self, multi_client: TestClient) -> None:
@@ -504,16 +478,16 @@ class TestRoleAwareDomainInfo:
         token = _make_token("root")
         resp = multi_client.get(
             "/api/domain-info",
-            params={"domain_id": "education"},
+            params={"domain_id": "template"},
             headers=_auth_header(token),
         )
         assert resp.status_code == 200
         body = resp.json()
-        assert body["ui_manifest"]["domain_label"] == "Education"
+        assert body["ui_manifest"]["domain_label"] == "Template"
 
     @pytest.mark.integration
-    def test_regular_user_returns_education(self, multi_client: TestClient) -> None:
-        """A regular user with no role_defaults override gets education (global default)."""
+    def test_regular_user_returns_global_default(self, multi_client: TestClient) -> None:
+        """A regular user with no role_defaults override gets the global default (template)."""
         token = _make_token("user")
         resp = multi_client.get(
             "/api/domain-info",
@@ -521,4 +495,4 @@ class TestRoleAwareDomainInfo:
         )
         assert resp.status_code == 200
         body = resp.json()
-        assert body["ui_manifest"]["domain_label"] == "Education"
+        assert body["ui_manifest"]["domain_label"] == "Template"

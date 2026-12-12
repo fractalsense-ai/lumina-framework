@@ -21,6 +21,8 @@ import pytest
 from lumina.core.domain_registry import DomainNotFoundError, DomainRegistry
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
+_FIXTURE_REGISTRY = "tests/fixtures/multi-domain-registry.yaml"
+_TMPL_MODULE = "domain/tmpl/example-module/v1"
 
 
 # ── Fixtures ────────────────────────────────────────────────────
@@ -28,12 +30,62 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture
 def registry() -> DomainRegistry:
-    """Multi-domain registry from real domain-registry.yaml."""
+    """Multi-domain registry (system + template) from the test fixture."""
     from lumina.core.runtime_loader import load_runtime_context
     return DomainRegistry(
         repo_root=_REPO_ROOT,
-        registry_path="model-packs/system/cfg/domain-registry.yaml",
+        registry_path=_FIXTURE_REGISTRY,
         load_runtime_context_fn=load_runtime_context,
+    )
+
+
+_ACME_MODULE = "domain/acme/widgets/v1"
+_ACME_ROLES = [
+    {"role_id": "manager", "role_name": "Manager", "hierarchy_level": 1,
+     "maps_to_system_role": "operator", "default_access": "rwx"},
+    {"role_id": "technician", "role_name": "Technician", "hierarchy_level": 2,
+     "maps_to_system_role": "user", "default_access": "rx"},
+]
+
+
+@pytest.fixture
+def acme_registry(tmp_path: Path) -> DomainRegistry:
+    """Inline single-domain registry whose module declares a domain_roles block."""
+    import yaml
+    from lumina.core.yaml_loader import load_yaml
+
+    physics_rel = "acme/modules/widgets/domain-physics.json"
+    cfg_rel = "acme/cfg/runtime-config.yaml"
+    (tmp_path / physics_rel).parent.mkdir(parents=True)
+    (tmp_path / physics_rel).write_text(
+        json.dumps({"id": _ACME_MODULE, "domain_roles": {"roles": _ACME_ROLES}}),
+        encoding="utf-8",
+    )
+    (tmp_path / cfg_rel).parent.mkdir(parents=True)
+    (tmp_path / cfg_rel).write_text(
+        yaml.safe_dump({
+            "runtime": {
+                "domain_physics_path": physics_rel,
+                "module_map": {_ACME_MODULE: {"domain_physics_path": physics_rel}},
+            },
+        }),
+        encoding="utf-8",
+    )
+    (tmp_path / "registry.yaml").write_text(
+        yaml.safe_dump({
+            "default_domain": "acme",
+            "domains": {"acme": {"runtime_config_path": cfg_rel, "module_prefix": "acme"}},
+        }),
+        encoding="utf-8",
+    )
+
+    def _load_ctx(repo_root: Path, runtime_config_path: str) -> dict:
+        return load_yaml(str(repo_root / runtime_config_path))["runtime"]
+
+    return DomainRegistry(
+        repo_root=tmp_path,
+        registry_path="registry.yaml",
+        load_runtime_context_fn=_load_ctx,
     )
 
 
@@ -41,13 +93,8 @@ def registry() -> DomainRegistry:
 
 
 @pytest.mark.unit
-def test_resolve_exact_education(registry: DomainRegistry) -> None:
-    assert registry.resolve_domain_id("education") == "education"
-
-
-@pytest.mark.unit
-def test_resolve_exact_agriculture(registry: DomainRegistry) -> None:
-    assert registry.resolve_domain_id("agriculture") == "agriculture"
+def test_resolve_exact_template(registry: DomainRegistry) -> None:
+    assert registry.resolve_domain_id("template") == "template"
 
 
 @pytest.mark.unit
@@ -59,14 +106,9 @@ def test_resolve_exact_system(registry: DomainRegistry) -> None:
 
 
 @pytest.mark.unit
-def test_resolve_prefix_edu(registry: DomainRegistry) -> None:
-    """'edu' prefix maps to 'education' via module_prefix."""
-    assert registry.resolve_domain_id("edu") == "education"
-
-
-@pytest.mark.unit
-def test_resolve_prefix_agri(registry: DomainRegistry) -> None:
-    assert registry.resolve_domain_id("agri") == "agriculture"
+def test_resolve_prefix_tmpl(registry: DomainRegistry) -> None:
+    """'tmpl' prefix maps to 'template' via module_prefix."""
+    assert registry.resolve_domain_id("tmpl") == "template"
 
 
 @pytest.mark.unit
@@ -78,20 +120,20 @@ def test_resolve_prefix_sys(registry: DomainRegistry) -> None:
 
 
 @pytest.mark.unit
-def test_resolve_path_domain_edu(registry: DomainRegistry) -> None:
-    """'domain/edu' strips prefix and resolves via module_prefix."""
-    assert registry.resolve_domain_id("domain/edu") == "education"
+def test_resolve_path_domain_tmpl(registry: DomainRegistry) -> None:
+    """'domain/tmpl' strips prefix and resolves via module_prefix."""
+    assert registry.resolve_domain_id("domain/tmpl") == "template"
 
 
 @pytest.mark.unit
-def test_resolve_path_domain_edu_with_module(registry: DomainRegistry) -> None:
-    """'domain/edu/algebra-level-1/v1' extracts 'edu' and resolves."""
-    assert registry.resolve_domain_id("domain/edu/algebra-level-1/v1") == "education"
+def test_resolve_path_domain_tmpl_with_module(registry: DomainRegistry) -> None:
+    """'domain/tmpl/example-module/v1' extracts 'tmpl' and resolves."""
+    assert registry.resolve_domain_id(_TMPL_MODULE) == "template"
 
 
 @pytest.mark.unit
-def test_resolve_path_domain_agri_with_module(registry: DomainRegistry) -> None:
-    assert registry.resolve_domain_id("domain/agri/operations-level-1/v1") == "agriculture"
+def test_resolve_path_domain_sys_with_module(registry: DomainRegistry) -> None:
+    assert registry.resolve_domain_id("domain/sys/system-core/v1") == "system"
 
 
 @pytest.mark.unit
@@ -116,23 +158,23 @@ def test_resolve_unknown_path_raises(registry: DomainRegistry) -> None:
 
 @pytest.mark.unit
 def test_resolve_none_returns_default(registry: DomainRegistry) -> None:
-    """None domain_id falls back to default_domain (education)."""
-    assert registry.resolve_domain_id(None) == "education"
+    """None domain_id falls back to default_domain (system)."""
+    assert registry.resolve_domain_id(None) == "system"
 
 
 @pytest.mark.unit
 def test_resolve_empty_string_returns_default(registry: DomainRegistry) -> None:
     """Empty string is falsy → falls back to default_domain."""
-    assert registry.resolve_domain_id("") == "education"
+    assert registry.resolve_domain_id("") == "system"
 
 
 # ── list_modules_for_domain — basic ────────────────────────────
 
 
 @pytest.mark.unit
-def test_list_modules_education(registry: DomainRegistry) -> None:
-    """Education domain returns at least one module with an id and physics path."""
-    modules = registry.list_modules_for_domain("education")
+def test_list_modules_template(registry: DomainRegistry) -> None:
+    """Template domain returns at least one module with an id and physics path key."""
+    modules = registry.list_modules_for_domain("template")
     assert len(modules) >= 1
     for mod in modules:
         assert "module_id" in mod
@@ -516,65 +558,22 @@ def test_resource_monitor_daemon_doc_no_nightcycle() -> None:
         "Link to night-cycle-processing.md found in resource-monitor-daemon.md"
 
 
-# ── Phase 6: Default modules, governed_modules, request_module_assignment ──
+# ── Phase 6: Default modules, governed_modules ──
 
 
 @pytest.mark.unit
-def test_default_module_exists_education() -> None:
-    """Education domain has a general-education default module (Student Commons)."""
-    dp = _REPO_ROOT / "model-packs/education/modules/general-education/domain-physics.json"
-    assert dp.exists()
-    data = json.loads(dp.read_text(encoding="utf-8"))
-    assert data["id"] == "domain/edu/general-education/v1"
-    # Student Commons has a hard-safety invariant and a privacy invariant
-    assert len(data["invariants"]) == 2
-    assert data["invariants"][0]["id"] == "content_safety_hard"
-    # And safety + journaling standing orders
-    assert len(data["standing_orders"]) == 4
-
-
-@pytest.mark.unit
-def test_default_module_exists_agriculture() -> None:
-    """Agriculture domain has a general-operations default module."""
-    dp = _REPO_ROOT / "model-packs/agriculture/modules/general-operations/domain-physics.json"
-    assert dp.exists()
-    data = json.loads(dp.read_text(encoding="utf-8"))
-    assert data["id"] == "domain/agri/general-operations/v1"
-    assert data["invariants"] == []
-
-
-@pytest.mark.unit
-def test_pack_yaml_has_default_module_education() -> None:
-    """Education pack.yaml declares default_module."""
+def test_pack_yaml_has_default_module_template() -> None:
+    """Template pack.yaml declares a default_module that is listed in modules."""
     from lumina.core.yaml_loader import load_yaml
-    pack = load_yaml(str(_REPO_ROOT / "model-packs/education/pack.yaml"))
-    assert pack.get("default_module") == "general-education"
-    assert "general-education" in (pack.get("modules") or [])
+    pack = load_yaml(str(_REPO_ROOT / "model-packs/template/pack.yaml"))
+    assert pack.get("default_module") == "example-module"
+    assert "example-module" in (pack.get("modules") or [])
 
 
 @pytest.mark.unit
-def test_pack_yaml_has_default_module_agriculture() -> None:
-    """Agriculture pack.yaml declares default_module."""
-    from lumina.core.yaml_loader import load_yaml
-    pack = load_yaml(str(_REPO_ROOT / "model-packs/agriculture/pack.yaml"))
-    assert pack.get("default_module") == "general-operations"
-    assert "general-operations" in (pack.get("modules") or [])
-
-
-@pytest.mark.unit
-def test_get_default_module_id_education(registry: DomainRegistry) -> None:
-    """Registry can resolve default module ID for education domain."""
-    mod_id = registry.get_default_module_id("education")
-    assert mod_id is not None
-    assert "general-education" in mod_id
-
-
-@pytest.mark.unit
-def test_get_default_module_id_agriculture(registry: DomainRegistry) -> None:
-    """Registry can resolve default module ID for agriculture domain."""
-    mod_id = registry.get_default_module_id("agriculture")
-    assert mod_id is not None
-    assert "general-operations" in mod_id
+def test_get_default_module_id_template(registry: DomainRegistry) -> None:
+    """Registry resolves pack.yaml default_module to the full module ID."""
+    assert registry.get_default_module_id("template") == _TMPL_MODULE
 
 
 @pytest.mark.unit
@@ -654,91 +653,6 @@ def test_governed_modules_null_accepted_for_da() -> None:
     # Should not raise — governed_modules=None is valid for DA
 
 
-@pytest.mark.unit
-def test_request_module_assignment_handler(registry: DomainRegistry) -> None:
-    """request_module_assignment creates an escalation record."""
-    from lumina.api.routes.admin import _execute_admin_operation
-    from lumina.api import config as _cfg
-    import asyncio
-
-    mock_persistence = MagicMock()
-    mock_persistence.append_log_record = MagicMock()
-    mock_persistence.get_log_ledger_path = MagicMock(return_value="test.jsonl")
-
-    user_data = {"sub": "user1", "role": "user", "username": "student1"}
-    parsed = {
-        "operation": "request_module_assignment",
-        "target": "education",
-        "params": {
-            "domain_id": "education",
-            "module_id": "domain/edu/algebra-level-1/v1",
-            "reason": "Want to start algebra",
-        },
-    }
-
-    original_p = _cfg.PERSISTENCE
-    original_r = _cfg.DOMAIN_REGISTRY
-    _cfg.PERSISTENCE = mock_persistence
-    _cfg.DOMAIN_REGISTRY = registry
-    try:
-        result = asyncio.run(_execute_admin_operation(user_data, parsed, "request module"))
-    finally:
-        _cfg.PERSISTENCE = original_p
-        _cfg.DOMAIN_REGISTRY = original_r
-
-    assert result["operation"] == "request_module_assignment"
-    assert result["status"] == "pending_approval"
-    assert result["domain_id"] == "education"
-    assert result["module_id"] == "domain/edu/algebra-level-1/v1"
-    assert "escalation_id" in result
-    # Escalation record + TraceEvent = 2 log writes
-    assert mock_persistence.append_log_record.call_count == 2
-
-
-@pytest.mark.unit
-def test_request_module_assignment_invalid_module(registry: DomainRegistry) -> None:
-    """request_module_assignment rejects invalid module IDs."""
-    from lumina.api.routes.admin import _execute_admin_operation
-    from lumina.api import config as _cfg
-    from fastapi import HTTPException
-    import asyncio
-
-    mock_persistence = MagicMock()
-    mock_persistence.append_log_record = MagicMock()
-    mock_persistence.get_log_ledger_path = MagicMock(return_value="test.jsonl")
-
-    user_data = {"sub": "user1", "role": "user"}
-    parsed = {
-        "operation": "request_module_assignment",
-        "target": "education",
-        "params": {
-            "domain_id": "education",
-            "module_id": "domain/edu/nonexistent/v1",
-        },
-    }
-
-    original_p = _cfg.PERSISTENCE
-    original_r = _cfg.DOMAIN_REGISTRY
-    _cfg.PERSISTENCE = mock_persistence
-    _cfg.DOMAIN_REGISTRY = registry
-    try:
-        with pytest.raises(HTTPException) as exc_info:
-            asyncio.run(_execute_admin_operation(user_data, parsed, "request module"))
-        assert exc_info.value.status_code == 422
-    finally:
-        _cfg.PERSISTENCE = original_p
-        _cfg.DOMAIN_REGISTRY = original_r
-
-
-@pytest.mark.unit
-def test_command_interpreter_spec_has_request_module_assignment() -> None:
-    """command-interpreter-spec mentions request_module_assignment."""
-    spec_path = (
-        _REPO_ROOT
-        / "model-packs/system/domain-lib/reference/command-interpreter-spec-v1.md"
-    )
-    content = spec_path.read_text(encoding="utf-8")
-    assert "request_module_assignment" in content
 
 
 @pytest.mark.unit
@@ -752,30 +666,13 @@ def test_command_interpreter_spec_governed_modules_null_for_da() -> None:
     assert "null" in content.lower() and "governed_modules" in content
 
 
-@pytest.mark.unit
-def test_request_module_assignment_schema_exists() -> None:
-    """JSON schema exists for request_module_assignment."""
-    schema_path = _REPO_ROOT / "standards/admin-command-schemas/request-module-assignment.json"
-    assert schema_path.exists()
-    data = json.loads(schema_path.read_text(encoding="utf-8"))
-    assert data["title"] == "request_module_assignment"
-    assert "schema_version" in data
 
 
 @pytest.mark.unit
-def test_education_module_map_includes_general(registry: DomainRegistry) -> None:
-    """Education domain module list includes general-education."""
-    modules = registry.list_modules_for_domain("education")
+def test_template_module_map_includes_default_module(registry: DomainRegistry) -> None:
+    modules = registry.list_modules_for_domain("template")
     mod_ids = [m["module_id"] for m in modules]
-    assert "domain/edu/general-education/v1" in mod_ids
-
-
-@pytest.mark.unit
-def test_agriculture_module_map_includes_general(registry: DomainRegistry) -> None:
-    """Agriculture domain module list includes general-operations."""
-    modules = registry.list_modules_for_domain("agriculture")
-    mod_ids = [m["module_id"] for m in modules]
-    assert "domain/agri/general-operations/v1" in mod_ids
+    assert _TMPL_MODULE in mod_ids
 
 
 # ── Phase 7: Domain role wiring tests ─────────────────────────
@@ -943,8 +840,8 @@ def test_domain_authority_always_group_member() -> None:
 
 
 @pytest.mark.unit
-def test_list_domain_rbac_roles_returns_actual_roles(registry: DomainRegistry) -> None:
-    """list_domain_rbac_roles returns teacher/student/etc from domain_roles blocks."""
+def test_list_domain_rbac_roles_returns_actual_roles(acme_registry: DomainRegistry) -> None:
+    """list_domain_rbac_roles returns the roles declared in module domain_roles blocks."""
     from lumina.api.routes.admin import _execute_admin_operation
     from lumina.api import config as _cfg
     import asyncio
@@ -956,14 +853,14 @@ def test_list_domain_rbac_roles_returns_actual_roles(registry: DomainRegistry) -
     user_data = {"sub": "admin", "role": "root"}
     parsed = {
         "operation": "list_domain_rbac_roles",
-        "target": "education",
-        "params": {"domain_id": "education"},
+        "target": "acme",
+        "params": {"domain_id": "acme"},
     }
 
     original_p = _cfg.PERSISTENCE
     original_r = _cfg.DOMAIN_REGISTRY
     _cfg.PERSISTENCE = mock_persistence
-    _cfg.DOMAIN_REGISTRY = registry
+    _cfg.DOMAIN_REGISTRY = acme_registry
     try:
         result = asyncio.run(_execute_admin_operation(user_data, parsed, "list rbac roles"))
     finally:
@@ -971,8 +868,7 @@ def test_list_domain_rbac_roles_returns_actual_roles(registry: DomainRegistry) -
         _cfg.DOMAIN_REGISTRY = original_r
 
     assert result["operation"] == "list_domain_rbac_roles"
-    assert result["domain_id"] == "education"
-    # Should have roles from algebra module
+    assert result["domain_id"] == "acme"
     all_roles = result["domain_roles"]
     assert len(all_roles) > 0
     # Collect all role_ids from all modules
@@ -980,12 +876,11 @@ def test_list_domain_rbac_roles_returns_actual_roles(registry: DomainRegistry) -
     for mod_roles in all_roles.values():
         for r in mod_roles.get("roles", []):
             role_ids.add(r["role_id"])
-    assert "teacher" in role_ids
-    assert "student" in role_ids
+    assert role_ids == {"manager", "technician"}
 
 
 @pytest.mark.unit
-def test_assign_domain_role_validates_role_id(registry: DomainRegistry) -> None:
+def test_assign_domain_role_validates_role_id(acme_registry: DomainRegistry) -> None:
     """assign_domain_role rejects unknown role for a module with defined roles."""
     from lumina.api.routes.admin import _execute_admin_operation
     from lumina.api import config as _cfg
@@ -1003,7 +898,7 @@ def test_assign_domain_role_validates_role_id(registry: DomainRegistry) -> None:
         "target": "u1",
         "params": {
             "user_id": "u1",
-            "module_id": "domain/edu/algebra-level-1/v1",
+            "module_id": _ACME_MODULE,
             "domain_role": "janitor",  # not a valid role
         },
     }
@@ -1011,7 +906,7 @@ def test_assign_domain_role_validates_role_id(registry: DomainRegistry) -> None:
     original_p = _cfg.PERSISTENCE
     original_r = _cfg.DOMAIN_REGISTRY
     _cfg.PERSISTENCE = mock_persistence
-    _cfg.DOMAIN_REGISTRY = registry
+    _cfg.DOMAIN_REGISTRY = acme_registry
     try:
         with pytest.raises(HTTPException) as exc_info:
             asyncio.run(_execute_admin_operation(user_data, parsed, "assign role"))
@@ -1023,8 +918,8 @@ def test_assign_domain_role_validates_role_id(registry: DomainRegistry) -> None:
 
 
 @pytest.mark.unit
-def test_assign_domain_role_accepts_valid_role(registry: DomainRegistry) -> None:
-    """assign_domain_role accepts teacher for the algebra module."""
+def test_assign_domain_role_accepts_valid_role(acme_registry: DomainRegistry) -> None:
+    """assign_domain_role accepts a role declared by the module."""
     from lumina.api.routes.admin import _execute_admin_operation
     from lumina.api import config as _cfg
     import asyncio
@@ -1041,15 +936,15 @@ def test_assign_domain_role_accepts_valid_role(registry: DomainRegistry) -> None
         "target": "u1",
         "params": {
             "user_id": "u1",
-            "module_id": "domain/edu/algebra-level-1/v1",
-            "domain_role": "teacher",
+            "module_id": _ACME_MODULE,
+            "domain_role": "manager",
         },
     }
 
     original_p = _cfg.PERSISTENCE
     original_r = _cfg.DOMAIN_REGISTRY
     _cfg.PERSISTENCE = mock_persistence
-    _cfg.DOMAIN_REGISTRY = registry
+    _cfg.DOMAIN_REGISTRY = acme_registry
     try:
         result = asyncio.run(_execute_admin_operation(user_data, parsed, "assign role"))
     finally:
@@ -1057,25 +952,24 @@ def test_assign_domain_role_accepts_valid_role(registry: DomainRegistry) -> None
         _cfg.DOMAIN_REGISTRY = original_r
 
     assert result["operation"] == "assign_domain_role"
-    assert result["domain_role"] == "teacher"
+    assert result["domain_role"] == "manager"
 
 
 @pytest.mark.unit
-def test_dynamic_role_alias_aggregation(registry: DomainRegistry) -> None:
+def test_dynamic_role_alias_aggregation(acme_registry: DomainRegistry) -> None:
     """_get_domain_role_aliases dynamically aggregates maps_to_system_role."""
     from lumina.api.routes.admin import _get_domain_role_aliases
     from lumina.api import config as _cfg
 
     original = _cfg.DOMAIN_REGISTRY
-    _cfg.DOMAIN_REGISTRY = registry
+    _cfg.DOMAIN_REGISTRY = acme_registry
     try:
         aliases = _get_domain_role_aliases()
     finally:
         _cfg.DOMAIN_REGISTRY = original
 
-    # Should have roles from education domain
-    assert "teacher" in aliases
-    assert "student" in aliases
+    assert aliases["manager"] == "operator"
+    assert aliases["technician"] == "user"
     # All should map to system roles
     for role_id, sys_role in aliases.items():
         assert sys_role in {
@@ -1084,7 +978,7 @@ def test_dynamic_role_alias_aggregation(registry: DomainRegistry) -> None:
 
 
 @pytest.mark.unit
-def test_invite_pre_assigns_domain_role() -> None:
+def test_invite_pre_assigns_domain_role(registry: DomainRegistry) -> None:
     """invite_user with intended_domain_role pre-assigns domain roles."""
     from lumina.api.routes.admin import _execute_admin_operation
     from lumina.api import config as _cfg
@@ -1101,25 +995,28 @@ def test_invite_pre_assigns_domain_role() -> None:
     user_data = {"sub": "admin", "role": "root", "username": "admin"}
     parsed = {
         "operation": "invite_user",
-        "target": "StudentX",
+        "target": "MemberX",
         "params": {
-            "username": "StudentX",
+            "username": "MemberX",
             "role": "user",
-            "intended_domain_role": "student",
-            "governed_modules": ["domain/edu/algebra-level-1/v1"],
+            "intended_domain_role": "member",
+            "governed_modules": [_TMPL_MODULE],
         },
     }
 
-    original = _cfg.PERSISTENCE
+    original_p = _cfg.PERSISTENCE
+    original_r = _cfg.DOMAIN_REGISTRY
     _cfg.PERSISTENCE = mock_persistence
+    _cfg.DOMAIN_REGISTRY = registry
     try:
-        result = asyncio.run(_execute_admin_operation(user_data, parsed, "invite student"))
+        result = asyncio.run(_execute_admin_operation(user_data, parsed, "invite member"))
     finally:
-        _cfg.PERSISTENCE = original
+        _cfg.PERSISTENCE = original_p
+        _cfg.DOMAIN_REGISTRY = original_r
 
     assert result["operation"] == "invite_user"
     # Verify update_user_domain_roles was called to pre-assign
     mock_persistence.update_user_domain_roles.assert_called_once()
     call_args = mock_persistence.update_user_domain_roles.call_args
     domain_roles_map = call_args[0][1]
-    assert domain_roles_map == {"domain/edu/algebra-level-1/v1": "student"}
+    assert domain_roles_map == {_TMPL_MODULE: "member"}

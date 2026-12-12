@@ -30,7 +30,7 @@ def _load_api_module():
 
 @pytest.fixture
 def api_module(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/education/cfg/runtime-config.yaml")
+    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/template/cfg/runtime-config.yaml")
     monkeypatch.delenv("LUMINA_DOMAIN_REGISTRY_PATH", raising=False)
 
     mod = _load_api_module()
@@ -150,19 +150,23 @@ def test_system_log_validate_role_gating(client: TestClient) -> None:
 
 
 @pytest.mark.integration
-def test_chat_glossary_lookup_returns_definition(client: TestClient, api_module) -> None:
-    # Authenticated student whose profile routes to pre-algebra (has glossary).
-    token = _register_and_login(client, "glossary_student", "user")
+def test_chat_glossary_lookup_returns_definition(
+    client: TestClient, api_module, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from lumina.api.utils.glossary import invalidate_glossary_cache
 
-    # Patch load_subject_profile so the session picks up pre-algebra routing.
-    _original_load = api_module.PERSISTENCE.load_subject_profile
+    token = _register_and_login(client, "glossary_user", "user")
 
-    def _load_with_domain(path: str) -> dict:
-        data = _original_load(path)
-        data["domain_id"] = "domain/edu/pre-algebra/v1"
-        return data
-
-    api_module.PERSISTENCE.load_subject_profile = _load_with_domain
+    runtime = api_module.DOMAIN_REGISTRY.get_runtime_context("_default")
+    monkeypatch.setitem(runtime["domain"], "glossary", [
+        {
+            "term": "widget",
+            "definition": "A unit of work tracked by the example module.",
+            "example_in_context": "Each widget is logged when it is completed.",
+            "aliases": ["widgets"],
+        },
+    ])
+    invalidate_glossary_cache()
     # Bypass magic-circle consent gate for this test.
     api_module.PERSISTENCE.get_user_consent = lambda _uid: {"accepted": True}
     try:
@@ -170,18 +174,18 @@ def test_chat_glossary_lookup_returns_definition(client: TestClient, api_module)
             "/api/chat",
             headers={"Authorization": f"Bearer {token}"},
             json={
-                "message": "what is a coefficient?",
+                "message": "what is a widget?",
                 "deterministic_response": True,
             },
         )
     finally:
-        api_module.PERSISTENCE.load_subject_profile = _original_load
+        invalidate_glossary_cache()
 
     assert resp.status_code == 200
     body = resp.json()
     assert body["prompt_type"] == "definition_lookup"
     assert body["action"] == "definition_lookup"
-    assert "coefficient" in body["response"].lower()
+    assert "widget" in body["response"].lower()
     assert not body["escalated"]
 
 

@@ -16,6 +16,8 @@ from lumina.core.domain_registry import DomainRegistry
 from lumina.core.runtime_loader import load_runtime_context
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
+_FIXTURE_REGISTRY = "tests/fixtures/multi-domain-registry.yaml"
+_TEMPLATE_DEFAULT_REGISTRY = "tests/fixtures/template-default-registry.yaml"
 
 
 def _load_api_module(module_name: str = "lumina.api.server"):
@@ -32,7 +34,7 @@ def _load_api_module(module_name: str = "lumina.api.server"):
 @pytest.fixture
 def multi_domain_module(monkeypatch: pytest.MonkeyPatch):
     """Load API module in multi-domain mode with the domain registry."""
-    monkeypatch.setenv("LUMINA_DOMAIN_REGISTRY_PATH", "model-packs/system/cfg/domain-registry.yaml")
+    monkeypatch.setenv("LUMINA_DOMAIN_REGISTRY_PATH", _FIXTURE_REGISTRY)
     # Ensure single-domain var is unset so registry takes precedence
     monkeypatch.delenv("LUMINA_RUNTIME_CONFIG_PATH", raising=False)
 
@@ -53,7 +55,7 @@ def multi_domain_module(monkeypatch: pytest.MonkeyPatch):
     # by whichever DomainRegistry was cached in lumina.api.config on first import.
     mod.DOMAIN_REGISTRY = DomainRegistry(
         repo_root=_REPO_ROOT,
-        registry_path="model-packs/system/cfg/domain-registry.yaml",
+        registry_path=_FIXTURE_REGISTRY,
         load_runtime_context_fn=load_runtime_context,
     )
 
@@ -70,6 +72,35 @@ def multi_client(multi_domain_module):
     return TestClient(multi_domain_module.app)
 
 
+@pytest.fixture
+def template_default_client(multi_domain_module):
+    """Client whose registry defaults to template while root/super_admin route to system."""
+    multi_domain_module.DOMAIN_REGISTRY = DomainRegistry(
+        repo_root=_REPO_ROOT,
+        registry_path=_TEMPLATE_DEFAULT_REGISTRY,
+        load_runtime_context_fn=load_runtime_context,
+    )
+    return TestClient(multi_domain_module.app)
+
+
+_TMPL_TURN = {"on_track": True, "response_latency_sec": 5, "off_task_ratio": 0.0}
+
+
+def _chat(client: TestClient, message: str, *, domain_id: str | None = None,
+          session_id: str | None = None, token: str | None = None):
+    payload: dict = {
+        "message": message,
+        "deterministic_response": True,
+        "turn_data_override": dict(_TMPL_TURN),
+    }
+    if domain_id is not None:
+        payload["domain_id"] = domain_id
+    if session_id is not None:
+        payload["session_id"] = session_id
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    return client.post("/api/chat", json=payload, headers=headers)
+
+
 # ── Domain catalog ───────────────────────────────────────────
 
 
@@ -79,13 +110,13 @@ def test_domains_endpoint_lists_available_domains(multi_client: TestClient) -> N
     assert resp.status_code == 200
     domains = resp.json()
     domain_ids = [d["domain_id"] for d in domains]
-    assert "education" in domain_ids
-    assert "agriculture" in domain_ids
+    assert "system" in domain_ids
+    assert "template" in domain_ids
 
 
 @pytest.mark.integration
 def test_domain_info_with_explicit_domain(multi_client: TestClient) -> None:
-    resp = multi_client.get("/api/domain-info", params={"domain_id": "education"})
+    resp = multi_client.get("/api/domain-info", params={"domain_id": "template"})
     assert resp.status_code == 200
     body = resp.json()
     assert body["domain_id"]
@@ -102,51 +133,17 @@ def test_domain_info_invalid_domain_returns_400(multi_client: TestClient) -> Non
 
 @pytest.mark.integration
 def test_chat_with_explicit_domain_id(multi_client: TestClient) -> None:
-    resp = multi_client.post(
-        "/api/chat",
-        json={
-            "message": "Hello from education domain",
-            "deterministic_response": True,
-            "domain_id": "education",
-            "turn_data_override": {
-                "correctness": "correct",
-                "frustration_marker_count": 0,
-                "step_count": 1,
-                "hint_used": False,
-                "repeated_error": False,
-                "off_task_ratio": 0.0,
-                "response_latency_sec": 5,
-            },
-        },
-    )
+    resp = _chat(multi_client, "Hello from the template domain", domain_id="template")
     assert resp.status_code == 200
-    body = resp.json()
-    assert body["domain_id"] == "education"
+    assert resp.json()["domain_id"] == "template"
 
 
 @pytest.mark.integration
 def test_chat_uses_default_domain_when_omitted(multi_client: TestClient) -> None:
-    """Unauthenticated request with no domain_id falls back to global default (education)."""
-    resp = multi_client.post(
-        "/api/chat",
-        json={
-            "message": "Hello with no domain specified",
-            "deterministic_response": True,
-            "turn_data_override": {
-                "correctness": "correct",
-                "frustration_marker_count": 0,
-                "step_count": 1,
-                "hint_used": False,
-                "repeated_error": False,
-                "off_task_ratio": 0.0,
-                "response_latency_sec": 5,
-            },
-        },
-    )
+    """Unauthenticated request with no domain_id falls back to unauthenticated_domain (system)."""
+    resp = _chat(multi_client, "Hello with no domain specified")
     assert resp.status_code == 200
-    body = resp.json()
-    # Unauthenticated users → global default_domain in domain-registry.yaml = "education"
-    assert body["domain_id"] == "education"
+    assert resp.json()["domain_id"] == "system"
 
 
 @pytest.mark.integration
@@ -166,133 +163,41 @@ def test_chat_invalid_domain_returns_400(multi_client: TestClient) -> None:
 @pytest.mark.integration
 def test_session_domain_switch(multi_client: TestClient) -> None:
     """A session can switch domain_id to a different domain mid-session."""
-    # First turn: start in education domain
-    resp1 = multi_client.post(
-        "/api/chat",
-        json={
-            "session_id": "domain-switch-test",
-            "message": "First turn in education",
-            "deterministic_response": True,
-            "domain_id": "education",
-            "turn_data_override": {
-                "correctness": "correct",
-                "frustration_marker_count": 0,
-                "step_count": 1,
-                "hint_used": False,
-                "repeated_error": False,
-                "off_task_ratio": 0.0,
-                "response_latency_sec": 5,
-            },
-        },
-    )
+    token = _make_token(None, "root")
+    resp1 = _chat(multi_client, "First turn in template", domain_id="template",
+                  session_id="domain-switch-test", token=token)
     assert resp1.status_code == 200
-    assert resp1.json()["domain_id"] == "education"
+    assert resp1.json()["domain_id"] == "template"
 
-    # Second turn: switch to agriculture — should succeed
-    resp2 = multi_client.post(
-        "/api/chat",
-        json={
-            "session_id": "domain-switch-test",
-            "message": "Switching to agriculture",
-            "deterministic_response": True,
-            "domain_id": "agriculture",
-            "turn_data_override": {
-                "within_tolerance": True,
-                "response_latency_sec": 5,
-                "off_task_ratio": 0.0,
-                "step_count": 1,
-            },
-        },
-    )
+    resp2 = _chat(multi_client, "Switching to system", domain_id="system",
+                  session_id="domain-switch-test", token=token)
     assert resp2.status_code == 200
-    assert resp2.json()["domain_id"] == "agriculture"
+    assert resp2.json()["domain_id"] == "system"
 
-    # Third turn: switch back to education — should resume
-    resp3 = multi_client.post(
-        "/api/chat",
-        json={
-            "session_id": "domain-switch-test",
-            "message": "Back to education",
-            "deterministic_response": True,
-            "domain_id": "education",
-            "turn_data_override": {
-                "correctness": "correct",
-                "frustration_marker_count": 0,
-                "step_count": 1,
-                "hint_used": False,
-                "repeated_error": False,
-                "off_task_ratio": 0.0,
-                "response_latency_sec": 5,
-            },
-        },
-    )
+    resp3 = _chat(multi_client, "Back to template", domain_id="template",
+                  session_id="domain-switch-test", token=token)
     assert resp3.status_code == 200
-    assert resp3.json()["domain_id"] == "education"
+    assert resp3.json()["domain_id"] == "template"
 
 
 @pytest.mark.integration
 def test_parallel_sessions_different_domains(multi_client: TestClient) -> None:
     """Two sessions can run concurrently on different domains."""
-    edu_resp = multi_client.post(
-        "/api/chat",
-        json={
-            "session_id": "parallel-edu",
-            "message": "Education turn",
-            "deterministic_response": True,
-            "domain_id": "education",
-            "turn_data_override": {
-                "correctness": "correct",
-                "frustration_marker_count": 0,
-                "step_count": 1,
-                "hint_used": False,
-                "repeated_error": False,
-                "off_task_ratio": 0.0,
-                "response_latency_sec": 5,
-            },
-        },
-    )
-    assert edu_resp.status_code == 200
-    assert edu_resp.json()["domain_id"] == "education"
+    token = _make_token(None, "root")
+    tmpl_resp = _chat(multi_client, "Template turn", domain_id="template",
+                      session_id="parallel-tmpl", token=token)
+    assert tmpl_resp.status_code == 200
+    assert tmpl_resp.json()["domain_id"] == "template"
 
-    agri_resp = multi_client.post(
-        "/api/chat",
-        json={
-            "session_id": "parallel-agri",
-            "message": "Agriculture turn",
-            "deterministic_response": True,
-            "domain_id": "agriculture",
-            "turn_data_override": {
-                "within_tolerance": True,
-                "response_latency_sec": 5,
-                "off_task_ratio": 0.0,
-                "step_count": 1,
-            },
-        },
-    )
-    assert agri_resp.status_code == 200
-    assert agri_resp.json()["domain_id"] == "agriculture"
+    sys_resp = _chat(multi_client, "System turn", domain_id="system",
+                     session_id="parallel-sys", token=token)
+    assert sys_resp.status_code == 200
+    assert sys_resp.json()["domain_id"] == "system"
 
-    # Confirm each session is isolated (second turn still works on own domain)
-    edu_resp2 = multi_client.post(
-        "/api/chat",
-        json={
-            "session_id": "parallel-edu",
-            "message": "Education turn 2",
-            "deterministic_response": True,
-            "domain_id": "education",
-            "turn_data_override": {
-                "correctness": "partial",
-                "frustration_marker_count": 0,
-                "step_count": 1,
-                "hint_used": False,
-                "repeated_error": False,
-                "off_task_ratio": 0.0,
-                "response_latency_sec": 5,
-            },
-        },
-    )
-    assert edu_resp2.status_code == 200
-    assert edu_resp2.json()["domain_id"] == "education"
+    tmpl_resp2 = _chat(multi_client, "Template turn 2", domain_id="template",
+                       session_id="parallel-tmpl", token=token)
+    assert tmpl_resp2.status_code == 200
+    assert tmpl_resp2.json()["domain_id"] == "template"
 
 
 # ── Role-based default domain routing ────────────────────────
@@ -340,109 +245,56 @@ def test_it_support_defaults_to_system_domain(multi_client: TestClient) -> None:
 
 
 @pytest.mark.integration
-def test_qa_defaults_to_global_default_domain(multi_client: TestClient) -> None:
-    """Authenticated operator user with no domain_id falls back to global default (education)."""
-    token = _make_token(None, "operator")
-    resp = multi_client.post(
-        "/api/chat",
-        headers={"Authorization": f"Bearer {token}"},
-        json={
-            "message": "Run a test",
-            "deterministic_response": True,
-            "turn_data_override": {
-                "correctness": "correct",
-                "frustration_marker_count": 0,
-                "step_count": 1,
-                "hint_used": False,
-                "repeated_error": False,
-                "off_task_ratio": 0.0,
-                "response_latency_sec": 5,
-            },
-        },
-    )
+def test_qa_defaults_to_global_default_domain(template_default_client: TestClient) -> None:
+    """Authenticated operator user (not in role_defaults) falls back to global default."""
+    resp = _chat(template_default_client, "Run a test", token=_make_token(None, "operator"))
     assert resp.status_code == 200
-    assert resp.json()["domain_id"] == "education"
+    assert resp.json()["domain_id"] == "template"
 
 
 @pytest.mark.integration
-def test_auditor_defaults_to_global_default_domain(multi_client: TestClient) -> None:
-    """Authenticated half_operator user with no domain_id falls back to global default (education)."""
-    token = _make_token(None, "half_operator")
-    resp = multi_client.post(
-        "/api/chat",
-        headers={"Authorization": f"Bearer {token}"},
-        json={
-            "message": "Audit something",
-            "deterministic_response": True,
-            "turn_data_override": {
-                "correctness": "correct",
-                "frustration_marker_count": 0,
-                "step_count": 1,
-                "hint_used": False,
-                "repeated_error": False,
-                "off_task_ratio": 0.0,
-                "response_latency_sec": 5,
-            },
-        },
-    )
+def test_auditor_defaults_to_global_default_domain(template_default_client: TestClient) -> None:
+    """Authenticated half_operator user (not in role_defaults) falls back to global default."""
+    resp = _chat(template_default_client, "Audit something", token=_make_token(None, "half_operator"))
     assert resp.status_code == 200
-    assert resp.json()["domain_id"] == "education"
+    assert resp.json()["domain_id"] == "template"
 
 
 @pytest.mark.integration
 def test_domain_authority_defaults_to_governed_domain(multi_client: TestClient) -> None:
     """admin user routes to the domain matching their governed_modules."""
-    token = _make_token(None, "admin", governed_modules=["domain/edu/algebra-level-1/v1"])
-    resp = multi_client.post(
-        "/api/chat",
-        headers={"Authorization": f"Bearer {token}"},
-        json={
-            "message": "Let me review my module",
-            "deterministic_response": True,
-            "turn_data_override": {
-                "correctness": "correct",
-                "frustration_marker_count": 0,
-                "step_count": 1,
-                "hint_used": False,
-                "repeated_error": False,
-                "off_task_ratio": 0.0,
-                "response_latency_sec": 5,
-            },
-        },
-    )
+    token = _make_token(None, "admin", governed_modules=["domain/tmpl/example-module/v1"])
+    resp = _chat(multi_client, "Let me review my module", token=token)
     assert resp.status_code == 200
-    assert resp.json()["domain_id"] == "education"
+    assert resp.json()["domain_id"] == "template"
 
 
 @pytest.mark.integration
-def test_domain_authority_no_governed_modules_uses_global_default(multi_client: TestClient) -> None:
-    """admin with empty governed_modules falls back to global default."""
-    token = _make_token(None, "admin", governed_modules=[])
-    resp = multi_client.post(
-        "/api/chat",
-        headers={"Authorization": f"Bearer {token}"},
-        json={
-            "message": "Hello",
-            "deterministic_response": True,
-            "turn_data_override": {
-                "correctness": "correct",
-                "frustration_marker_count": 0,
-                "step_count": 1,
-                "hint_used": False,
-                "repeated_error": False,
-                "off_task_ratio": 0.0,
-                "response_latency_sec": 5,
-            },
-        },
-    )
-    assert resp.status_code == 200
-    assert resp.json()["domain_id"] == "education"
-
-
-@pytest.mark.integration
-def test_system_role_user_cannot_access_education_domain_turns_without_permission(
-    multi_client: TestClient,
+def test_domain_authority_no_governed_modules_uses_global_default(
+    template_default_client: TestClient,
 ) -> None:
+    """admin with empty governed_modules falls back to global default."""
+    resp = _chat(template_default_client, "Hello", token=_make_token(None, "admin", governed_modules=[]))
+    assert resp.status_code == 200
+    assert resp.json()["domain_id"] == "template"
+
+
+@pytest.mark.integration
+def test_root_role_default_overrides_global_default(template_default_client: TestClient) -> None:
+    resp = _chat(template_default_client, "Hello", token=_make_token(None, "root"))
+    assert resp.status_code == 200
+    assert resp.json()["domain_id"] == "system"
+
+
+@pytest.mark.integration
+def test_unauthenticated_uses_unauthenticated_domain(template_default_client: TestClient) -> None:
+    resp = _chat(template_default_client, "Hello")
+    assert resp.status_code == 200
+    assert resp.json()["domain_id"] == "template"
+
+
+@pytest.mark.integration
+def test_root_explicit_system_domain_request(multi_client: TestClient) -> None:
     """system domain explicit request from root user reaches system domain."""
     token = _make_token(None, "root")
     resp = multi_client.post(
@@ -456,4 +308,3 @@ def test_system_role_user_cannot_access_education_domain_turns_without_permissio
     )
     assert resp.status_code == 200
     assert resp.json()["domain_id"] == "system"
-

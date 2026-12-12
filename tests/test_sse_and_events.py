@@ -34,7 +34,7 @@ def _load_api_module():
 
 @pytest.fixture
 def api_module(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/education/cfg/runtime-config.yaml")
+    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/template/cfg/runtime-config.yaml")
     monkeypatch.delenv("LUMINA_DOMAIN_REGISTRY_PATH", raising=False)
     mod = _load_api_module()
     mod.PERSISTENCE = NullPersistenceAdapter()
@@ -158,45 +158,3 @@ def test_sse_token_is_single_use(client: TestClient, api_module) -> None:
     assert resp2.status_code == 200
     sse_token2 = resp2.json()["token"]
     assert sse_token2 != sse_token
-
-
-# ── Escalation Detail Endpoint ────────────────────────────────
-
-
-@pytest.mark.integration
-def test_escalation_detail_not_found(client: TestClient, api_module) -> None:
-    """GET /api/escalations/{id} returns 404 for unknown ID."""
-    token = _register_root(client)
-    resp = client.get("/api/escalations/nonexistent-id", headers=_auth_header(token))
-    assert resp.status_code == 404
-
-
-@pytest.mark.integration
-def test_escalation_detail_returns_record(client: TestClient, api_module) -> None:
-    """GET /api/escalations/{id} returns the record if it exists."""
-    token = _register_root(client)
-
-    fake_record = {
-        "record_id": "esc-test-001",
-        "trigger": "frustration_repeated",
-        "model_pack_id": "education/pre-algebra",
-        "session_id": "s1",
-        "status": "pending",
-        "timestamp_utc": "2025-01-01T00:00:00Z",
-    }
-    api_module.PERSISTENCE.query_escalations = lambda *a, **kw: [fake_record]
-
-    resp = client.get("/api/escalations/esc-test-001", headers=_auth_header(token))
-    assert resp.status_code == 200
-    data = resp.json()
-    assert data["record_id"] == "esc-test-001"
-    assert data["trigger"] == "frustration_repeated"
-
-
-@pytest.mark.integration
-def test_escalation_detail_rbac_regular_user_denied(client: TestClient, api_module) -> None:
-    """Regular users cannot access escalation detail."""
-    _register_root(client)
-    user_token = _register_user(client, username="student2", role="user")
-    resp = client.get("/api/escalations/esc-test-001", headers=_auth_header(user_token))
-    assert resp.status_code == 403
