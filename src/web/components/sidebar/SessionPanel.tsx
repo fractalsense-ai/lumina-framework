@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Plus, Trash, ChatCircle, Lock } from '@phosphor-icons/react'
+import { Plus, Trash, ChatCircle } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import type { SessionSummary, TranscriptStore } from '@/services/transcriptStore'
@@ -35,7 +35,6 @@ export function SessionPanel({
   refreshKey,
 }: SessionPanelProps) {
   const [sessions, setSessions] = useState<SessionSummary[]>([])
-  const learningModuleLockLabel = 'Learning module — deletion requires teacher approval'
 
   const refresh = useCallback(async () => {
     try {
@@ -99,29 +98,18 @@ export function SessionPanel({
                     {s.turnCount} turn{s.turnCount !== 1 ? 's' : ''} · {timeAgo(s.updatedAt)}
                   </p>
                 </div>
-                {s.moduleId && s.moduleId !== 'domain/edu/general-education/v1' ? (
-                  <span
-                    role="img"
-                    aria-label={learningModuleLockLabel}
-                    title={learningModuleLockLabel}
-                    className="flex-shrink-0 text-muted-foreground"
-                  >
-                    <Lock size={14} aria-hidden="true" />
-                  </span>
-                ) : (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive flex-shrink-0"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onDelete(s.sessionId)
-                    }}
-                    title="Delete conversation"
-                  >
-                    <Trash size={14} />
-                  </Button>
-                )}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive flex-shrink-0"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onDelete(s.sessionId)
+                  }}
+                  title="Delete conversation"
+                >
+                  <Trash size={14} />
+                </Button>
               </div>
             )
           })}

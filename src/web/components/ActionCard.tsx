@@ -76,8 +76,8 @@ export function ActionCard({ card, token, userRole, onResolved }: ActionCardProp
   })
 
   // Only governance roles can resolve action cards (approve/reject/defer).
-  // Students and other non-governance roles see the card as read-only.
-  const GOVERNANCE_ROLES = ['root', 'admin', 'super_admin', 'operator', 'half_operator', 'teacher']
+  // Non-governance roles see the card as read-only.
+  const GOVERNANCE_ROLES = ['root', 'admin', 'super_admin', 'operator', 'half_operator']
   const canResolve = !userRole || GOVERNANCE_ROLES.includes(userRole)
 
   const handleAction = async (action: ActionCardAction) => {
