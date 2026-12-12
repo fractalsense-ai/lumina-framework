@@ -40,7 +40,7 @@ python -m pytest tests/test_template_pack.py -v
 
 ```
 template/
-├── pack.yaml                          # Pack identity & HMVC layer map
+├── pack.json                          # Pack identity & HMVC layer map
 ├── CHANGELOG.md                       # Version history
 ├── README.md                          # This file
 ├── cfg/
@@ -74,7 +74,7 @@ template/
 
 | File | Purpose | Required? |
 |------|---------|-----------|
-| `pack.yaml` | Pack identity, module list, entry points | Yes |
+| `pack.json` | Pack identity, module list, routing glossary source, entry points. Validated against `standards/pack-manifest-schema-v1.json`. | Yes |
 | `cfg/runtime-config.yaml` | All runtime paths, adapters, module map, UI | Yes |
 | `modules/*/domain-physics.json` | Invariants, standing orders, escalation rules | Yes |
 | `profiles/entity.yaml` | Default entity profile | Yes |
@@ -92,7 +92,9 @@ template/
 ## Customisation Checklist
 
 - [ ] Rename directory from `template/` to your domain name
-- [ ] Update `pack_id` in `pack.yaml`
+- [ ] Update `pack_id` in `pack.json` to match the new directory name
+- [ ] Set `modules` and `default_module` (must be one of `modules`) in `pack.json`
+- [ ] If the pack glossary lives in a module, set `routing.glossary_source` in `pack.json`
 - [ ] Update all paths in `cfg/runtime-config.yaml` (find-replace `template`)
 - [ ] Define your invariants in `domain-physics.yaml`, regenerate `.json`
 - [ ] Implement `build_initial_state` with your profile → state mapping

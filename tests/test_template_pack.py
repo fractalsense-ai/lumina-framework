@@ -5,7 +5,7 @@ Validates that:
   2. The domain-physics.json validates against the schema.
   3. The tool adapter YAML validates against the schema.
   4. The runtime-config.yaml contains all required keys.
-  5. All files referenced in pack.yaml exist on disk.
+  5. All files referenced in pack.json exist on disk.
 """
 
 from __future__ import annotations
@@ -247,10 +247,10 @@ class TestRuntimeConfig:
 # ── Test: All referenced files exist ─────────────────────────────────
 
 class TestFileExistence:
-    """Every file referenced in pack.yaml and runtime-config.yaml must exist."""
+    """Every file referenced in pack.json and runtime-config.yaml must exist."""
 
-    def test_pack_yaml_exists(self):
-        assert (_PACK_ROOT / "pack.yaml").exists()
+    def test_pack_manifest_exists(self):
+        assert (_PACK_ROOT / "pack.json").exists()
 
     def test_runtime_config_exists(self):
         assert (_PACK_ROOT / "cfg" / "runtime-config.yaml").exists()

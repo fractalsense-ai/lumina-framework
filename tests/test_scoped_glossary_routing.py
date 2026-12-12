@@ -85,13 +85,20 @@ def test_pack_manifest_declares_scoped_glossary_source(tmp_path):
         "glossary": [{"term": "ledger"}],
         "invariants": [{"id": "private"}],
     }))
-    (root / "pack.yaml").write_text("routing:\n  glossary_source: modules/system-core/domain-physics.json\n")
+    manifest = {
+        "pack_id": "system", "version": "0.1.0", "description": "Fixture pack.",
+        "modules": ["system-core"],
+        "routing": {"glossary_source": "modules/system-core/domain-physics.json"},
+        "entry_points": {"runtime_config": "cfg/runtime-config.yaml", "runtime_adapter": "controllers/runtime_adapters.py"},
+    }
+    (root / "pack.json").write_text(json.dumps(manifest))
     domains = [{"domain_id": "system", "runtime_config_path": "model-packs/system/cfg/runtime-config.yaml"}]
 
     assert load_pack_glossaries(tmp_path, domains) == {"system": {"domain": {"glossary": [{"term": "ledger"}]}}}
 
-    (root / "pack.yaml").write_text("routing:\n  glossary_source: ../other/domain-physics.json\n")
-    with pytest.raises(ValueError, match="escapes its scope"):
+    manifest["routing"]["glossary_source"] = "../other/domain-physics.json"
+    (root / "pack.json").write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="routing/glossary_source"):
         load_pack_glossaries(tmp_path, domains)
 
 

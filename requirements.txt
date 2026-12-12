@@ -4,6 +4,9 @@ uvicorn>=0.30.0
 httpx>=0.27.0
 python-multipart>=0.0.18
 
+# Pack manifest contract validation (standards/pack-manifest-schema-v1.json)
+jsonschema>=4.20.0
+
 # Deterministic algebra/symbolic math engine (zero-trust tool adapters)
 sympy>=1.12
 

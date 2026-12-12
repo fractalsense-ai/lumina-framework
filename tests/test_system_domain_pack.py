@@ -69,5 +69,5 @@ class TestSystemPackIntegrity:
         assert (ctrl / "runtime_adapters.py").is_file()
         assert (ctrl / "tool_adapters.py").is_file()
 
-    def test_pack_yaml_exists(self):
-        assert (SYSTEM_PACK / "pack.yaml").is_file()
+    def test_pack_manifest_exists(self):
+        assert (SYSTEM_PACK / "pack.json").is_file()

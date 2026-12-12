@@ -48,7 +48,7 @@ extend it with structures such as:
 
 ```text
 model-packs/<pack>/
-├── pack.yaml
+├── pack.json   (validated by standards/pack-manifest-schema-v1.json)
 ├── cfg/
 │   ├── runtime-config.yaml
 │   └── domain-registry.yaml

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pack-manifest-schema-v1.json",
+  "schema_version": "1.0.0",
+  "last_updated": "2026-12-12",
+  "title": "Lumina Model Pack Manifest",
+  "description": "Identity card for a model pack (pack.json at the pack root). Declares what the pack is, which modules it provides, how its files map to HMVC layers, where routing reads its glossary, and its runtime entry points.",
+  "type": "object",
+  "required": [
+    "pack_id",
+    "version",
+    "description",
+    "modules",
+    "entry_points"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional reference to this schema for editor validation."
+    },
+    "pack_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Short pack identifier. Lowercase, no spaces; matches the directory name under model-packs/."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semantic version of the pack. Start at 0.1.0 and bump as the pack evolves."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What this pack does, in one or two sentences."
+    },
+    "layers": {
+      "type": "object",
+      "description": "HMVC layer map: which pack files belong to each architectural layer. Documentation for people and tooling; the runtime does not enforce it.",
+      "additionalProperties": false,
+      "properties": {
+        "model": { "$ref": "#/$defs/path_list", "description": "Domain rules and data definitions, such as module domain-physics files." },
+        "controller": { "$ref": "#/$defs/path_list", "description": "Adapters, interpreters, and pack controllers." },
+        "domain_lib": { "$ref": "#/$defs/path_list", "description": "Pack-local libraries and reference specifications." },
+        "view": { "$ref": "#/$defs/path_list", "description": "Prompts, personas, and presentation assets." },
+        "docs": { "$ref": "#/$defs/path_list", "description": "Pack documentation." }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+      "description": "Every module this pack provides. Each module has its own domain-physics file."
+    },
+    "default_module": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Module that users without a specific module assignment land in. Must be one of modules."
+    },
+    "routing": {
+      "type": "object",
+      "description": "How scoped routing discovers this pack. Selection never grants authority.",
+      "additionalProperties": false,
+      "properties": {
+        "glossary_source": {
+          "$ref": "#/$defs/pack_path",
+          "description": "JSON physics file, relative to the pack root, whose glossary is used for pack routing. Defaults to domain-physics.json at the pack root."
+        }
+      }
+    },
+    "entry_points": {
+      "type": "object",
+      "description": "Paths, relative to the pack root, that the runtime loader resolves.",
+      "required": ["runtime_config", "runtime_adapter"],
+      "additionalProperties": false,
+      "properties": {
+        "runtime_config": { "$ref": "#/$defs/pack_path", "description": "Pack runtime configuration." },
+        "ui_config": { "$ref": "#/$defs/pack_path", "description": "Pack UI configuration." },
+        "runtime_adapter": { "$ref": "#/$defs/pack_path", "description": "Module exposing the required runtime adapter callables." },
+        "nlp_pre_interpreter": { "$ref": "#/$defs/pack_path", "description": "Deterministic pre-interpretation (Phase A extraction)." }
+      }
+    }
+  },
+  "$defs": {
+    "pack_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(^|[/\\\\])\\.\\.([/\\\\]|$)).+$",
+      "description": "Relative path inside the pack. Absolute paths and '..' segments are rejected."
+    },
+    "path_list": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Relative path or glob inside the pack."
+      }
+    }
+  }
+}
