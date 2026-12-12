@@ -174,6 +174,21 @@ last *N* turns is the only bounded exception; see
    retired, then address the related response, panel, profile, and unlock
    wording in follow-up slices.
 
+#### WS1 follow-up: pack-owned tests
+
+Tests follow the same boundary as code. The root `tests/` folder holds only
+framework tests that use neutral inline fixtures and never load files from
+`model-packs/`. Each pack owns its tests in `model-packs/<pack>/tests/`, so
+removing a pack removes its tests without breaking the framework suite.
+
+1. Add `tests/` to the `template` pack and move the `system` pack's tests into
+   `model-packs/system/tests/`.
+2. Configure pytest to collect root and pack tests, with a way to run the
+   framework suite or a single pack on its own.
+3. Extend the boundary guard so root tests cannot reference pack paths.
+4. Prune end-to-end tests that duplicate framework or pack coverage once each
+   test has a clear owner.
+
 ### Lumina Biz resume gate
 
 Lumina Biz application work stays paused until the restoration exit criteria
