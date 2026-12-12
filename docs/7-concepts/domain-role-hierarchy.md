@@ -214,9 +214,9 @@ Capabilities are free-form and domain-defined. They are not enforced by the perm
 
 ### Smart escalation routing via `receive_escalations`
 
-When `receive_escalations: true` is set on a domain role and a student profile's `assigned_teacher_id` is populated with the actor ID of a user holding that role, the orchestrator automatically populates `escalation_target_id` in every escalation record written for that student. This routes the escalation directly to the named teacher in dashboards and notification systems without requiring manual triage.
+When `receive_escalations: true` is set on a domain role and a student profile's `assigned_teacher_id` is populated with the actor ID of a user holding that role, the orchestrator populates `escalation_target_id` in every escalation record written for that student. The Education pack enables this by declaring `target_actor_field: assigned_teacher_id` in its module `escalation_policy`; the framework itself assumes no recipient field. This routes the escalation directly to the named teacher in dashboards and notification systems without requiring manual triage.
 
-`assigned_room_id` in the student profile is also carried into the escalation record as `assigned_room_id`, giving classroom-level context to multi-room deployments. See [escalation-pin-unlock](../8-admin/escalation-pin-unlock.md) for the full teacher-student freeze/unlock workflow.
+The Education policy also lists `assigned_room_id` in `context_fields`, so the value is carried into the record as `escalation_context.assigned_room_id`, giving classroom-level context to multi-room deployments. See [escalation-pin-unlock](../8-admin/escalation-pin-unlock.md) for the full teacher-student freeze/unlock workflow.
 
 ---
 
@@ -229,7 +229,7 @@ The education domain student profile (`model-packs/education/schemas/student-pro
 | `assigned_teacher_id` | `string \| null` | Actor ID of the teacher responsible for this student. Populated at registration or role-assignment time. Used by the orchestrator to set `escalation_target_id` in escalation records. |
 | `assigned_room_id` | `string \| null` | Classroom or cohort identifier. Carried into escalation records for routing and reporting. |
 
-These fields are set by the Domain Authority (or a teacher with `may_assign_domain_roles: true`) when assigning a student role. They are stored in the persistence backend alongside the rest of the student profile and are read by `ppa_orchestrator._write_escalation_record()` at escalation time.
+These fields are set by the Domain Authority (or a teacher with `may_assign_domain_roles: true`) when assigning a student role. They are stored in the persistence backend alongside the rest of the student profile and are read through the module's `escalation_policy` when `SystemLogWriter.write_escalation_record()` runs.
 
 ---
 

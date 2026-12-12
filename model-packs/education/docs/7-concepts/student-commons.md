@@ -21,7 +21,7 @@ been assigned to a specific curriculum module (e.g. algebra, pre-algebra).
 |---|---|
 | Grading / ZPD | **None** — no evaluation, no mastery tracking |
 | Escalation | **Safety-only** — self-harm, violence, abuse, illegal content |
-| Auto-freeze on escalation | **Off** by default (`auto_freeze_on_escalation: false`) except safety standing orders which set `auto_freeze: true` individually |
+| Session effect on escalation | **Freeze** — declared in the module `escalation_policy` (`session_effect: freeze`); escalations fire only on safety triggers |
 | Journaling style | **Hybrid** — passive initially, gentle prompts after 3 idle turns |
 | Persona | Warm, supportive mentor (`student-commons-persona-v1.md`) |
 

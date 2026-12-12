@@ -59,13 +59,10 @@ def build_escalation_content(
             domain_id=resolved_domain_id,
         )
     else:
-        # Generic fallback: extract actor_pseudonym from orchestrator profile
+        # Generic fallback: subject identifier from the field declared in domain physics.
         _actor_pseudonym = ""
         if hasattr(orchestrator, "_writer"):
-            _actor_pseudonym = orchestrator._writer._profile.get(
-                "subject_id",
-                orchestrator._writer._profile.get("student_id", ""),
-            )
+            _actor_pseudonym = getattr(orchestrator._writer, "subject_id", None) or ""
         session_ctx = {
             "domain_id": resolved_domain_id,
             "actor_pseudonym": _actor_pseudonym,

@@ -441,7 +441,7 @@ artifacts:
   doc_version: 1.1.0
   status: active
   last_updated: 2026-03-19
-  sha256: 71b3bb09ed09cdbcaa90b875b5cb16248f045513cee602cafe0bce1993fe98c3
+  sha256: 99faa7e6fe58c27ce960bfaef46df2d15a95863be6e239e0f1f7791c6ea95289
 - path: docs/7-concepts/file-generation-staging.md
   type: doc
   section: 7
@@ -581,7 +581,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-05
-  sha256: 2e040e4403031d9b40c08183020b777518612c2a6ebf0ad1aaf3a31fe29c0a9b
+  sha256: 26f20e7ee159f1587fd0d15851f83522c70a37fbd1909f09b083b55abe72dbb2
 - path: docs/7-concepts/baseline-before-escalation.md
   type: doc
   section: 7
@@ -715,7 +715,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-17
-  sha256: 818aeb97e5e5d2fbec97c51ad1f92641b1073d64691a57b30a5a248f8091cc4f
+  sha256: eadd97d3cec9fdf517aa6b293fb7068cbbdd7922dbc407d0d9500b2c29884b57
 - path: docs/8-admin/README.md
   type: doc
   section: 8
@@ -743,7 +743,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-19
-  sha256: dc480f0d7ffd5e885d01fe05d242cdd49dec61c5229dc8db8188b18dd888f211
+  sha256: 5bf23b5d0aee66a0ca4c8ff04be246c30da506b6d0d9221bd5b17595f78b575a
 - path: docs/8-admin/rbac-administration.md
   type: doc
   section: 8
@@ -914,7 +914,7 @@ artifacts:
   doc_version: 1.2.0
   status: active
   last_updated: 2026-03-15
-  sha256: 54748d1dc3857306f4c6ca9db66cd22d1bbd97dc82b55bd9778221662b79f18e
+  sha256: 5681e294b45ab105d38dbed78bed388f3a5405f206e61a70bffd4bcdc61d6c89
 - path: standards/domain-registry-schema-v1.json
   type: schema
   doc_version: 1.0.0
@@ -1784,7 +1784,7 @@ artifacts:
   doc_version: 0.1.0
   status: active
   last_updated: 2026-04-17
-  sha256: 5dd28939725dfbae51de2ca90b94958bd8027f92eefb53285904e0bb3d21fb60
+  sha256: 9a7bb72afbb2a0df8834279da34b76a935ab09d52038568884c2de8b47133249
 - path: model-packs/template/modules/example-module/tool-adapters/example-tool-adapter-v1.yaml
   type: config
   doc_version: 0.1.0

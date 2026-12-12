@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://projectlumina.org/standards/domain-physics-schema-v1.json",
-  "schema_version": "1.0.0",
-  "last_updated": "2026-03-20",
+  "schema_version": "1.1.0",
+  "last_updated": "2026-12-11",
   "title": "Domain Physics Schema V1",
   "description": "JSON Schema for Project Lumina Domain Physics documents (derived from YAML source).",
   "type": "object",
@@ -87,6 +87,42 @@
         "$ref": "#/$defs/escalation_trigger"
       },
       "description": "Conditions that cause the system to escalate to the Meta Authority"
+    },
+    "escalation_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Module-level escalation policy: the failure branch of the operational contract. Triggers may override each field. Without a policy the framework records escalations for domain_authority with a 30-minute SLA and leaves the session running.",
+      "properties": {
+        "default_target_role": {
+          "type": "string",
+          "description": "Role receiving escalations whose trigger declares no target_role."
+        },
+        "default_sla_minutes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "SLA applied when a trigger declares no sla_minutes."
+        },
+        "target_actor_field": {
+          "type": "string",
+          "description": "Subject-profile field naming the actor who receives the escalation; written as escalation_target_id."
+        },
+        "context_fields": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Subject-profile fields copied into the EscalationRecord escalation_context."
+        },
+        "session_effect": {
+          "type": "string",
+          "enum": ["continue", "freeze"],
+          "default": "continue",
+          "description": "Effect on the session when an escalation fires. 'freeze' locks the session until an authorized actor unlocks it."
+        }
+      }
+    },
+    "subject_id_field": {
+      "type": "string",
+      "default": "subject_id",
+      "description": "Subject-profile field holding the pseudonymous subject identifier written as actor_id in System Log records."
     },
     "artifacts": {
       "type": "array",
@@ -663,7 +699,17 @@
         },
         "sla_minutes": {
           "type": "integer",
-          "description": "SLA for acknowledgement in minutes; breach is itself a reportable event"
+          "minimum": 0,
+          "description": "SLA for acknowledgement in minutes; breach is itself a reportable event. Overrides escalation_policy.default_sla_minutes."
+        },
+        "target_actor_field": {
+          "type": "string",
+          "description": "Subject-profile field naming the actor who receives this escalation. Overrides escalation_policy.target_actor_field."
+        },
+        "session_effect": {
+          "type": "string",
+          "enum": ["continue", "freeze"],
+          "description": "Effect on the session when this trigger fires. Overrides escalation_policy.session_effect."
         }
       }
     },

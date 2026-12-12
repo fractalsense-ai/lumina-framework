@@ -10,7 +10,9 @@
   "description": "Conversation Commons — the free-form landing zone for the assistant domain. Users arrive here by default. All tools from sibling user modules are accessible. Intent classification routes turns to specialized modules when appropriate. Only hard-safety invariants trigger escalation.",
   "department": "General",
   "lumina_core_version": "1.0.0",
-  "auto_freeze_on_escalation": true,
+  "escalation_policy": {
+    "session_effect": "freeze"
+  },
   "greeting": {
     "enabled": true,
     "style": "slm_generated",

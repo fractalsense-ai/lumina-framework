@@ -130,6 +130,14 @@
       "description": "Provide the strict domain rule for moving constants across the equals sign using inverse operations. Do not solve the problem; only state the structural algebraic rule.\n"
     }
   ],
+  "subject_id_field": "student_id",
+  "escalation_policy": {
+    "default_target_role": "teacher",
+    "default_sla_minutes": 30,
+    "target_actor_field": "assigned_teacher_id",
+    "context_fields": ["assigned_room_id"],
+    "session_effect": "freeze"
+  },
   "escalation_triggers": [
     {
       "id": "critical_invariant_unresolvable",

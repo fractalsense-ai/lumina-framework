@@ -204,6 +204,7 @@ class PPAOrchestrator:
             subject_profile,
             system_physics_hash=system_physics_hash,
             log_append_callback=log_append_callback,
+            subject_id_field=domain_physics.get("subject_id_field") or "subject_id",
         )
 
         # Write the session-open CommitmentRecord

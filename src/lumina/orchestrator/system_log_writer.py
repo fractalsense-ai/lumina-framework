@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from lumina.core.pack_identity import MODEL_PACK_ACTIVATION, get_model_pack_id
+from lumina.orchestrator.escalation_policy import resolve_escalation
 from lumina.system_log.event_payload import LogLevel, create_event
 from lumina.system_log import log_bus
 
@@ -69,10 +70,12 @@ class SystemLogWriter:
         *,
         system_physics_hash: str | None = None,
         log_append_callback: Callable[[str, dict[str, Any]], None] | None = None,
+        subject_id_field: str = "subject_id",
     ) -> None:
         self.ledger_path = Path(ledger_path)
         self.session_id = session_id
         self._profile = profile
+        self._subject_id_field = subject_id_field
         self._system_physics_hash = system_physics_hash
         self._log_append_callback = log_append_callback
         self._prev_hash: str = "genesis"
@@ -84,6 +87,11 @@ class SystemLogWriter:
     def log_records(self) -> list[dict[str, Any]]:
         """All System Log records written in this session (read-only copy)."""
         return list(self._records)
+
+    @property
+    def subject_id(self) -> str | None:
+        """Subject identifier read from the profile field declared by domain physics."""
+        return self._profile.get(self._subject_id_field) or None
 
     # ── Low-level append (hash-chained) ──────────────────────
 
@@ -206,9 +214,7 @@ class SystemLogWriter:
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "session_id": self.session_id,
             "event_type": "turn_processed",
-            "actor_id": self._profile.get(
-                "subject_id", self._profile.get("student_id", "unknown")
-            ),
+            "actor_id": self.subject_id or "unknown",
             "actor_role": "subject",
             "decision": action,
             "decision_rationale": {
@@ -241,17 +247,12 @@ class SystemLogWriter:
         provenance_metadata: dict[str, Any] | None,
         domain_physics: dict[str, Any] | None = None,
     ) -> None:
-        """Append an EscalationRecord to the System Logs."""
-        # Resolve target_role and sla_minutes from domain physics
-        # escalation_triggers when available, instead of hardcoding.
-        target_role = "teacher"
-        sla_minutes = 30
-        if domain_physics:
-            for et in domain_physics.get("escalation_triggers") or []:
-                if et.get("id") == trigger:
-                    target_role = et.get("target_role", target_role)
-                    sla_minutes = et.get("sla_minutes", sla_minutes)
-                    break
+        """Append an EscalationRecord to the System Logs.
+
+        Routing, service level, and session effect come from the
+        pack-declared escalation policy; see ``escalation_policy``.
+        """
+        resolved = resolve_escalation(domain_physics, trigger, self._profile)
 
         record: dict[str, Any] = {
             "record_type": "EscalationRecord",
@@ -261,9 +262,7 @@ class SystemLogWriter:
             "session_id": self.session_id,
             "model_pack_id": domain_physics.get("id", "") if domain_physics else "",
             "model_pack_version": domain_physics.get("version", "") if domain_physics else "",
-            "actor_id": self._profile.get(
-                "subject_id", self._profile.get("student_id", "unknown")
-            ),
+            "actor_id": self.subject_id or "unknown",
             "actor_role": "subject",
             "status": "open",
             "trigger": trigger,
@@ -273,10 +272,11 @@ class SystemLogWriter:
                 "domain_alert_flag": domain_lib_decision.get("frustration"),
                 "domain_metric_pct": domain_lib_decision.get("drift_pct"),
             },
-            "target_role": target_role,
-            "escalation_target_id": self._profile.get("assigned_teacher_id") or None,
-            "assigned_room_id": self._profile.get("assigned_room_id") or None,
-            "sla_minutes": sla_minutes,
+            "target_role": resolved.target_role,
+            "escalation_target_id": resolved.target_actor_id,
+            "escalation_context": dict(resolved.context),
+            "sla_minutes": resolved.sla_minutes,
+            "session_effect": resolved.session_effect,
             "metadata": dict(provenance_metadata or {}),
         }
         record.update(self._required_scope_fields("EscalationRecord"))
@@ -284,14 +284,7 @@ class SystemLogWriter:
             record["metadata"]["system_physics_hash"] = self._system_physics_hash
         self._append_log_record(record)
 
-        # ── Auto-freeze session on escalation ─────────────────
-        # Learning modules freeze immediately so the student cannot continue
-        # unsupervised.  Modules may opt out (e.g. student-commons) by setting
-        # ``auto_freeze_on_escalation: false`` in their domain physics.
-        _auto_freeze = True
-        if domain_physics:
-            _auto_freeze = domain_physics.get("auto_freeze_on_escalation", True)
-        if _auto_freeze:
+        if resolved.session_effect == "freeze":
             try:
                 from lumina.api.session import _session_containers
                 from lumina.core.session_unlock import freeze_user, generate_unlock_pin
@@ -369,9 +362,7 @@ class SystemLogWriter:
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "session_id": self.session_id,
             "event_type": "other",
-            "actor_id": self._profile.get(
-                "subject_id", self._profile.get("student_id", "unknown")
-            ),
+            "actor_id": self.subject_id or "unknown",
             "actor_role": "subject",
             "decision": action,
             "task_id": task_id,

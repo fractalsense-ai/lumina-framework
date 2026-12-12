@@ -88,6 +88,17 @@ standing_orders:
     escalation_on_exhaust: true
     description: "Immediately escalate to the Domain Authority."
 
+# ── Escalation Policy ───────────────────────────────────────────────
+# What happens when the contract cannot be met.  Triggers below may
+# override target_role, sla_minutes, target_actor_field, and session_effect.
+#   target_actor_field: profile field naming the recipient actor (optional)
+#   context_fields:     profile fields copied into the EscalationRecord (optional)
+#   session_effect:     continue (default) | freeze
+escalation_policy:
+  default_target_role: domain_authority
+  default_sla_minutes: 30
+  session_effect: continue
+
 # ── Escalation Triggers ─────────────────────────────────────────────
 # Conditions that cause the system to hand off to a human authority.
 escalation_triggers:

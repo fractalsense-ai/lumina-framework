@@ -103,17 +103,39 @@ standing_orders:
 When `max_attempts` is exhausted and `escalation_on_exhaust` is true,
 the system fires the escalation chain.
 
-### 2c. Escalation Triggers
+### 2c. Escalation Policy and Triggers
 
-Define who gets notified when things go wrong:
+Escalation is the failure branch of the module's operational contract.
+Declare who is notified, how the recipient is found, the service level,
+and what happens to the session:
 
 ```yaml
+escalation_policy:
+  default_target_role: admin
+  default_sla_minutes: 30
+  target_actor_field: assigned_reviewer_id   # optional profile field naming the recipient
+  context_fields: [assigned_group_id]        # optional profile fields copied into the record
+  session_effect: continue                   # continue (default) | freeze
+
 escalation_triggers:
   - id: unresolved_violation
     condition: "Standing order exhausted without resolution."
     target_role: admin
     sla_minutes: 30
+  - id: critical_safety_event
+    condition: "A critical invariant fired."
+    sla_minutes: 5
+    session_effect: freeze                   # per-trigger override
 ```
+
+Triggers may override `target_role`, `sla_minutes`, `target_actor_field`, and
+`session_effect`. Without a policy, the framework records the escalation for
+`domain_authority` with a 30-minute SLA and leaves the session running.
+Malformed policy values are rejected when the escalation is written.
+
+If subject profiles identify the subject with a field other than
+`subject_id`, declare it with `subject_id_field` so System Log records carry
+the right `actor_id`.
 
 ### 2d. Generate JSON
 

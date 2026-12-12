@@ -96,7 +96,7 @@ def build_escalation_card(
         "metadata": {
             "timestamp_utc": escalation_record.get("timestamp_utc", ""),
             "task_id": escalation_record.get("task_id", ""),
-            "assigned_room_id": escalation_record.get("assigned_room_id"),
+            "escalation_context": escalation_record.get("escalation_context") or {},
             "escalation_target_id": escalation_record.get("escalation_target_id"),
         },
     }

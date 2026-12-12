@@ -21,12 +21,25 @@ This mechanism is triggered during escalation resolution: when a teacher resolve
 
 ## Smart Escalation Routing
 
-When the orchestrator writes an escalation record, it automatically populates two routing fields from the student's profile:
+Routing fields come from the module's `escalation_policy` in domain physics,
+not from framework defaults. The Education pack declares:
+
+```json
+"escalation_policy": {
+  "default_target_role": "teacher",
+  "target_actor_field": "assigned_teacher_id",
+  "context_fields": ["assigned_room_id"],
+  "session_effect": "freeze"
+}
+```
+
+With that declaration, the orchestrator populates these fields from the student's profile:
 
 | Field | Source | Purpose |
 |-------|--------|---------|
-| `escalation_target_id` | `student_profile.assigned_teacher_id` | Routes the escalation directly to the assigned teacher |
-| `assigned_room_id` | `student_profile.assigned_room_id` | Carries classroom context for multi-room deployments |
+| `escalation_target_id` | `student_profile.assigned_teacher_id` (via `target_actor_field`) | Routes the escalation directly to the assigned teacher |
+| `escalation_context.assigned_room_id` | `student_profile.assigned_room_id` (via `context_fields`) | Carries classroom context for multi-room deployments |
+| `session_effect` | `escalation_policy.session_effect` | Records whether the session was frozen |
 
 These fields allow dashboards, notification systems, and governance tooling to deliver the escalation to the correct teacher without manual routing. When `assigned_teacher_id` is absent from the profile, `escalation_target_id` is `null` and the escalation falls through to general domain-authority review.
 
@@ -70,7 +83,7 @@ Assignment fields are stored in the student profile document (`model-packs/educa
 1. Student session → escalation trigger
    ─ PPA orchestrator writes escalation record
    ─ escalation_target_id ← student_profile.assigned_teacher_id
-   ─ assigned_room_id ← student_profile.assigned_room_id
+   ─ escalation_context.assigned_room_id ← student_profile.assigned_room_id
 
 2. Teacher reviews escalation
    ─ GET /api/escalations?status=open
