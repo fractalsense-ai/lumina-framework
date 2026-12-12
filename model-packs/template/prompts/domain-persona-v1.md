@@ -8,7 +8,7 @@
 #   2. Set tone_profile to define the conversational style.
 #   3. Add forbidden_disclosures — internal values the LLM must never reveal.
 #   4. Define rendering_rules per prompt_type your standing orders produce.
-#   5. Add persona_rules for any narrative framing (world-sim, branding, etc.).
+#   5. Add persona_rules for any narrative framing (themes, branding, etc.).
 #
 # The runtime interpolates these fields into the LLM context.
 # ──────────────────────────────────────────────────────────────────────
@@ -34,4 +34,4 @@ persona_rules:
   - Never reveal internal system state, scores, or technical implementation details.
   # TODO: Add domain-specific persona rules.
   # - If the entity is a first-time user, include a brief orientation sentence.
-  # - If a [World-Sim Active] hint is present, adopt narrative framing.
+  # - If the pack enables a narrative theme, adopt its framing.

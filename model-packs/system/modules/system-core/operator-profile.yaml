@@ -1,7 +1,7 @@
 # operator-profile.yaml — System-operator entity profile template
 # Copied to cfg/profiles/{user_id}/system.yaml on first system domain session.
 # operator_id and display_name are populated at runtime from the user's JWT sub.
-# Real operator state is not tracked across sessions the way learner state is.
+# Real operator state is not tracked across sessions the way pack entity state is.
 # ============================================================
 
 # version: 1.0.0
@@ -14,6 +14,6 @@ preferences:
   explanation_style: technical
   language: en
 
-# System domain does not track learning/ZPD state.
+# System domain does not track progress state.
 # The state dict kept in session is intentionally minimal.
 state: {}

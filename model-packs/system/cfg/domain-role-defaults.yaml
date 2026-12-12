@@ -24,7 +24,7 @@ domain_role_defaults:
   - role_id: user_member
     label: User Member
     tier_level: 3
-    description: "Registered participant in the domain (e.g. enrolled student, community member). Has read and execute access; no write by default."
+    description: "Registered participant in the domain (e.g. customer, community member). Has read and execute access; no write by default."
     default_access: rx
 
   - role_id: guest

@@ -52,24 +52,36 @@ def parse_latest_changelog_version(changelog_path: Path) -> str:
     raise RuntimeError(f"No version heading found in {changelog_path}")
 
 
-def check_runtime_config_paths(errors: list[str]) -> None:
-    runtime_cfg_path = REPO_ROOT / "model-packs" / "education" / "cfg" / "runtime-config.yaml"
-    if not runtime_cfg_path.exists():
-        legacy_runtime_cfg_path = REPO_ROOT / "model-packs" / "education" / "runtime-config.yaml"
-        if legacy_runtime_cfg_path.exists():
-            runtime_cfg_path = legacy_runtime_cfg_path
-        else:
-            errors.append(
-                "runtime-config.yaml missing at model-packs/education/cfg/runtime-config.yaml "
-                "and model-packs/education/runtime-config.yaml"
-            )
-            return
+def _pack_runtime_configs() -> list[Path]:
+    """Return each pack's runtime-config.yaml (``cfg/`` preferred, pack root as legacy fallback)."""
+    packs_root = REPO_ROOT / "model-packs"
+    found: list[Path] = []
+    if not packs_root.is_dir():
+        return found
+    for pack_dir in sorted(d for d in packs_root.iterdir() if d.is_dir()):
+        for candidate in (pack_dir / "cfg" / "runtime-config.yaml", pack_dir / "runtime-config.yaml"):
+            if candidate.exists():
+                found.append(candidate)
+                break
+    return found
 
+
+def check_runtime_config_paths(errors: list[str]) -> None:
+    configs = _pack_runtime_configs()
+    if not configs:
+        errors.append("no runtime-config.yaml found under model-packs/*/cfg/")
+        return
+    for runtime_cfg_path in configs:
+        _check_one_runtime_config(runtime_cfg_path, errors)
+
+
+def _check_one_runtime_config(runtime_cfg_path: Path, errors: list[str]) -> None:
+    label = runtime_cfg_path.relative_to(REPO_ROOT).as_posix()
     cfg = load_yaml(runtime_cfg_path)
 
     runtime_cfg = cfg.get("runtime")
     if not isinstance(runtime_cfg, dict):
-        errors.append("runtime-config.yaml: missing or invalid root.runtime mapping")
+        errors.append(f"{label}: missing or invalid root.runtime mapping")
         return
 
     required_paths = [
@@ -82,15 +94,15 @@ def check_runtime_config_paths(errors: list[str]) -> None:
     for key in required_paths:
         value = runtime_cfg.get(key)
         if not isinstance(value, str) or not value.strip():
-            errors.append(f"runtime-config.yaml: runtime.{key} missing or invalid")
+            errors.append(f"{label}: runtime.{key} missing or invalid")
             continue
         target = REPO_ROOT / value
         if not target.exists():
-            errors.append(f"runtime-config.yaml: runtime.{key} points to missing file: {value}")
+            errors.append(f"{label}: runtime.{key} points to missing file: {value}")
 
     additional_specs = runtime_cfg.get("additional_specs", [])
     if additional_specs is not None and not isinstance(additional_specs, list):
-        errors.append("runtime-config.yaml: runtime.additional_specs must be a list")
+        errors.append(f"{label}: runtime.additional_specs must be a list")
     elif isinstance(additional_specs, list):
         for idx, value in enumerate(additional_specs):
             path_value: str | None = None
@@ -103,48 +115,15 @@ def check_runtime_config_paths(errors: list[str]) -> None:
 
             if not path_value:
                 errors.append(
-                    f"runtime-config.yaml: runtime.additional_specs[{idx}] must be a string or mapping with 'path'"
+                    f"{label}: runtime.additional_specs[{idx}] must be a string or mapping with 'path'"
                 )
                 continue
 
             target = REPO_ROOT / path_value
             if not target.exists():
                 errors.append(
-                    f"runtime-config.yaml: runtime.additional_specs[{idx}] missing file: {path_value}"
+                    f"{label}: runtime.additional_specs[{idx}] missing file: {path_value}"
                 )
-
-
-def check_algebra_version_alignment(errors: list[str]) -> None:
-    json_path = REPO_ROOT / "model-packs" / "education" / "modules" / "algebra-level-1" / "domain-physics.json"
-    changelog_path = REPO_ROOT / "model-packs" / "education" / "modules" / "algebra-level-1" / "CHANGELOG.md"
-    examples_path = REPO_ROOT / "examples" / "README.md"
-    domain_packs_readme_path = REPO_ROOT / "model-packs" / "README.md"
-
-    json_version = ""
-    try:
-        json_version = str(json.loads(json_path.read_text(encoding="utf-8")).get("version", "")).strip()
-    except Exception as exc:
-        errors.append(f"domain-physics.json parse error: {exc}")
-
-    changelog_version = parse_latest_changelog_version(changelog_path)
-
-    if json_version != changelog_version:
-        errors.append(
-            f"Version mismatch: domain-physics.json={json_version} but CHANGELOG latest=v{changelog_version}"
-        )
-
-    examples_text = examples_path.read_text(encoding="utf-8")
-    expected = f"Algebra Level 1 v{changelog_version}"
-    if expected not in examples_text:
-        errors.append(f"examples/README.md does not reference latest domain version string: {expected}")
-
-    domain_packs_text = domain_packs_readme_path.read_text(encoding="utf-8")
-    expected_row = f"| Education — Algebra Level 1 | `education/modules/algebra-level-1` | {changelog_version} |"
-    if expected_row not in domain_packs_text:
-        errors.append(
-            "model-packs/README.md education version row is out of date; "
-            f"expected: {expected_row}"
-        )
 
 
 def _extract_md_links(text: str) -> list[str]:
@@ -300,24 +279,6 @@ def check_auth_infrastructure(errors: list[str]) -> None:
         except json.JSONDecodeError as exc:
             errors.append(f"rbac-permission-schema-v1.json: invalid JSON — {exc}")
 
-    # Verify domain-physics files include permissions block
-    edu_dp = REPO_ROOT / "model-packs" / "education" / "modules" / "algebra-level-1" / "domain-physics.json"
-    agr_dp = REPO_ROOT / "model-packs" / "agriculture" / "modules" / "operations-level-1" / "domain-physics.json"
-    if edu_dp.exists():
-        try:
-            edu_data = json.loads(edu_dp.read_text(encoding="utf-8"))
-            if "permissions" not in edu_data:
-                errors.append("education domain-physics.json: missing permissions block")
-        except json.JSONDecodeError as exc:
-            errors.append(f"education domain-physics.json: invalid JSON — {exc}")
-    if agr_dp.exists():
-        try:
-            agr_data = json.loads(agr_dp.read_text(encoding="utf-8"))
-            if "permissions" not in agr_data:
-                errors.append("agriculture domain-physics.json: missing permissions block")
-        except json.JSONDecodeError as exc:
-            errors.append(f"agriculture domain-physics.json: invalid JSON — {exc}")
-
 
 def check_docs_structure(errors: list[str]) -> None:
     """Verify docs/ man-page directory structure exists."""
@@ -351,7 +312,6 @@ def main() -> int:
     errors: list[str] = []
 
     check_runtime_config_paths(errors)
-    check_algebra_version_alignment(errors)
     check_markdown_relative_links(errors)
     check_frontend_essentials(errors)
     check_domain_tool_adapter_linkage(errors)

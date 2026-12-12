@@ -31,7 +31,7 @@ Session execution is restricted to principals with `root` or `super_admin` roles
 
 ## Role-Based Default Routing
 
-See `cfg/domain-registry.yaml` (`role_defaults`) and `src/lumina/core/domain_registry.py` (`resolve_default_for_user`).  The global `default_domain: education` is intentionally kept to mask system internals from domain-level users.
+See `cfg/domain-registry.yaml` (`role_defaults`) and `src/lumina/core/domain_registry.py` (`resolve_default_for_user`).  The shipped registry is system-only (`default_domain: system`); deployments that register a vertical pack should point `default_domain` at it so domain-level users do not land in the system domain.
 
 ## What system domain sessions support
 
@@ -43,5 +43,5 @@ See `cfg/domain-registry.yaml` (`role_defaults`) and `src/lumina/core/domain_reg
 
 The system domain does **not** support:
 - World-sim / persona themes (explicitly disabled in persona rules)
-- Learning-state or ZPD tracking (no learner model)
+- Progress-state tracking (no entity progress model)
 - Tool adapters beyond what core Lumina provides

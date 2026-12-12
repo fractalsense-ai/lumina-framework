@@ -1,7 +1,7 @@
 """system_health.py - System health state estimator for Project Lumina.
 
 Passive state estimator analogous to domain-lib components in named
-domain packs (e.g., ZPD monitor, fluency tracker).  Called by the
+domain packs (e.g., progress monitors, drift trackers).  Called by the
 system runtime adapter each cycle; never called directly by the core
 orchestrator.
 
@@ -53,7 +53,7 @@ class SystemHealthState:
 class SystemHealthMonitor:
     """Sample hardware probes and produce a ``SystemHealthState``.
 
-    Analogous to a ZPD monitor or fluency tracker in a named domain-lib.
+    Analogous to a progress or drift monitor in a vertical domain-lib.
     Called by the system runtime adapter; never by the core orchestrator.
 
     Parameters
