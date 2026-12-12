@@ -3,6 +3,9 @@ version: "1.1.0"
 last_updated: "2026-03-09"
 ---
 
+> **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
+
+
 # Domain Authority Roles — Project Lumina
 
 **Version:** 1.1.0  
@@ -183,5 +186,5 @@ For the full specification, see [`../specs/rbac-spec-v1.md`](../specs/rbac-spec-
 - [`../specs/rbac-spec-v1.md`](../specs/rbac-spec-v1.md) — RBAC specification
 - [`../standards/rbac-permission-schema-v1.json`](../standards/rbac-permission-schema-v1.json) — permission schema
 - [`../standards/role-definition-schema-v1.json`](../standards/role-definition-schema-v1.json) — role definition schema
-- Consent contract specification — see the relevant domain pack's consent documentation (e.g., [`../model-packs/education/world-sim/magic-circle-consent-v1.md`](../model-packs/education/world-sim/magic-circle-consent-v1.md) for education)
+- Consent contract specification — see the relevant domain pack's consent documentation (e.g., [`../model-packs/education/world-sim/magic-circle-consent-v1.md`](https://github.com/fractalsense-ai/lumina-framework/blob/archive/learning-verticals-2026-12/model-packs/education/world-sim/magic-circle-consent-v1.md) for education)
 - [`../standards/lumina-core-v1.md`](../standards/lumina-core-v1.md) — conformance requirements

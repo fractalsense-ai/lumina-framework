@@ -8,6 +8,9 @@ last_updated: 2026-07-11
 
 # Slice 32 — Business Ops Pack Bootstrap
 
+> **Historical slice record:** This document records earlier planning or implementation and does not override the current [Framework Restoration roadmap](../README.md#framework-restoration-current-priority). References to retired pack paths are historical; archived source is preserved in `archive/learning-verticals-2026-12`. Software-development orchestration belongs to Lumina Dev, and vertical packs belong to consuming projects.
+
+
 ## Purpose
 
 Define the first vertical implementation (independent auto repair) and the local-first single-box deployment model that combines ERPNext + Lumina institutional memory + bounded agentic tooling.

@@ -3,6 +3,9 @@ version: "1.0.0"
 last_updated: "2026-03-08"
 ---
 
+> **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
+
+
 # Domain State Lib Contract — V1
 
 **Version:** 1.0.0  
@@ -51,7 +54,7 @@ Domain-lib update rules must be expressible in plain arithmetic or simple condit
 
 ### 4. Subject State Schema Conformance
 
-Domain-lib outputs must map to fields defined in the domain's own subject state schema, located in the domain pack's `schemas/` directory (e.g., [`../model-packs/education/schemas/compressed-state-schema-v1.json`](../model-packs/education/schemas/compressed-state-schema-v1.json) for the education domain). Domains may leave fields unpopulated if they are not applicable, but must not define fields outside their schema without a schema version bump.
+Domain-lib outputs must map to fields defined in the domain's own subject state schema, located in the domain pack's `schemas/` directory (e.g., [`../model-packs/education/schemas/compressed-state-schema-v1.json`](https://github.com/fractalsense-ai/lumina-framework/blob/archive/learning-verticals-2026-12/model-packs/education/schemas/compressed-state-schema-v1.json) for the education domain). Domains may leave fields unpopulated if they are not applicable, but must not define fields outside their schema without a schema version bump.
 
 ### 5. Domain Lib Directory
 
@@ -106,6 +109,6 @@ Earlier versions and file paths use `sensor` and `sensor array`. In this reposit
 
 ## References
 
-- [`../model-packs/education/schemas/compressed-state-schema-v1.json`](../model-packs/education/schemas/compressed-state-schema-v1.json) — education domain subject state schema (example instantiation)
-- [`../model-packs/education/domain-lib/README.md`](../model-packs/education/domain-lib/README.md) — education domain lib components
+- [`../model-packs/education/schemas/compressed-state-schema-v1.json`](https://github.com/fractalsense-ai/lumina-framework/blob/archive/learning-verticals-2026-12/model-packs/education/schemas/compressed-state-schema-v1.json) — education domain subject state schema (example instantiation)
+- [`../model-packs/education/domain-lib/README.md`](https://github.com/fractalsense-ai/lumina-framework/blob/archive/learning-verticals-2026-12/model-packs/education/domain-lib/README.md) — education domain lib components
 - [`lumina-core-v1.md`](lumina-core-v1.md) — core conformance spec (Section 3: Compressed State Conformance)
