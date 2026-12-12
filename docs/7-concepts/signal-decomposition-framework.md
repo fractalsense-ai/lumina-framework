@@ -3,6 +3,9 @@ version: 1.0.0
 last_updated: 2026-04-25
 ---
 
+> **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
+
+
 # signal-decomposition-framework(7) — Domain-agnostic signal monitoring
 
 ## Name
@@ -83,9 +86,9 @@ heartbeat-shape layers run inline at signal-emission sites.
 | Heartbeat shape  | domain-lib     | rolling EWMA  | sustained-run alert |
 | Chronic spectral | daemon         | days–months   | advisory record |
 
-For the historical SVA-specific framing of these layers see
-[affect-monitoring-pipeline(7)](affect-monitoring-pipeline.md); the
-framework documented here is the generalisation.
+These are domain-neutral primitives. A consuming pack may choose to use them
+through its own declared integration; the framework does not ship an
+affect-specific adapter or persist signal state in a vertical learning profile.
 
 ### The ``signals`` block contract
 
@@ -106,9 +109,8 @@ Each entry under ``signals`` is a
 
 ``record_path`` is the wiring point: the daemon reads records from the
 system log, walks the dotted path, and feeds the resulting scalar
-through ``compute_spectral_signature``. There is no special-casing per
-domain — agriculture's ``"metadata.sensor.value"`` and the assistant
-SVA's ``"metadata.affect.valence"`` traverse the same code.
+through ``compute_spectral_signature``. There is no special-casing by business domain; a pack declares the record path
+for any scalar it owns.
 
 ### The advisory schema
 
@@ -139,9 +141,8 @@ form for backward compatibility.
 1. Declare each scalar under ``signals`` in your domain pack's
    ``domain-physics.json``.
 2. If your records aren't already shaped as ``SignalSample``, add a
-   ``to_signal_samples(...)`` adapter to a group library — see
-   ``model-packs/agriculture/domain-lib/sensors/environmental_sensors.py``
-   for the reference pattern.
+   pack-owned adapter or use an MCP capability to retrieve the authoritative
+   value.
 3. (Optional) Provide ``message_overrides`` for any (band, direction)
    you want to phrase domain-appropriately. Anything you don't override
    falls back to the framework's neutral template, with ``{label}``
@@ -152,7 +153,6 @@ changes; they iterate whatever you declare.
 
 ## See Also
 
-- [affect-monitoring-pipeline(7)](affect-monitoring-pipeline.md) — the SVA-specific instantiation
 - [signals(3)](../3-functions/signals.md) — public API of ``lumina.signals``
 - [domain-physics-schema-v1](../../standards/domain-physics-schema-v1.json)
 - [spectral-advisory-schema-v1](../../standards/spectral-advisory-schema-v1.json)

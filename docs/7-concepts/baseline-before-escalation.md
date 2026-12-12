@@ -3,6 +3,9 @@ version: 1.0.0
 last_updated: 2026-06-14
 ---
 
+> **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
+
+
 # baseline-before-escalation(7) — Suppressing premature metric escalation
 
 ## Name
@@ -66,4 +69,4 @@ do not set the field are unaffected).
 
 ## Domain examples
 
-- **Education:** ZPD drift window, vocabulary growth baseline — see [`model-packs/education/docs/7-concepts/baseline-before-escalation.md`](../../model-packs/education/docs/7-concepts/baseline-before-escalation.md)
+- **Education:** ZPD drift window, vocabulary growth baseline — see [`model-packs/education/docs/7-concepts/baseline-before-escalation.md`](https://github.com/fractalsense-ai/lumina-framework/blob/archive/learning-verticals-2026-12/model-packs/education/docs/7-concepts/baseline-before-escalation.md)

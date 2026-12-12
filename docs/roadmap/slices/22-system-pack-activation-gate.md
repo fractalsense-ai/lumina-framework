@@ -6,6 +6,8 @@ version: 1.0.0
 last_updated: 2026-07-01
 ---
 
+> **Historical slice record:** This document records earlier planning or implementation and does not override the current [Framework Restoration roadmap](../README.md#framework-restoration-current-priority). References to retired pack paths are historical; archived source is preserved in `archive/learning-verticals-2026-12`. Software-development orchestration belongs to Lumina Dev, and vertical packs belong to consuming projects.
+
 Summary
 -------
 

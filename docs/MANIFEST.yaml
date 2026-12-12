@@ -582,13 +582,6 @@ artifacts:
   status: active
   last_updated: 2026-03-23
   sha256: 781954a2e2045c6e522e9d499d591fb2bc424d9d4ee48cda5eca9aba12742990
-- path: docs/7-concepts/world-sim-persona-pattern.md
-  type: doc
-  section: 7
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-03-20
-  sha256: 3d858d7dff716fcef02c72d6e0837884d37e58cf96b50b9a65e50f825d14cd5f
 - path: docs/7-concepts/zero-trust-architecture.md
   type: doc
   section: 7
@@ -617,13 +610,6 @@ artifacts:
   status: active
   last_updated: 2026-07-24
   sha256: 7cc888a796c75c7d18d608cb0301af20323adb3128d61b076e8a2ad3948a1a74
-- path: docs/7-concepts/affect-monitoring-pipeline.md
-  type: doc
-  section: 7
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-07-17
-  sha256: 27b7daf77369f547c025f77a812f779c4b96c677cb0b7cb6d44b69aab125deb3
 - path: docs/7-concepts/signal-decomposition-framework.md
   type: doc
   section: 7
@@ -631,21 +617,6 @@ artifacts:
   status: active
   last_updated: 2026-04-25
   sha256: b59a9c1dd4f62c7ebd50ed60b3baae9c0dfaff873c82e27d016026756f6cde78
-- path: docs/7-concepts/student-commons.md
-  type: doc
-  section: 7
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-04-05
-  sha256: a4f37349c19e4de27e4eb91e6a6b4fd3d80d8105912710d492b0313c29f00c07
-- path: docs/7-concepts/learning-profile.md
-  type: doc
-  section: 7
-  doc_version: 1.1.0
-  status: moved
-  last_updated: 2026-04-16
-  sha256: 904872044c2286bbd90542c0f68f5cc9e65b5fe3fc84424bbc3231f015f97969
-  moved_to: model-packs/education/docs/7-concepts/learning-profile.md
 - path: docs/7-concepts/telemetry-masking.md
   type: doc
   section: 7
@@ -723,13 +694,13 @@ artifacts:
   status: active
   last_updated: 2026-03-28
   sha256: eadb943bae2b896dc1a8ee18f6b5e49776cccc91ecd6c0b492136952154a5980
-- path: docs/7-concepts/holodeck-physics-sandbox.md
+- path: docs/7-concepts/physics-sandbox.md
   type: doc
   section: 7
-  doc_version: 1.0.0
+  doc_version: 2.0.0
   status: active
-  last_updated: 2026-03-28
-  sha256: b5633f41a533f012483beeea8087af57897e6d3c3526148928d6df2c7772a9df
+  last_updated: 2026-12-12
+  sha256: pending
 - path: docs/7-concepts/authoring-a-domain-pack.md
   type: doc
   section: 7
@@ -898,13 +869,6 @@ artifacts:
   status: active
   last_updated: 2026-03-08
   sha256: 51f329e9da139d9eaed7b4c9e4d30f0f8080f2f82325eca486672fc7cf4637ae
-- path: docs/3-functions/affect-monitor.md
-  type: doc
-  section: 3
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-07-17
-  sha256: b23373f1c20f644dc447da312a23cf7fb1bbbffa991f5a96924d1fa0845444db
 - path: docs/3-functions/signals.md
   type: doc
   section: 3
@@ -2064,12 +2028,6 @@ artifacts:
   status: active
   last_updated: 2026-06-28
   sha256: 5b2c5f4734e9c9c32c25a684d253f5f6d1e47ad2710d3e356edd74db83740742
-- path: examples/escalation-example-packet.yaml
-  type: doc
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-04-04
-  sha256: 52d511ab32ab174366ffcb8ef44c3cb68e72add37b05355aacac496e51931b40
 - path: examples/invite-onboarding-example.yaml
   type: doc
   doc_version: 1.0.0

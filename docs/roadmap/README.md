@@ -1,13 +1,13 @@
 ---
-version: 1.6.0
-last_updated: 2026-12-11
+version: 1.7.0
+last_updated: 2026-12-12
 ---
 
 # Lumina Framework Roadmap
 
-**Version:** 1.6.0
+**Version:** 1.7.0
 **Status:** Active
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-12
 
 ---
 
@@ -30,6 +30,16 @@ and capability servers; it consumes the Framework rather than adding vertical
 logic to the core. Lumina Dev owns software-development orchestration.
 The [slice index](#slice-index) retains existing work and status records; it
 does not set the restoration order or establish readiness.
+
+### Current restoration status
+
+The archive tag `archive/learning-verticals-2026-12` has been created. WS1
+boundary and escalation work is under review in [#100](https://github.com/fractalsense-ai/lumina-framework/pull/100)
+and [#101](https://github.com/fractalsense-ai/lumina-framework/pull/101);
+both PRs are stacked and must be merged in order. This roadmap PR also
+refreshes current guidance and marks earlier pack-specific documents as
+historical. After WS1 lands, continue with WS2 scoped routing and validate
+each candidate patch against the restored boundary before integrating it.
 
 ### Baseline and evidence
 
@@ -104,28 +114,31 @@ only when its listed dependencies are satisfied.
 | WS6. Invariant-driven PPA and execution | 5–6 | WS2, WS3 | Trace existing PPA, standing-order, invariant, and multi-task paths against the restoration exit evidence. | Deterministic workflows avoid inference, required evidence gates progress, and interrupted work resumes from persisted state. |
 | WS7. Cross-domain validation and benchmarks | 7 | WS4, WS5, WS6 | Define representative scenarios, metrics, and budgets. | Education, food service, and automotive scenarios pass on a pinned revision with published evidence for the Lumina Biz gate. Scenario packs are supplied as external fixtures or by consuming projects, not shipped in Framework `model-packs/`. |
 
-Start with WS0, then WS1. The education, agriculture, assistant,
-coding-agent, and business-ops packs were learning and experimental verticals;
-preserve their history with a Git tag before removal, then remove them from the
-Framework. WS1 removes the core's dependence on them before routing work
-changes behavior. Begin WS3 contract work once WS1 lands, so later routing,
-MCP, and PPA changes use the same authority model.
+The history tag already preserves the education, agriculture, assistant,
+coding-agent, and business-ops packs. WS1 removes those packs and their core
+dependencies; its implementation is under review in #100 and #101. Continue
+with WS2 after WS1 lands. Begin WS3 contract work once the boundary and routing
+contracts are aligned, so later MCP and PPA changes use the same authority
+model.
 
 #### WS1 scope decisions
 
 | Item | Decision |
 |---|---|
-| Vertical pack history | Tag the pre-removal state as `archive/learning-verticals-2026-12`, then remove `education`, `agriculture`, `assistant`, and `coding-agent` from `model-packs/`. |
+| Vertical pack history | Pre-removal state is preserved in `archive/learning-verticals-2026-12`; WS1 removes `education`, `agriculture`, `assistant`, and `coding-agent` from the Framework. |
 | `business-ops` pack | Remove from the Framework. Lumina Biz holds its copy. Core routes that hardcode its thread-routing and decision-precedent policies are removed rather than generalized. |
 | Journal and affect processing | Keep as an opt-in pack-declared NLP context hook. The core passes opaque `nlp_options` to the active pack's configured hook and never imports a pack file by path or interprets pack-specific option keys. |
-| Holodeck | Rename to **Physics Sandbox** (`/api/sandbox/simulate`, `sandbox-{uuid}` session IDs) with no deprecated alias. Remove the `holodeck` flag from `/api/chat`; the sandbox endpoint is the only path that may bypass inspection denial, and only against ephemeral sandbox physics. |
+| Physics Sandbox | The former Holodeck surface is renamed to **Physics Sandbox** (`/api/sandbox/simulate`, `sandbox-{uuid}` session IDs) with no deprecated alias. The sandbox is isolated and does not change live physics. |
 | Default domain | `system` becomes the default and unauthenticated domain; `template` stays as the authoring scaffold. |
 
-The first boundary guard covers hardcoded learning-pack paths and web aliases
-under `src/`, with one temporary exception for the Education vocabulary test.
-Remove that exception with the test when the pack is retired. Role and profile
-semantics are a separate cleanup: replace the core's student/teacher defaults
-with pack-declared behavior before switching the registry to system-only.
+The WS1 boundary guard is intended to reject retired learning-pack paths and
+vocabulary in `src/`, and the system-only registry removes the prior default
+dependency on vertical packs. The temporary Education vocabulary exception
+has been removed. Review of PR #101 found remaining `learning_state` references
+in `src/lumina/signals/__init__.py` and `src/lumina/signals/advisories.py`.
+Resolve or explicitly justify these references before treating the source
+boundary as free of learning-specific terminology. Domain-role resolution
+remains pack-owned; the framework must not assume student/teacher defaults.
 
 ### Operational contract model
 
@@ -170,9 +183,9 @@ last *N* turns is the only bounded exception; see
    role, the `assigned_teacher_id` lookup, `student_id` subject fallbacks, and
    default session freezing. The framework default is to record the escalation
    without freezing the session.
-4. Move the Education behavior into its pack declaration until the pack is
-   retired, then address the related response, panel, profile, and unlock
-   wording in follow-up slices.
+4. Retire the Education-specific escalation behavior with its pack. Keep
+   generic escalation routing and session unlock in the system pack, and
+   move any future vertical-specific behavior into its consuming pack.
 
 #### WS1 follow-up: pack-owned tests
 

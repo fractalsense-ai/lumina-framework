@@ -3,6 +3,9 @@ version: "1.2.0"
 last_updated: "2026-03-21"
 ---
 
+> **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
+
+
 # Orchestrator System Prompt — V1 Specification
 
 **Version:** 1.2.0  
@@ -221,5 +224,5 @@ context without forcing a theme.
 |---|---|
 | [`specs/dsa-framework-v1.md`](dsa-framework-v1.md) | D.S.A. structural schema — the A (Actor) pillar that produces the `prompt_contract` |
 | [`standards/prompt-contract-schema-v1.json`](../standards/prompt-contract-schema-v1.json) | Universal base JSON schema that all `prompt_contract` objects must conform to |
-| [`model-packs/education/modules/algebra-level-1/prompt-contract-schema.json`](../model-packs/education/modules/algebra-level-1/prompt-contract-schema.json) | Example: education domain pack's extension of the universal base schema |
+| [`model-packs/education/modules/algebra-level-1/prompt-contract-schema.json`](https://github.com/fractalsense-ai/lumina-framework/blob/archive/learning-verticals-2026-12/model-packs/education/modules/algebra-level-1/prompt-contract-schema.json) | Example: education domain pack's extension of the universal base schema |
 | [`reference-implementations/ppa-orchestrator.py`](../reference-implementations/ppa-orchestrator.py) | Reference implementation that produces the `prompt_contract` |

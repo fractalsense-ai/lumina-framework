@@ -85,12 +85,12 @@ For each (axis, band) finding, it:
 
 1. Writes a `Proposal` record (downstream review hook).
 2. **Phase G.5**: upserts an advisory record into
-   `profile["learning_state"]["spectral_advisories"]` via
-   `_upsert_spectral_advisory`.  Advisories carry a 24-hour TTL and are
+   the configured profile extension via `_upsert_spectral_advisory`.
+   Advisories carry a 24-hour TTL and are
    deduped by `(axis, band)` so the most recent finding always wins.
 
 These advisories are the bridge between the chronic layer and the
-in-session adapter; see [affect-monitoring-pipeline(7)](../7-concepts/affect-monitoring-pipeline.md) for the full architecture.
+in-session adapter when configured by a consuming pack.
 
 ## EXIT STATUS
 
@@ -100,5 +100,4 @@ codes to the OS.  Failures are logged and the rotation advances.
 ## SEE ALSO
 
 - [resource-monitor-daemon(7)](../7-concepts/resource-monitor-daemon.md) — scheduler that dispatches these tasks.
-- [affect-monitoring-pipeline(7)](../7-concepts/affect-monitoring-pipeline.md) — three-layer model that `rhythm_fft_analysis` belongs to.
-- [affect-monitor(3)](../3-functions/affect-monitor.md) — function-level API for the affect-monitor module.
+- [signal-decomposition-framework(7)](../7-concepts/signal-decomposition-framework.md) — domain-neutral signal analysis concepts.

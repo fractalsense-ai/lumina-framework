@@ -3,6 +3,9 @@ version: "1.3.0"
 last_updated: "2026-03-21"
 ---
 
+> **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
+
+
 # D.S.A. Framework — V1 Specification
 
 **Version:** 1.3.0  
@@ -206,8 +209,8 @@ Earlier documents may use `sensor` where this spec now uses `domain lib`. In thi
 
 - [`../standards/lumina-core-v1.md`](../standards/lumina-core-v1.md) — conformance requirements
 - [`../standards/domain-physics-schema-v1.json`](../standards/domain-physics-schema-v1.json) — Domain schema
-- [`../model-packs/education/schemas/compressed-state-schema-v1.json`](../model-packs/education/schemas/compressed-state-schema-v1.json) — education domain subject state schema (example)
-- [`../model-packs/education/reference-implementations/zpd-monitor-v0.2.py`](../model-packs/education/reference-implementations/zpd-monitor-v0.2.py) — education domain lib reference implementation (example)
+- [`../model-packs/education/schemas/compressed-state-schema-v1.json`](https://github.com/fractalsense-ai/lumina-framework/blob/archive/learning-verticals-2026-12/model-packs/education/schemas/compressed-state-schema-v1.json) — education domain subject state schema (example)
+- [`../model-packs/education/domain-lib/zpd_monitor_v0_2.py`](https://github.com/fractalsense-ai/lumina-framework/blob/archive/learning-verticals-2026-12/model-packs/education/domain-lib/zpd_monitor_v0_2.py) — education domain lib reference implementation (example)
 
 ## SEE ALSO
 

@@ -19,6 +19,8 @@ This section is Lumina's architectural rationale layer. It explains *why* scoped
 - [`ai-governance-principles(7)`](ai-governance-principles.md) — ten governing constraints for well-scoped AI interaction systems
 - [`prompt-packet-assembly(7)`](prompt-packet-assembly.md) — runtime pipeline that assembles task-complete context packets
 - [`domain-pack-anatomy(7)`](domain-pack-anatomy.md) — model-pack structure and isolation boundaries
+- [`framework-boundary(7)`](framework-boundary.md) — framework-owned responsibilities and external vertical boundaries
+- [`physics-sandbox(7)`](physics-sandbox.md) — isolated preview of proposed physics changes
 - [`edge-vectorization(7)`](edge-vectorization.md) — per-domain retrieval isolation and scoped context delivery
 - [`institutional-vector-memory(7)`](institutional-vector-memory.md) — scoped, transcript-free operational recall
 

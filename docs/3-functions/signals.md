@@ -3,6 +3,9 @@ version: 1.0.0
 last_updated: 2026-04-25
 ---
 
+> **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
+
+
 # signals(3) — Domain-agnostic signal decomposition API
 
 **Version:** 1.0.0
@@ -162,10 +165,11 @@ upsert_spectral_advisory(profile: dict, finding: dict, message: str,
                          *, ttl_seconds: int = DEFAULT_ADVISORY_TTL_SECONDS,
                          signal_def: dict | None = None) -> dict
 ```
-Writes / replaces the advisory at
-`profile.learning_state.spectral_advisories` for the same
-`(signal, band)` key. Honors `signal_def["advisory_ttl_seconds"]` if
-provided. Persisted records conform to
+Writes / replaces the advisory for the same `(signal, band)` key. The current
+implementation stores it under the legacy `profile.learning_state` path;
+that path is not a framework-wide profile contract and must be replaced with
+pack-owned state before this helper is treated as domain-neutral. Honors
+`signal_def["advisory_ttl_seconds"]` if provided. Persisted records conform to
 [spectral-advisory-schema-v1](../../standards/spectral-advisory-schema-v1.json).
 
 ```python
@@ -176,9 +180,8 @@ pull_active_advisory(profile: dict,
 Returns the highest-priority unexpired advisory across all signals on
 the profile. Tie-break order: signal `advisory_priority` →
 `band_priority` (`dc_drift` > `circaseptan` > `ultradian` > others) →
-`created_utc` (most recent wins). Used by in-session adapters (e.g.
-`journal_adapters`) to surface chronic findings exactly once per
-session.
+`created_utc` (most recent wins). A consuming pack may call this from its own
+hook to surface findings; the framework does not ship a journal adapter.
 
 ### Constants
 
@@ -203,7 +206,6 @@ the daemon→advisory boundary:
 ## SEE ALSO
 
 - [signal-decomposition-framework(7)](../7-concepts/signal-decomposition-framework.md)
-- [affect-monitor(3)](affect-monitor.md) — the SVA adapter built on this API
 - [daemon-tasks(1)](../1-commands/daemon-tasks.md) — `rhythm_fft_analysis` consumer
 - [domain-physics-schema-v1](../../standards/domain-physics-schema-v1.json)
 - [spectral-advisory-schema-v1](../../standards/spectral-advisory-schema-v1.json)

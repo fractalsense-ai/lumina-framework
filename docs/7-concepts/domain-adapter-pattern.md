@@ -3,6 +3,9 @@ version: 1.2.0
 last_updated: 2026-03-27
 ---
 
+> **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
+
+
 # Domain Adapter Pattern
 
 **Version:** 1.2.0  
@@ -315,5 +318,5 @@ If `command_dispatch` is non-null in evidence (populated by `slm_parse_admin_com
 - [`execution-route-compilation(7)`](execution-route-compilation.md) — ahead-of-time route compilation from physics pointers (validates tool and library references)
 - [`nlp-semantic-router(7)`](nlp-semantic-router.md) — Tier 1 domain classification and Tier 2 NLP pre-interpreter
 - [`edge-vectorization(7)`](edge-vectorization.md) — per-domain vector stores built from the same adapter-indexer discovery pass
-- [`model-packs/education/controllers/governance_adapters.py`](../../model-packs/education/controllers/governance_adapters.py) — education governance adapter with domain-specific NLP verb/noun command routing
-- [`model-packs/education/cfg/admin-operations.yaml`](../../model-packs/education/cfg/admin-operations.yaml) — education-tailored admin operations descriptions for SLM intent matching
+- [`model-packs/education/controllers/governance_adapters.py`](https://github.com/fractalsense-ai/lumina-framework/blob/archive/learning-verticals-2026-12/model-packs/education/controllers/governance_adapters.py) — education governance adapter with domain-specific NLP verb/noun command routing
+- [`model-packs/education/cfg/admin-operations.yaml`](https://github.com/fractalsense-ai/lumina-framework/blob/archive/learning-verticals-2026-12/model-packs/education/cfg/admin-operations.yaml) — education-tailored admin operations descriptions for SLM intent matching

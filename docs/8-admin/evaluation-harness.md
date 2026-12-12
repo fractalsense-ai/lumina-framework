@@ -3,6 +3,9 @@ version: "1.2.0"
 last_updated: "2026-03-08"
 ---
 
+> **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
+
+
 # Evaluation Harness — V1
 
 **Version:** 1.2.0  
@@ -163,7 +166,7 @@ Education example signals:
 - `consecutive_incorrect: 3`, `hint_count: 3`, `frustration_marker_count: 2`
 
 Domain-specific worked examples:
-- [`../model-packs/education/evaluation-tests.md`](../model-packs/education/evaluation-tests.md)
+- [`../model-packs/education/evaluation-tests.md`](https://github.com/fractalsense-ai/lumina-framework/blob/archive/learning-verticals-2026-12/model-packs/education/evaluation-tests.md)
 
 ---
 
