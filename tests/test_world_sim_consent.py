@@ -2,7 +2,7 @@
 
 Feature F — Magic-circle consent gate (server-side enforcement)
 Feature G — MUD narrative in deterministic mode
-Feature H — Physics holodeck mode
+Physics sandbox isolation from live chat
 """
 from __future__ import annotations
 
@@ -339,16 +339,13 @@ class TestMUDDeterministic:
 
 
 # ═══════════════════════════════════════════════════════════════════════
-# Feature H — Physics holodeck mode
+# Physics sandbox evidence is not available on live chat sessions
 # ═══════════════════════════════════════════════════════════════════════
 
 
-class TestPhysicsHolodeck:
-    """Feature H: Holodeck mode returns structured evidence for builders."""
-
+class TestChatSandboxIsolation:
     @pytest.mark.integration
-    def test_holodeck_as_root_returns_evidence(self, client: TestClient) -> None:
-        """Root user with holodeck=True gets structured evidence in response."""
+    def test_root_chat_cannot_request_sandbox_evidence(self, client: TestClient) -> None:
         token = _make_token("root")
         resp = client.post(
             "/api/chat",
@@ -356,34 +353,6 @@ class TestPhysicsHolodeck:
             headers=_auth_header(token),
         )
         assert resp.status_code == 200
-        body = resp.json()
-        sc = body.get("structured_content") or {}
-        assert "holodeck" in sc, f"Expected holodeck key in structured_content, got: {list(sc.keys())}"
-        holodeck_data = sc["holodeck"]
-        assert "state_snapshot" in holodeck_data
-        assert "world_sim_active" in holodeck_data
-
-    @pytest.mark.integration
-    def test_holodeck_as_user_forbidden(self, client: TestClient) -> None:
-        """Regular user cannot use holodeck mode — 403."""
-        token = _make_token("user")
-        resp = client.post(
-            "/api/chat",
-            json={"message": "hello", "deterministic_response": True, "holodeck": True},
-            headers=_auth_header(token),
-        )
-        assert resp.status_code == 403
-
-    @pytest.mark.integration
-    def test_holodeck_as_domain_authority_returns_evidence(self, client: TestClient) -> None:
-        """admin can also use holodeck mode."""
-        token = _make_token("admin")
-        resp = client.post(
-            "/api/chat",
-            json={"message": "hello", "deterministic_response": True, "holodeck": True},
-            headers=_auth_header(token),
-        )
-        assert resp.status_code == 200
-        body = resp.json()
-        sc = body.get("structured_content") or {}
-        assert "holodeck" in sc
+        sc = resp.json().get("structured_content") or {}
+        assert "sandbox" not in sc
+        assert "holodeck" not in sc

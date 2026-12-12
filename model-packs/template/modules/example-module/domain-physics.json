@@ -51,6 +51,11 @@
       "description": "Immediately escalate to the Domain Authority."
     }
   ],
+  "escalation_policy": {
+    "default_target_role": "domain_authority",
+    "default_sla_minutes": 30,
+    "session_effect": "continue"
+  },
   "escalation_triggers": [
     {
       "id": "standing_order_exhausted",

@@ -238,8 +238,9 @@ def test_write_escalation_record_default_target_role(tmp_path: Path) -> None:
         trigger="frustration_repeated",
         provenance_metadata=None,
     )
-    assert appended[0]["target_role"] == "teacher"
+    assert appended[0]["target_role"] == "domain_authority"
     assert appended[0]["sla_minutes"] == 30
+    assert appended[0]["session_effect"] == "continue"
 
 
 @pytest.mark.unit
@@ -249,10 +250,9 @@ def test_write_escalation_record_trigger_lookup_from_physics(tmp_path: Path) -> 
     domain_physics = {
         "id": "education",
         "version": "1.0",
-        "auto_freeze_on_escalation": False,
         "escalation_triggers": [
             {"id": "off_topic", "target_role": "admin", "sla_minutes": 60},
-            {"id": "frustration_repeated", "target_role": "teacher", "sla_minutes": 15},
+            {"id": "frustration_repeated", "target_role": "reviewer", "sla_minutes": 15},
         ],
     }
     writer.write_escalation_record(
@@ -272,7 +272,6 @@ def test_write_escalation_record_unmatched_trigger_uses_defaults(tmp_path: Path)
     appended = []
     writer = _make_writer(tmp_path, callback=lambda sid, rec: appended.append(rec))
     domain_physics = {
-        "auto_freeze_on_escalation": False,
         "escalation_triggers": [
             {"id": "other_trigger", "target_role": "admin", "sla_minutes": 60},
         ],
@@ -284,7 +283,7 @@ def test_write_escalation_record_unmatched_trigger_uses_defaults(tmp_path: Path)
         provenance_metadata=None,
         domain_physics=domain_physics,
     )
-    assert appended[0]["target_role"] == "teacher"  # default
+    assert appended[0]["target_role"] == "domain_authority"  # default
     assert appended[0]["sla_minutes"] == 30  # default
 
 
@@ -297,7 +296,7 @@ def test_write_escalation_record_system_physics_hash_in_metadata(tmp_path: Path)
         domain_lib_decision={},
         trigger="t",
         provenance_metadata=None,
-        domain_physics={"auto_freeze_on_escalation": False},
+        domain_physics={},
     )
     assert appended[0]["metadata"].get("system_physics_hash") == "abc123"
 
@@ -320,7 +319,7 @@ def test_write_escalation_record_includes_scope_fields_from_profile(tmp_path: Pa
         domain_lib_decision={},
         trigger="t",
         provenance_metadata=None,
-        domain_physics={"auto_freeze_on_escalation": False},
+        domain_physics={},
     )
     rec = appended[0]
     assert rec["organization_id"] == "org-001"
@@ -343,7 +342,7 @@ def test_write_escalation_record_requires_organization_and_site(tmp_path: Path) 
             domain_lib_decision={},
             trigger="t",
             provenance_metadata=None,
-            domain_physics={"auto_freeze_on_escalation": False},
+            domain_physics={},
         )
 
 

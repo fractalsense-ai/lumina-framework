@@ -5,7 +5,7 @@ import {
   postVocabularyMetric,
   type VocabularyMetric,
   type VocabAnalyzerConfig,
-} from '@domain/education/services/vocabularyAnalyzer'
+} from '../../../../model-packs/education/web/services/vocabularyAnalyzer'
 
 // ── analyzeVocabulary — lexical analysis ───────────────────
 

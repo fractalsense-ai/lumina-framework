@@ -57,6 +57,13 @@
       "description": "Issue a scaffolding hint to the student. Each hint decrements the session hint budget. If budget is exhausted, forward to teacher."
     }
   ],
+  "escalation_policy": {
+    "default_target_role": "teacher",
+    "default_sla_minutes": 30,
+    "target_actor_field": "assigned_teacher_id",
+    "context_fields": ["assigned_room_id"],
+    "session_effect": "freeze"
+  },
   "escalation_triggers": [
     {
       "id": "hint_budget_exhausted",

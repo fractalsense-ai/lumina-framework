@@ -56,7 +56,7 @@ Generic runtime host for D.S.A. orchestration with built-in JWT authentication. 
 | `routes/system.py` | Health, domain listing, tool adapter, System Log validate |
 | `routes/events.py` | SSE real-time event stream (token-auth + RBAC-filtered) |
 | `routes/dashboard.py` | Governance dashboard data endpoints |
-| `routes/holodeck.py` | Holodeck physics sandbox simulation |
+| `routes/sandbox.py` | Physics sandbox simulation |
 | `routes/consent.py` | Consent acceptance recording |
 | `routes/panels.py` | Domain-agnostic panel data resolver (11 data-source resolvers) |
 | `routes/vocabulary.py` | Vocabulary metric submission and growth dashboard |
@@ -579,11 +579,11 @@ through `POST /api/admin/command` with the appropriate `operation` field:
 | POST | `/api/user/{user_id}/vocabulary-metric` | Submit vocabulary metric |
 | GET | `/api/dashboard/education/vocabulary-growth` | Vocabulary growth dashboard |
 
-### Holodeck
+### Physics Sandbox
 
 | Method | Path | Description |
 |--------|------|-------------|
-| POST | `/api/holodeck/simulate` | Run physics sandbox simulation |
+| POST | `/api/sandbox/simulate` | Run physics sandbox simulation |
 
 ### Consent
 

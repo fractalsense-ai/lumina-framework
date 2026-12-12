@@ -218,7 +218,7 @@ class TestCheckTurn0:
             runtime=_runtime(),
             resolved_domain_id="edu",
             system_prompt="",
-            holodeck=False,
+            sandbox_mode=False,
             deterministic_response=False,
             active_mod={},
             session_containers={},
@@ -242,7 +242,7 @@ class TestCheckTurn0:
             runtime=_runtime(),
             resolved_domain_id="edu",
             system_prompt="",
-            holodeck=False,
+            sandbox_mode=False,
             deterministic_response=False,
             active_mod={"turn_0_presenter_fn": lambda **kw: False},
             session_containers={},
@@ -270,7 +270,7 @@ class TestCheckTurn0:
             runtime=_runtime(),
             resolved_domain_id="edu",
             system_prompt="You are a tutor.",
-            holodeck=False,
+            sandbox_mode=False,
             deterministic_response=False,
             active_mod={"turn_0_presenter_fn": lambda **kw: True},
             session_containers={},
@@ -299,7 +299,7 @@ class TestCheckTurn0:
             runtime=_runtime(),
             resolved_domain_id="edu",
             system_prompt="",
-            holodeck=False,
+            sandbox_mode=False,
             deterministic_response=False,
             active_mod={"turn_0_presenter_fn": lambda **kw: True},
             session_containers={},
@@ -327,7 +327,7 @@ class TestCheckTurn0:
             runtime=_runtime(),
             resolved_domain_id="edu",
             system_prompt="",
-            holodeck=False,
+            sandbox_mode=False,
             deterministic_response=False,
             active_mod={"turn_0_presenter_fn": lambda **kw: True},
             session_containers={"s": container},
@@ -353,7 +353,7 @@ class TestResolveGreetingEligible:
         assert resolve_greeting_eligible(
             session=_session(turn_count=0),
             domain_physics=physics,
-            holodeck=False,
+            sandbox_mode=False,
             deterministic_response=False,
             has_equation=False,
         ) is True
@@ -364,18 +364,18 @@ class TestResolveGreetingEligible:
         assert resolve_greeting_eligible(
             session=_session(turn_count=1),
             domain_physics=physics,
-            holodeck=False,
+            sandbox_mode=False,
             deterministic_response=False,
             has_equation=False,
         ) is False
 
     @pytest.mark.unit
-    def test_holodeck_true_returns_false(self) -> None:
+    def test_sandbox_true_returns_false(self) -> None:
         physics = _physics(greeting={"enabled": True})
         assert resolve_greeting_eligible(
             session=_session(turn_count=0),
             domain_physics=physics,
-            holodeck=True,
+            sandbox_mode=True,
             deterministic_response=False,
             has_equation=False,
         ) is False
@@ -386,7 +386,7 @@ class TestResolveGreetingEligible:
         assert resolve_greeting_eligible(
             session=_session(turn_count=0),
             domain_physics=physics,
-            holodeck=False,
+            sandbox_mode=False,
             deterministic_response=True,
             has_equation=False,
         ) is False
@@ -397,7 +397,7 @@ class TestResolveGreetingEligible:
         assert resolve_greeting_eligible(
             session=_session(turn_count=0),
             domain_physics=physics,
-            holodeck=False,
+            sandbox_mode=False,
             deterministic_response=False,
             has_equation=True,
         ) is False
@@ -408,7 +408,7 @@ class TestResolveGreetingEligible:
         assert resolve_greeting_eligible(
             session=_session(turn_count=0),
             domain_physics=physics,
-            holodeck=False,
+            sandbox_mode=False,
             deterministic_response=False,
             has_equation=False,
         ) is False
@@ -418,7 +418,7 @@ class TestResolveGreetingEligible:
         assert resolve_greeting_eligible(
             session=_session(turn_count=0),
             domain_physics=_physics(),
-            holodeck=False,
+            sandbox_mode=False,
             deterministic_response=False,
             has_equation=False,
         ) is False
@@ -445,7 +445,7 @@ class TestCheckGreeting:
             system_prompt="",
             session_containers={},
             user=None,
-            holodeck=False,
+            sandbox_mode=False,
             slm_available_fn=lambda: False,
             compute_seal_fn=lambda *a, **kw: (None, None, None),
             sync_session_fn=MagicMock(),
@@ -467,7 +467,7 @@ class TestCheckGreeting:
             system_prompt="",
             session_containers={},
             user=None,
-            holodeck=False,
+            sandbox_mode=False,
             slm_available_fn=lambda: False,
             compute_seal_fn=lambda *a, **kw: (None, None, None),
             sync_session_fn=sync,
@@ -491,7 +491,7 @@ class TestCheckGreeting:
             system_prompt="",
             session_containers={},
             user=None,
-            holodeck=False,
+            sandbox_mode=False,
             slm_available_fn=lambda: False,
             compute_seal_fn=lambda *a, **kw: (None, None, None),
             sync_session_fn=MagicMock(),
@@ -512,7 +512,7 @@ class TestCheckGreeting:
             system_prompt="",
             session_containers={"s": container},
             user=None,
-            holodeck=False,
+            sandbox_mode=False,
             slm_available_fn=lambda: False,
             compute_seal_fn=lambda *a, **kw: (None, None, None),
             sync_session_fn=MagicMock(),
@@ -533,7 +533,7 @@ class TestCheckGreeting:
             system_prompt="",
             session_containers={},
             user={"sub": "u-1"},
-            holodeck=False,
+            sandbox_mode=False,
             slm_available_fn=lambda: False,
             compute_seal_fn=seal_fn,
             sync_session_fn=MagicMock(),
@@ -558,7 +558,7 @@ class TestCheckGreeting:
                 system_prompt="You are a tutor.",
                 session_containers={},
                 user=None,
-                holodeck=False,
+                sandbox_mode=False,
                 slm_available_fn=lambda: True,
                 compute_seal_fn=lambda *a, **kw: (None, None, None),
                 sync_session_fn=MagicMock(),

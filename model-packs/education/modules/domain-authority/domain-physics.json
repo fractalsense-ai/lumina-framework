@@ -89,6 +89,13 @@
       "description": "Present a pending module assignment request for DA approval. Show requesting teacher, target student, and justification."
     }
   ],
+  "escalation_policy": {
+    "default_target_role": "teacher",
+    "default_sla_minutes": 30,
+    "target_actor_field": "assigned_teacher_id",
+    "context_fields": ["assigned_room_id"],
+    "session_effect": "freeze"
+  },
   "escalation_triggers": [
     {
       "id": "sla_breach_alert",

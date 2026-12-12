@@ -1,13 +1,9 @@
 """lumina.signals.baseline — EWMA baseline + envelope + heartbeat-shape math.
 
-Generalises the per-axis math previously hardcoded in
-``model-packs/assistant/domain-lib/affect_monitor.py`` to operate on
-any named scalar signal. Bands of bounds (range clamps) are driven by
-the caller via ``clamp`` arguments — the framework is range-agnostic.
+Operates on any named scalar signal. Range clamps are supplied by the
+caller via ``clamp`` arguments.
 
 Every public function is pure: no I/O, no profile mutation, no globals.
-The daemon and the assistant adapter both wrap these to update the
-persisted ``learning_state.signal_baselines`` dict.
 """
 
 from __future__ import annotations

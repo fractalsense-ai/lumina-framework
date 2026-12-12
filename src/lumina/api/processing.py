@@ -14,13 +14,10 @@ See also:
 from __future__ import annotations
 
 import functools
-import importlib.util
 import inspect
 import json
 import logging
-import sys
 import time
-from pathlib import Path
 from typing import Any
 
 from lumina.api import config as _cfg
@@ -45,7 +42,7 @@ from lumina.api.pipeline.interceptors import (
 from lumina.api.pipeline.payload import assemble_llm_payload
 from lumina.api.pipeline.payload import invoke_llm as _invoke_llm
 from lumina.api.pipeline.response import (
-    attach_holodeck_data,
+    attach_sandbox_evidence,
     build_escalation_content,
     build_result,
 )
@@ -77,20 +74,9 @@ log = logging.getLogger("lumina-api")
 vlog = logging.getLogger("lumina.verbose")
 
 
-def _load_journal_nlp_pre_interpreter():
-    module_key = "lumina_model_packs_education_journal_nlp_pre_interpreter"
-    cached = sys.modules.get(module_key)
-    if cached is not None:
-        return cached
-    repo_root = Path(__file__).resolve().parents[3]
-    module_path = repo_root / "model-packs" / "education" / "controllers" / "journal_nlp_pre_interpreter.py"
-    spec = importlib.util.spec_from_file_location(module_key, module_path)
-    if spec is None or spec.loader is None:
-        raise ModuleNotFoundError(f"Cannot load journal NLP pre-interpreter from {module_path}")
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[module_key] = mod
-    spec.loader.exec_module(mod)
-    return mod
+class MissingNlpContextEnricherError(ValueError):
+    pass
+
 
 # Backward-compatible alias — tests import this from processing.
 _build_clarification_response = build_clarification_response
@@ -101,14 +87,14 @@ def _compute_transcript_seal(
     session: dict[str, Any],
     resolved_domain_id: str,
     user: dict[str, Any] | None,
-    holodeck: bool,
+    sandbox_mode: bool,
 ) -> tuple[str | None, dict[str, Any] | None, list[dict[str, Any]] | None]:
     """Compute the rolling transcript seal for client-side persistence.
 
     Returns ``(seal, seal_metadata, transcript_snapshot)`` or
     ``(None, None, None)`` when sealing is not applicable.
     """
-    if holodeck or user is None:
+    if sandbox_mode or user is None:
         return None, None, None
     container = _session_containers.get(session_id)
     if container is None or not hasattr(container, "ring_buffer"):
@@ -161,6 +147,31 @@ def _sync_session_back(session_id: str, session: dict[str, Any]) -> None:
         _persist_session_container(session_id, container)
 
 
+def _apply_nlp_context_enrichment(
+    runtime: dict[str, Any],
+    input_text: str,
+    nlp_options: dict[str, Any] | None,
+    task_context: dict[str, Any],
+    nlp_pre_result: dict[str, Any],
+) -> None:
+    if nlp_options is None:
+        return
+    enricher = runtime.get("nlp_context_enricher_fn")
+    if enricher is None:
+        raise MissingNlpContextEnricherError(
+            "The active pack does not declare an NLP context enricher"
+        )
+    try:
+        evidence = enricher(input_text, nlp_options, task_context)
+    except Exception as exc:
+        log.exception("Pack-declared NLP context enrichment failed")
+        raise RuntimeError("Pack-declared NLP context enrichment failed") from exc
+    if evidence is not None:
+        if not isinstance(evidence, dict):
+            raise RuntimeError("Pack-declared NLP context enricher must return a mapping")
+        nlp_pre_result.update(evidence)
+
+
 def process_message(
     session_id: str,
     input_text: str,
@@ -170,14 +181,12 @@ def process_message(
     user: dict[str, Any] | None = None,
     model_id: str | None = None,
     model_version: str | None = None,
-    holodeck: bool = False,
     physics_sandbox: dict[str, Any] | None = None,
-    journal_entity_salt: str | None = None,
-    journal_mode: bool = False,
+    nlp_options: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    # physics_sandbox implies holodeck
-    if physics_sandbox is not None:
-        holodeck = True
+    # Sandbox mode exists only with ephemeral sandbox physics; it cannot be
+    # requested for a live session.
+    sandbox_mode = physics_sandbox is not None
 
     session = get_or_create_session(session_id, domain_id=domain_id, user=user)
 
@@ -305,7 +314,7 @@ def process_message(
     _t0_result = check_turn_0(
         session_id, session, input_text, current_task, task_spec,
         domain_physics, runtime, resolved_domain_id, system_prompt,
-        holodeck, deterministic_response, _active_mod,
+        sandbox_mode, deterministic_response, _active_mod,
         _session_containers, user,
         slm_available_fn=slm_available,
         call_llm_fn=call_llm,
@@ -317,7 +326,7 @@ def process_message(
 
     # If check_turn_0 did not intercept, _has_equation is False.
     _greeting_eligible = resolve_greeting_eligible(
-        session, domain_physics, holodeck, deterministic_response,
+        session, domain_physics, sandbox_mode, deterministic_response,
         has_equation=False,
     )
 
@@ -356,25 +365,10 @@ def process_message(
                 _nlp_pre_result = {}
                 _multi_intent_detected = False
 
-    # ── Journal entity extraction (SVA-gated, privacy-preserving) ─
-    # When the client sends a journal_entity_salt (device-local, never
-    # persisted server-side), we run spaCy NER on the raw input, hash every
-    # named entity with the salt, and discard the entity names immediately.
-    # The orchestrator and DB see only hashes.  The resulting entity_mentions
-    # and sva_direct evidence keys are merged into _nlp_pre_result so they
-    # flow through to the domain step.
-    if (journal_mode or journal_entity_salt) and not deterministic_response and turn_data_override is None:
-        try:
-            extract_journal_evidence = _load_journal_nlp_pre_interpreter().extract_journal_evidence
-            _journal_evidence = extract_journal_evidence(
-                input_text,
-                journal_entity_salt or "",
-                params={},
-            )
-            _nlp_pre_result.update(_journal_evidence)
-            vlog.debug("[JOURNAL] entity_count=%d", _journal_evidence.get("entity_count", 0))
-        except Exception:
-            vlog.debug("[JOURNAL] entity extraction failed (spaCy unavailable?)", exc_info=True)
+    if not deterministic_response and turn_data_override is None:
+        _apply_nlp_context_enrichment(
+            runtime, input_text, nlp_options, task_context, _nlp_pre_result,
+        )
 
     # Task graph state — populated when multi-task interpretation fires.
     _task_graph: list[dict[str, Any]] | None = None
@@ -518,7 +512,7 @@ def process_message(
         _g_result = check_greeting(
             session_id, session, input_text, turn_data,
             domain_physics, runtime, resolved_domain_id, system_prompt,
-            _session_containers, user, holodeck,
+            _session_containers, user, sandbox_mode,
             slm_available_fn=slm_available,
             compute_seal_fn=_compute_transcript_seal,
             sync_session_fn=_sync_session_back,
@@ -575,7 +569,7 @@ def process_message(
     _inspection_result = _inspection.run(
         turn_data, input_text=input_text, task_context=task_context,
     )
-    if not _inspection_result.approved and not holodeck:
+    if not _inspection_result.approved and not sandbox_mode:
         log.warning(
             "[%s] Inspection denied: %s",
             session_id,
@@ -813,7 +807,7 @@ def process_message(
     # ── Transcript seal ───────────────────────────────────────
     vlog.debug("[SEAL] Computing transcript seal")
     _seal, _seal_meta, _transcript = _compute_transcript_seal(
-        session_id, session, resolved_domain_id, user, holodeck,
+        session_id, session, resolved_domain_id, user, sandbox_mode,
     )
 
     # ── Timer hook ────────────────────────────────────────────
@@ -855,9 +849,9 @@ def process_message(
         _seal, _seal_meta, _transcript,
     )
 
-    # ── Holodeck: attach raw structured evidence ──────────────
-    if holodeck:
-        result = attach_holodeck_data(
+    # ── Sandbox: attach raw structured evidence ──────────────
+    if sandbox_mode:
+        result = attach_sandbox_evidence(
             result, orch, turn_data, _inspection_result,
             world_sim_theme, mud_world_state,
         )

@@ -268,6 +268,9 @@ adapters:
   nlp_pre_interpreter:
     module_path: model-packs/education/controllers/nlp_pre_interpreter.py
     callable: nlp_preprocess
+  nlp_context_enricher:
+    module_path: model-packs/education/controllers/journal_nlp_pre_interpreter.py
+    callable: extract_nlp_context_evidence
   pre_turn_resume:
     module_path: model-packs/education/controllers/education_pre_turn_resume.py
     callable: education_pre_turn_resume

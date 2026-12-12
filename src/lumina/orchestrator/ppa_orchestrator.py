@@ -46,8 +46,9 @@ Design constraints:
 Usage::
 
     from lumina.orchestrator.ppa_orchestrator import PPAOrchestrator, load_domain_physics
-    domain  = load_domain_physics("model-packs/education/modules/algebra-level-1/domain-physics.json")
-    profile = load_yaml("model-packs/education/modules/algebra-level-1/example-student-alice.yaml")
+    from lumina.core.yaml_loader import load_yaml
+    domain  = load_domain_physics("model-packs/system/modules/system-core/domain-physics.json")
+    profile = load_yaml("model-packs/system/modules/system-core/operator-profile.yaml")
     orch    = PPAOrchestrator(domain, profile, ledger_path="session.jsonl")
     contract, action = orch.process_turn(task_spec, evidence)
 """
@@ -203,6 +204,7 @@ class PPAOrchestrator:
             subject_profile,
             system_physics_hash=system_physics_hash,
             log_append_callback=log_append_callback,
+            subject_id_field=domain_physics.get("subject_id_field") or "subject_id",
         )
 
         # Write the session-open CommitmentRecord

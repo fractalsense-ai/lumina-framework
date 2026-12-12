@@ -136,8 +136,6 @@ from lumina.api.routes.admin import (  # noqa: E402
 )
 from lumina.api.routes.auth import router as auth_router  # noqa: E402
 from lumina.api.routes.chat import router as chat_router  # noqa: E402
-from lumina.api.routes.thread_routing import router as thread_routing_router  # noqa: E402
-from lumina.api.routes.decision_precedent import router as decision_precedent_router  # noqa: E402
 from lumina.api.routes.system_log import router as system_log_router  # noqa: E402
 from lumina.api.routes.dashboard import router as dashboard_router  # noqa: E402
 from lumina.api.routes.domain import router as domain_router  # noqa: E402
@@ -151,7 +149,7 @@ from lumina.api.routes.admin_auth import router as admin_auth_router  # noqa: E4
 from lumina.api.routes.events import router as events_router  # noqa: E402
 from lumina.api.routes.system import router as system_router  # noqa: E402
 from lumina.api.routes.consent import router as consent_router  # noqa: E402
-from lumina.api.routes.holodeck import router as holodeck_router  # noqa: E402
+from lumina.api.routes.sandbox import router as sandbox_router  # noqa: E402
 from lumina.api.routes.panels import router as panels_router  # noqa: E402
 
 # ─────────────────────────────────────────────────────────────
@@ -211,8 +209,6 @@ app.add_middleware(_InFlightCounterMiddleware)
 
 # Register route groups
 app.include_router(chat_router)
-app.include_router(thread_routing_router)
-app.include_router(decision_precedent_router)
 app.include_router(auth_router)
 app.include_router(system_router)
 app.include_router(domain_router)
@@ -225,7 +221,7 @@ app.include_router(admin_auth_router)
 app.include_router(admin_router)
 app.include_router(events_router)
 app.include_router(consent_router)
-app.include_router(holodeck_router)
+app.include_router(sandbox_router)
 app.include_router(panels_router)
 
 

@@ -174,17 +174,17 @@ class TestNormalizeTurnData:
 
     @pytest.mark.unit
     def test_bool_field_coerced(self) -> None:
-        turn = {"holodeck": "true"}
-        schema = {"holodeck": {"type": "bool", "default": False}}
+        turn = {"enabled": "true"}
+        schema = {"enabled": {"type": "bool", "default": False}}
         result = normalize_turn_data(turn, schema)
-        assert result["holodeck"] is True
+        assert result["enabled"] is True
 
     @pytest.mark.unit
     def test_bool_default_injected_when_absent(self) -> None:
         turn: dict[str, Any] = {}
-        schema = {"holodeck": {"type": "bool", "default": False}}
+        schema = {"enabled": {"type": "bool", "default": False}}
         result = normalize_turn_data(turn, schema)
-        assert result["holodeck"] is False
+        assert result["enabled"] is False
 
     @pytest.mark.unit
     def test_int_field_coerced(self) -> None:

@@ -178,7 +178,7 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
     if not runtime_config_path:
         raise RuntimeError(
             "No runtime config specified. Set LUMINA_RUNTIME_CONFIG_PATH "
-            "(e.g. 'model-packs/education/runtime-config.yaml')."
+            "(e.g. 'model-packs/system/cfg/runtime-config.yaml')."
         )
     cfg_path = runtime_config_path
     cfg = load_yaml(str(repo_root / cfg_path))
@@ -261,6 +261,15 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
             repo_root,
             nlp_cfg["module_path"],
             nlp_cfg["callable"],
+        )
+
+    nlp_context_enricher_fn: Callable[..., Any] | None = None
+    nlp_context_cfg = adapters_cfg.get("nlp_context_enricher")
+    if nlp_context_cfg is not None:
+        nlp_context_enricher_fn = _load_callable(
+            repo_root,
+            nlp_context_cfg["module_path"],
+            nlp_context_cfg["callable"],
         )
 
     # Optional multi-task turn interpreter adapter (domain opt-in).
@@ -426,6 +435,7 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
         "domain_step_fn": domain_step_fn,
         "turn_interpreter_fn": turn_interpreter_fn,
         "nlp_pre_interpreter_fn": nlp_pre_interpreter_fn,
+        "nlp_context_enricher_fn": nlp_context_enricher_fn,
         "multi_task_turn_interpreter_fn": multi_task_turn_interpreter_fn,
         "pre_turn_resume_fn": pre_turn_resume_fn,
         "post_turn_processor_fn": post_turn_processor_fn,

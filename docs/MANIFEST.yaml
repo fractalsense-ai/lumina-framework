@@ -127,27 +127,6 @@ artifacts:
   status: delivered
   last_updated: 2026-07-19
   sha256: 6776e3b50464b33879ea74b2a6003042487597bdcf8c00dbb0f2bccb6aebc626
-- path: docs/roadmap/slices/28-semantic-thread-routing-and-forking.md
-  type: doc
-  section: 0
-  doc_version: 1.0.0
-  status: delivered
-  last_updated: 2026-07-20
-  sha256: ae47e9de673593429f26195ee4d0ac0d1b0bd0c8e63dde4f4f0dc8f35e272ffe
-- path: docs/roadmap/slices/29-decision-precedent-confidence-and-escalation.md
-  type: doc
-  section: 0
-  doc_version: 0.2.0
-  status: planned
-  last_updated: 2026-07-20
-  sha256: e2e8893664bff21a3f41df0ac006083ea13bb5d4654377f2f34efd1cb0b1d4cf
-- path: docs/roadmap/slices/29-decision-precedent-frontend-handoff.md
-  type: doc
-  section: 0
-  doc_version: 0.1.0
-  status: delivered
-  last_updated: 2026-07-20
-  sha256: 1f2d74f7ece12f5b91cc73dfaf2ae4099c7c5798f63cbc37f33015742f2986a4
 - path: docs/roadmap/slices/30-erpnext-adapter-foundation-and-fixtures.md
   type: doc
   section: 0
@@ -308,14 +287,14 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-06-15
-  sha256: 9af6bee777b4c88fdace607f70d713070c691926ca5c567471872843fbb3a9c0
+  sha256: 5fb1e03d1eebe4ab8fa70b6d63924d40a770fd60b3173cb6554d7c7dc1b2fc81
 - path: docs/2-syscalls/lumina-api-server.md
   type: doc
   section: 2
   doc_version: 1.4.0
   status: active
   last_updated: 2026-06-15
-  sha256: 9613ca9dcca631d25a2f4163c5d59831bc94f1a7ec84234a48beb4afd6b08c89
+  sha256: 0fdd2fa5ff0500681acba01fc68a1bbdef65154df37521503f741b3d3b3cf443
 - path: docs/3-functions/README.md
   type: doc
   section: 3
@@ -420,7 +399,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-18
-  sha256: 437478c80334c1cfa09a36479dab473ccb0bc37ff4d9d10715f61d9c47076379
+  sha256: 0019be6ca1deacdda5c8a1ed2ccf214868d279a9ac4e90b77e69f46149e73a6d
 - path: docs/7-concepts/context-is-not-conversation.md
   type: doc
   section: 7
@@ -518,7 +497,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-11
-  sha256: ca69fe01e3e9571c561f9631f074f83358ca4c6f290b1a8f0f6f10798d99b101
+  sha256: b091961772db09443d7eb24b0bc75719e928474f700e929d1aea631774f3ef69
 - path: docs/8-admin/daemon-batch-processing.md
   type: doc
   section: 8
@@ -595,7 +574,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-05
-  sha256: 2e040e4403031d9b40c08183020b777518612c2a6ebf0ad1aaf3a31fe29c0a9b
+  sha256: 26f20e7ee159f1587fd0d15851f83522c70a37fbd1909f09b083b55abe72dbb2
 - path: docs/7-concepts/baseline-before-escalation.md
   type: doc
   section: 7
@@ -700,7 +679,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-17
-  sha256: 818aeb97e5e5d2fbec97c51ad1f92641b1073d64691a57b30a5a248f8091cc4f
+  sha256: eadd97d3cec9fdf517aa6b293fb7068cbbdd7922dbc407d0d9500b2c29884b57
 - path: docs/8-admin/README.md
   type: doc
   section: 8
@@ -885,7 +864,7 @@ artifacts:
   doc_version: 1.2.0
   status: active
   last_updated: 2026-03-15
-  sha256: 54748d1dc3857306f4c6ca9db66cd22d1bbd97dc82b55bd9778221662b79f18e
+  sha256: 5681e294b45ab105d38dbed78bed388f3a5405f206e61a70bffd4bcdc61d6c89
 - path: standards/domain-registry-schema-v1.json
   type: schema
   doc_version: 1.0.0
@@ -1000,18 +979,6 @@ artifacts:
   status: active
   last_updated: 2025-07-19
   sha256: 65ed14c51f61c138aa27bcf81908b491a538322b17ed1d74d1c1957a528f306c
-- path: standards/thread-routing-policy-schema-v1.json
-  type: schema
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-07-19
-  sha256: c8363ce17943b8d5ab5cf4587c60e2b88d6f003a69be9d68d422a1785efea7f9
-- path: standards/thread-routing-decision-schema-v1.json
-  type: schema
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-07-19
-  sha256: ec2c3b9a0d4e6bf2989b52cf8f14a41255733ec2db05dfd43891c6627342c6c5
 - path: standards/thread-summary-state-schema-v1.json
   type: schema
   doc_version: 1.0.0
@@ -1330,12 +1297,6 @@ artifacts:
   status: active
   last_updated: 2026-07-15
   sha256: 314288783f2368817fb92c54c71fceb46046fa93410b61603517a00ebcf55cd9
-- path: standards/precedent-match-schema-v1.json
-  type: schema
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-07-20
-  sha256: 949a32f06142c0cb7f3943fcd6a5e058db531f05e82ef31b061f5ab071e8973c
 - path: standards/decision-confidence-score-schema-v1.json
   type: schema
   doc_version: 1.0.0
@@ -1348,12 +1309,6 @@ artifacts:
   status: active
   last_updated: 2026-07-20
   sha256: d512b3a966472acc8545394bfa8a808fdee262df210d7d77a41efff723148c50
-- path: standards/decision-precedent-policy-schema-v1.json
-  type: schema
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-07-20
-  sha256: f26486a4f3b83955c670a499902107301afcf4ab6769b65f9ca2927d660a9069
 - path: standards/thread-summary-record-schema-v1.json
   type: schema
   doc_version: 1.0.1
@@ -1491,7 +1446,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-19
-  sha256: 92a78d260c6c829c2a5b29d070d12eebe5881e595074f21b3b1ce478164ad19d
+  sha256: 8eec711eb4f3517d09fc6e0251f9e6622508a0ca994fa595bc87c4b6d2feb9e9
 - path: model-packs/education/cfg/ui-config.yaml
   type: config
   doc_version: 1.0.0
@@ -1779,7 +1734,7 @@ artifacts:
   doc_version: 0.1.0
   status: active
   last_updated: 2026-04-17
-  sha256: 5dd28939725dfbae51de2ca90b94958bd8027f92eefb53285904e0bb3d21fb60
+  sha256: 9a7bb72afbb2a0df8834279da34b76a935ab09d52038568884c2de8b47133249
 - path: model-packs/template/modules/example-module/tool-adapters/example-tool-adapter-v1.yaml
   type: config
   doc_version: 0.1.0
@@ -2043,7 +1998,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-04
-  sha256: 2b456565564cd8f1d6381e24226a1924190ead1a5c1afd9bf333c80ef689bc80
+  sha256: d071cbdc06fdfe5c076386e83cf5f8506573814daea3fb4e0b96a41fc8b60fca
 - path: model-packs/education/controllers/journal_adapters.py
   type: source
   doc_version: 1.0.0
@@ -2110,7 +2065,7 @@ artifacts:
   doc_version: 1.5.0
   status: active
   last_updated: 2026-12-11
-  sha256: 78b740ec75a3452b2037544e84754db60983bd2b747f1d3c76188cae9fad4331
+  sha256: 5f6671521f5211ff646c2cdd0cbb662f412aca6c96bc33214e414990e70cb20d
 - path: docs/roadmap/slices/01-framework-boundary.md
   type: doc
   doc_version: 1.0.0
