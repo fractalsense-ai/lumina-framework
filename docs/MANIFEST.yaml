@@ -1,5 +1,5 @@
 schema_version: 1.0.0
-last_updated: 2026-07-26
+last_updated: 2026-12-12
 artifacts:
 - path: docs/5-standards/manifest-regen-policy.md
   type: doc
@@ -21,91 +21,91 @@ artifacts:
   doc_version: 1.0.0
   status: delivered
   last_updated: 2026-06-29
-  sha256: c15fcaa6acb5f271a80ef894bb330b3ece2ad585595a9f0f94d4b957d0c1947b
+  sha256: f73eee05bc9eecf448fd269ef2cafcc126b7f1f470b7def87ef16420439b8b8a
 - path: docs/roadmap/slices/13-tier-1-architect.md
   type: doc
   section: 0
   doc_version: 1.0.0
   status: delivered
   last_updated: 2026-06-29
-  sha256: 3d832a581494c7f7dd0c50dd7a60dbb2bdb245f5a73b0ee616d7d77c24571366
+  sha256: 0f70d0403b81e439f82978b9806f3718b6944b9ad1dd581be1b0c10611da0413
 - path: docs/roadmap/slices/14-dag-correct-compute-orchestration.md
   type: doc
   section: 0
   doc_version: 1.0.0
   status: delivered
   last_updated: 2026-06-29
-  sha256: e7ef7ab0c75dffe8b4de79b34d589d60f02e686e853a647e5d74a714224b2d3a
+  sha256: 939907e28a5bdc6f2f715730a24f4e5b0afe458865ff33bbd889173f59a9ab55
 - path: docs/roadmap/slices/15-tier3-execution-gating.md
   type: doc
   section: 0
   doc_version: 1.0.0
   status: delivered
   last_updated: 2026-06-29
-  sha256: 97cb19ebb47786433c74f48a68fe99f76e9bdc8a91f63d19edc83a04d39206ef
+  sha256: f770f7e487c2b289e14e9e766147901e7b6d8e7567c5e97f7e927ce56468face
 - path: docs/roadmap/slices/16-execution-state-persistence.md
   type: doc
   section: 0
   doc_version: 1.0.0
   status: delivered
   last_updated: 2026-06-30
-  sha256: 7bcdf1b42d1c763eef19cf0f7646a5b8997a7604191c821bbf1cd462b49f1bec
+  sha256: c8d250d8d9ac4ead191117b906ef5f67842cefa6729927d70b77036b58cd5b20
 - path: docs/roadmap/slices/17-multi-slice-orchestration-loop.md
   type: doc
   section: 0
   doc_version: 1.0.0
   status: delivered
   last_updated: 2026-06-30
-  sha256: 8a57b216af276c30b1ffefc06161b6d0a7659fe6f3992e8710c828ebebcb476d
+  sha256: 6d43bcdbfcb353da0978b6b3da27154b704d74182401cbdfbe1c2b84344cac6e
 - path: docs/roadmap/slices/18-orchestration-hardening-and-determinism.md
   type: doc
   section: 0
   doc_version: 1.0.0
   status: delivered
   last_updated: 2026-06-30
-  sha256: 55a2fad3f20684f1d6efd8229c9042fb1402e861a825f901d9c1fce8399a2df5
+  sha256: e271bb96640302594c75a7bd8b02ad6e4511810f43644c690b71d0df179f37c9
 - path: docs/roadmap/slices/19-execution-telemetry-and-trace-export.md
   type: doc
   section: 0
   doc_version: 1.0.0
   status: delivered
   last_updated: 2026-06-30
-  sha256: d1b741e37f7df061bf1f82fb61db9aebe16b6d1225ba8621e8d6509005907417
+  sha256: 6e605c175381e94587a0122607391a3adf4b4aee8caa4ede9728cec34db06abd
 - path: docs/roadmap/slices/20-tiered-model-and-api-key-routing.md
   type: doc
   section: 0
   doc_version: 1.0.0
   status: delivered
   last_updated: 2026-06-30
-  sha256: f38943c47a3a407da4b9c22e73b526600ca80f1b0f0ffdde84cced43be539b6a
+  sha256: 98d9e78cf20694d3132f9295ee58defa91465f55fdd8c0cc86f6bc42e93b4250
 - path: docs/roadmap/slices/21-framework-boundary-reconciliation.md
   type: doc
   section: 0
   doc_version: 1.0.0
   status: delivered
   last_updated: 2026-06-30
-  sha256: 218193c32388ae40193540c23312e60d5b44b3f518c5c7b48921760e9fa89b1b
+  sha256: e70c2b589828417c20ac9996d2cc4675f9f2f1327ca6bf5b11a164c5655ed7f0
 - path: docs/roadmap/slices/22-system-pack-activation-gate.md
   type: doc
   section: 0
   doc_version: 1.0.0
   status: delivered
   last_updated: 2026-07-01
-  sha256: c921ab9b80a7eb559060115c4d14309b86aefd0288244a95113f70c7e49253a6
+  sha256: 4aa819d53a6baeb29f97631dbf8a71bca977cf76f99afee84c7ebf6aa6ff50db
 - path: docs/roadmap/slices/23-evidence-harvest-and-teardown.md
   type: doc
   section: 0
   doc_version: 1.0.0
   status: delivered
   last_updated: 2026-07-01
-  sha256: 9c837a6563ecc369c8c68631ef8078b924489d0f89e83c23292e0079cc80c733
+  sha256: 4771f1088b2649903eb5be5a1308818c32642a5b78d275a4e53a6d17d447c892
 - path: docs/roadmap/slices/24-system-led-evidence-commit-and-teardown-confirmation.md
   type: doc
   section: 0
   doc_version: 1.0.0
   status: delivered
   last_updated: 2026-07-07
-  sha256: 9af25640eb15e2ed52e3210ed12bc79e9f88a6efa630d96c7765d59a3095b4e8
+  sha256: 1801749467e7c1fa5331e4783bdb3be4c2db59fdea3f8045ac89bcddbc7624fc
 - path: docs/roadmap/slices/25-b2b-workstream-boundary-and-task-graph.md
   type: doc
   section: 0
@@ -133,56 +133,56 @@ artifacts:
   doc_version: 1.0.0
   status: delivered
   last_updated: 2026-07-20
-  sha256: 053a73f6f10a9431e845b2d20f383fec5151dd0cc3317f6855f41bbfdbf8a91e
+  sha256: ae47e9de673593429f26195ee4d0ac0d1b0bd0c8e63dde4f4f0dc8f35e272ffe
 - path: docs/roadmap/slices/29-decision-precedent-confidence-and-escalation.md
   type: doc
   section: 0
   doc_version: 0.2.0
   status: planned
   last_updated: 2026-07-20
-  sha256: 9b5a025494cc1f9a008960ed95e53af3f6b87b8f174b427c3e7a1f7a1f78944d
+  sha256: e2e8893664bff21a3f41df0ac006083ea13bb5d4654377f2f34efd1cb0b1d4cf
 - path: docs/roadmap/slices/29-decision-precedent-frontend-handoff.md
   type: doc
   section: 0
   doc_version: 0.1.0
   status: delivered
   last_updated: 2026-07-20
-  sha256: a2680d9227372a2fda699bebdde32819a5e20a5a0ed4ce582619b82ccafa563d
+  sha256: 1f2d74f7ece12f5b91cc73dfaf2ae4099c7c5798f63cbc37f33015742f2986a4
 - path: docs/roadmap/slices/30-erpnext-adapter-foundation-and-fixtures.md
   type: doc
   section: 0
   doc_version: 0.2.0
   status: delivered
   last_updated: 2026-07-26
-  sha256: 7e43ed6900525a374d456cb5736799b178835b2f3988ec30b0ab8ea200ad3e65
+  sha256: bd68e9c489ffc5c29ab958b1e72cdb9bf11ec80beb51fff6b4218fb948d7c162
 - path: docs/roadmap/slices/30-canonical-contracts-execution-plan.md
   type: doc
   section: 0
   doc_version: 0.2.0
   status: delivered
   last_updated: 2026-07-26
-  sha256: 4777877006450b867ee1bbb80b1d47f15d62030cfe11612a180c9ea8885c9c7b
+  sha256: 07be5301878d21196f224890af32633024dbde8450ebbbaf463a7ebbc3ff456e
 - path: docs/roadmap/slices/31-business-ops-pack-bootstrap.md
   type: doc
   section: 0
   doc_version: 1.0.0
   status: planned
   last_updated: 2026-07-11
-  sha256: f862ee779eafc1b9bb627587bdab047a054c654e1422cff7d6200c076fba72f7
+  sha256: 77641aa320a781864238256af82b7cafe6afa592cd80e7bf25f5141631d61f05
 - path: docs/roadmap/slices/31-connector-registry-capability-routing-execution-plan.md
   type: doc
   section: 0
   doc_version: 0.1.0
   status: planned
   last_updated: 2026-07-26
-  sha256: c4d03a4e7a9bb5fda66d47f10c70432e9ecf9e81f338acbc14c64437efa48b30
+  sha256: 01f97d3360c503b7c309ea06271847e14c33d87892fd25310f1c97b6c9cdc3f9
 - path: docs/roadmap/slices/32-auto-repair-mvp-and-single-box-deployment.md
   type: doc
   section: 0
   doc_version: 1.0.0
   status: planned
   last_updated: 2026-07-11
-  sha256: 3940e3422633bc26a86092648eb3da65d7d8db9b6ff3b48027ab102beb859c2d
+  sha256: fbe3cb2bbaa7f0dbcf96a35c0fedae9e8d3ffc52d588883f959ab85c145d5fe0
 - path: docs/roadmap/slices/33-erpnext-reference-connector-and-fixtures.md
   type: doc
   section: 0
@@ -203,7 +203,7 @@ artifacts:
   doc_version: 1.0.0
   status: planned
   last_updated: 2026-07-11
-  sha256: 351237b1729ebab358f0714aa985d88e8ab73bc4548dba02bfbb2414fbf96ae8
+  sha256: a66389436c36a20e7b425092ec9db4d61c4080849f86b9350548377c41dce1f0
 - path: docs/roadmap/slices/36-single-box-deployment-and-operational-hardening.md
   type: doc
   section: 0
@@ -252,14 +252,14 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-20
-  sha256: 8274f834918ca73f4a04e8fd4b98f9a13ff47f2cbb45fc96e57304c6198091bd
+  sha256: cba0089557e630936e8ff8d1b8c2b1be47669b6d5c2e952c5c8690f6c873de36
 - path: docs/1-commands/list-modules.md
   type: doc
   section: 1
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-20
-  sha256: 30c4a68e228bad7b304c3ceb9c03fb719258659853a34d5b3151e993268e7c5c
+  sha256: 406d2cee2dbdde8831ce9eca12d9c9396fbbbd6a550c546e8cb80b4671430815
 - path: docs/1-commands/manifest-regenerate.md
   type: doc
   section: 1
@@ -273,7 +273,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-07-17
-  sha256: b95735c00bc761d9ec234e75e1be3420d1325fa5455f88c7f1d8e29831f4b2ff
+  sha256: 066ab11c7209bf50f41962ee90b8c4157271223a9be901e6f06f9b48ab8e2845
 - path: docs/1-commands/ppa-orchestrator-demo.md
   type: doc
   section: 1
@@ -294,7 +294,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-12
-  sha256: 35933ba8d2990a0e0e26db155f4bc085f8f8bacdc9f21d624799ea856b9e8791
+  sha256: 0ec1b930fefe53255199521a3a1b6b0affc6beeea8b7f2ec31523239dbe82563
 - path: docs/2-syscalls/README.md
   type: doc
   section: 2
@@ -322,7 +322,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-12
-  sha256: 1a90482c3aa74e9ae24d2e2b706e11364d2332c70fa23f403038ad03262025ad
+  sha256: dccba9f5dbab2331e59ca2bb0fb26056e4859bac26c85e17e5cab6c1b21f630b
 - path: docs/3-functions/auth.md
   type: doc
   section: 3
@@ -357,14 +357,14 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-12
-  sha256: a6e9be21b12b49d5be6f6e20591f59d53628112d7fa44f240548113d69c2e75d
+  sha256: a8881658b2ec1cf6050742b93f3e17063937fc22dcb949d91fa951d79a16ac66
 - path: docs/4-formats/tool-adapter-versioning.md
   type: doc
   section: 4
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-12
-  sha256: e7bad43cda2433825a93da8487aeaa7dada8e9689eed2c50eb2e5b80209afcb6
+  sha256: 3fd301c563aacfec0df4c3c3a0f663edff225e8661ff5ca3bdc0fc04668d9c9e
 - path: docs/5-standards/README.md
   type: doc
   section: 5
@@ -399,14 +399,14 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-12
-  sha256: b49f9a07695858dbd36a9df50738d489ca66424745caf6c35d769f9fbe480953
+  sha256: bef1fc8900f3e12950b1034eefc8d8cc6b0eb0198b69540ff8d523a9f344a613
 - path: docs/7-concepts/README.md
   type: doc
   section: 7
   doc_version: 1.5.0
   status: active
   last_updated: 2026-07-19
-  sha256: 1f0f420c2675be57aa256bccd311a956d74ef91f79d6641684a0425674c15761
+  sha256: d50ba8bd66b31411e22b9eccc4c09ed246b3d4b4196b5e7fea2683d83681feeb
 - path: docs/7-concepts/ai-governance-principles.md
   type: doc
   section: 7
@@ -420,7 +420,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-18
-  sha256: ab1568fb019bdb12c4f908b52946524058fd8df987d0c583a024bedad19db679
+  sha256: 437478c80334c1cfa09a36479dab473ccb0bc37ff4d9d10715f61d9c47076379
 - path: docs/7-concepts/context-is-not-conversation.md
   type: doc
   section: 7
@@ -448,21 +448,21 @@ artifacts:
   doc_version: 1.1.0
   status: active
   last_updated: 2026-03-18
-  sha256: 02dd251cc7bf8b5fe3ed884433a602aefd88b19848d4a1534874faa4bd1fdfa4
+  sha256: e81a7f781624ef337c2a1493a18da1c445d1ff6b65cdfaf1ae214d094732ba45
 - path: docs/7-concepts/domain-evidence-extension.md
   type: doc
   section: 7
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-15
-  sha256: 4a370f1b868a10f23e66eeb2fff9433a8c128f1f55b54bbac7fb1ff521aa6815
+  sha256: 123558aa2587716ef4d65e679f83d19aa23eed25171808bf98e750598165d044
 - path: docs/7-concepts/domain-role-hierarchy.md
   type: doc
   section: 7
   doc_version: 1.1.0
   status: active
   last_updated: 2026-03-19
-  sha256: 71b3bb09ed09cdbcaa90b875b5cb16248f045513cee602cafe0bce1993fe98c3
+  sha256: 0b673900e92923ecf3b4930c7e3de9a7b592c18dbf2fedd54196f05a79b49292
 - path: docs/7-concepts/file-generation-staging.md
   type: doc
   section: 7
@@ -504,7 +504,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-03
-  sha256: 584818e0781ccb43fefda0eeb6a58087134e8a1ef8f01fbfe90f7f705e9c30ad
+  sha256: 03526bf38d68a7fab04cefcb7623017e58a4c8f0702f57cba15feebd980d0b51
 - path: docs/8-admin/logic-scraping.md
   type: doc
   section: 8
@@ -532,14 +532,14 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2025-07-19
-  sha256: 663972f1e23c4b62b03f724f1a974be00ab4918cd680581795c1d19a3ca47b7e
+  sha256: 8da52d19af4b296f6225e9ff4585afdbe70fbe46bcbd3ad846b6954761f8d49a
 - path: docs/7-concepts/nlp-semantic-router.md
   type: doc
   section: 7
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-13
-  sha256: 518527eef3fffc80ff58e1f96577382308b93eb5cdfa8f65299ee1f4facfe9cf
+  sha256: df92c795a79fa05851e23db63e61b966d005b246e79834734e0038c5b11e6a54
 - path: docs/7-concepts/novel-synthesis-framework.md
   type: doc
   section: 7
@@ -582,13 +582,6 @@ artifacts:
   status: active
   last_updated: 2026-03-23
   sha256: 781954a2e2045c6e522e9d499d591fb2bc424d9d4ee48cda5eca9aba12742990
-- path: docs/7-concepts/world-sim-persona-pattern.md
-  type: doc
-  section: 7
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-03-20
-  sha256: 3d858d7dff716fcef02c72d6e0837884d37e58cf96b50b9a65e50f825d14cd5f
 - path: docs/7-concepts/zero-trust-architecture.md
   type: doc
   section: 7
@@ -609,7 +602,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-06-14
-  sha256: b89ab1e58cabc7b2c68da2c457cda056518406c599027c5f9a3c23bf80673a08
+  sha256: 5488f405e66b2c7f8d269323ac273ea67f257cf981f75b3d1ee502c3cc5aafe8
 - path: docs/7-concepts/business-system-capability-taxonomy.md
   type: doc
   section: 7
@@ -617,35 +610,6 @@ artifacts:
   status: active
   last_updated: 2026-07-24
   sha256: 7cc888a796c75c7d18d608cb0301af20323adb3128d61b076e8a2ad3948a1a74
-- path: docs/7-concepts/affect-monitoring-pipeline.md
-  type: doc
-  section: 7
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-07-17
-  sha256: 27b7daf77369f547c025f77a812f779c4b96c677cb0b7cb6d44b69aab125deb3
-- path: docs/7-concepts/signal-decomposition-framework.md
-  type: doc
-  section: 7
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-04-25
-  sha256: b59a9c1dd4f62c7ebd50ed60b3baae9c0dfaff873c82e27d016026756f6cde78
-- path: docs/7-concepts/student-commons.md
-  type: doc
-  section: 7
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-04-05
-  sha256: a4f37349c19e4de27e4eb91e6a6b4fd3d80d8105912710d492b0313c29f00c07
-- path: docs/7-concepts/learning-profile.md
-  type: doc
-  section: 7
-  doc_version: 1.1.0
-  status: moved
-  last_updated: 2026-04-16
-  sha256: 904872044c2286bbd90542c0f68f5cc9e65b5fe3fc84424bbc3231f015f97969
-  moved_to: model-packs/education/docs/7-concepts/learning-profile.md
 - path: docs/7-concepts/telemetry-masking.md
   type: doc
   section: 7
@@ -680,14 +644,14 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-21
-  sha256: 729aca51144bb9c1e04652a10c7324ba8761722cb012ac1f75295e3bd24a98be
+  sha256: 3143cd427904414cd42a685c798142ea715307f2e1eb05f9c2559ea92cf54048
 - path: docs/7-concepts/hmvc-heritage.md
   type: doc
   section: 7
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-23
-  sha256: 3a81129b332c9ae550b3564208fa281f0c6fbabd65eafeb7539784035cd6dc47
+  sha256: 9b5239b737f4326d7608035154d33be4667172fed6feaa46690f486678202a94
 - path: docs/7-concepts/ledger-tier-separation.md
   type: doc
   section: 7
@@ -701,7 +665,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-27
-  sha256: 17b07fea792abcb8268819f04329d572b2a38c0f3ac724186bc79a78399447b6
+  sha256: be3e2e25267c32b9c2bcd2a5c4572403a948fc5757d435ac2c308202b3e1c700
 - path: docs/7-concepts/edge-vectorization.md
   type: doc
   section: 7
@@ -715,7 +679,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-27
-  sha256: 83d072c1f31ddb78ad557625911a173394eae7146ed450b95542714c14558a9d
+  sha256: c0e1844258f940a246c33bd41a4400def5cefbcdc1f94b98ce2eea95b0206ed6
 - path: docs/7-concepts/compressed-state-pattern.md
   type: doc
   section: 7
@@ -723,13 +687,13 @@ artifacts:
   status: active
   last_updated: 2026-03-28
   sha256: eadb943bae2b896dc1a8ee18f6b5e49776cccc91ecd6c0b492136952154a5980
-- path: docs/7-concepts/holodeck-physics-sandbox.md
+- path: docs/7-concepts/physics-sandbox.md
   type: doc
   section: 7
-  doc_version: 1.0.0
+  doc_version: 2.0.0
   status: active
-  last_updated: 2026-03-28
-  sha256: b5633f41a533f012483beeea8087af57897e6d3c3526148928d6df2c7772a9df
+  last_updated: 2026-12-12
+  sha256: e9d216f0357d6373e7a62db5def956f216d8d4ed88dba0b055e88fe75ca70d1c
 - path: docs/7-concepts/authoring-a-domain-pack.md
   type: doc
   section: 7
@@ -764,7 +728,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-19
-  sha256: dc480f0d7ffd5e885d01fe05d242cdd49dec61c5229dc8db8188b18dd888f211
+  sha256: 7cf4d73f5559410cb804eb7c4b381f2d110f914729c78ae2aa23c7cdef0f35c6
 - path: docs/8-admin/rbac-administration.md
   type: doc
   section: 8
@@ -778,7 +742,7 @@ artifacts:
   doc_version: 1.1.0
   status: active
   last_updated: 2026-03-15
-  sha256: 85aeea68dacbe5ae9f4aa4e6e1d6c468ca61d9173caa9b266c7a4cb42eaddfec
+  sha256: b94486182986b841d77a277f65aee33016342646bcdffbdf67a4fae9da37d4f5
 - path: docs/8-admin/system-domain-operations.md
   type: doc
   section: 8
@@ -791,7 +755,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-20
-  sha256: 3d2662c9f4bf3c5b582ae7529af3f49879175da5112c91dde74f922aa63682c3
+  sha256: 3bd0957646f38dfe2fa8801370e6228688b4bbf7a5a70abfc32e782526d442a3
 - path: docs/8-admin/audit-log-spec.md
   type: spec
   doc_version: 1.0.0
@@ -803,19 +767,19 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-08
-  sha256: a954983f4818bcb84c3a2a8150d43efe31f5ab7f5ef0c912274cdbf21e33b575
+  sha256: 8fa3217be98297628942e4a4f276330c8e64d8dcd67d1e6e6db887abd85a401f
 - path: docs/7-concepts/dsa-framework.md
   type: spec
   doc_version: 1.2.0
   status: active
   last_updated: 2026-03-08
-  sha256: 1881f8973f2c97de63f049ba0f05a9315ab9a901331dc3d2215ddcee4e5f3fd6
+  sha256: a9778848f9e563d29c4e53485c2ac68f515f04064db9911bc273b1ad87d0f00f
 - path: docs/8-admin/evaluation-harness.md
   type: spec
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-08
-  sha256: 7407e29c0560e07b8a7a1a44aee718e6916add7b06c15b8a0109892dbbbf0372
+  sha256: 6e77c41ff77be8db389d667a362c0fc4c910a859facbbd97c872a40dd4b131f6
 - path: docs/5-standards/global-system-prompt.md
   type: spec
   doc_version: 1.0.0
@@ -833,7 +797,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-08
-  sha256: 7fdda66a39100629d14365add5e619b34dc6bdae0cc5620f823890843151165b
+  sha256: 158a6e5b7382dcd031b3992d291e6f431eb7f8b72a2e60fa86a441bbb8afc646
 - path: docs/7-concepts/principles.md
   type: spec
   doc_version: 2.0.0
@@ -846,13 +810,13 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-27
-  sha256: 49406f786725abef1e7b833523ad0db39bf1029d3dd2dfcbe35428131072cc51
+  sha256: 8ebf2ea1a936fda9e623c2b20e68a28395e20b03b5d7734a14eb850d470eaa01
 - path: docs/5-standards/rbac-spec.md
   type: spec
   doc_version: 1.1.0
   status: active
   last_updated: 2026-03-15
-  sha256: 970b4f3d7df22b7d91537e7f9dd9aa634928278704a7ad89020fff0e9bdc7730
+  sha256: 5b6b7498c6c06ae55a7774c8cd1cd73137d390a124598f6446744da6ca02bbe3
 - path: docs/8-admin/reports-spec.md
   type: spec
   doc_version: 1.0.0
@@ -879,7 +843,7 @@ artifacts:
   doc_version: 1.1.0
   status: active
   last_updated: 2026-03-09
-  sha256: 1d1136df5d966461317d4b40ff2ce907eccb059b2866442f76f8b505b4e89635
+  sha256: 61bdd9078d95110a3aa94465ee877bf82d8d6097ad83c548ee82b6a059c0949d
 - path: docs/5-standards/system-log.md
   type: standard
   doc_version: 1.1.0
@@ -891,33 +855,19 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-15
-  sha256: 4a370f1b868a10f23e66eeb2fff9433a8c128f1f55b54bbac7fb1ff521aa6815
+  sha256: 123558aa2587716ef4d65e679f83d19aa23eed25171808bf98e750598165d044
 - path: docs/3-functions/domain-state-lib.md
   type: standard
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-08
-  sha256: 51f329e9da139d9eaed7b4c9e4d30f0f8080f2f82325eca486672fc7cf4637ae
-- path: docs/3-functions/affect-monitor.md
-  type: doc
-  section: 3
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-07-17
-  sha256: b23373f1c20f644dc447da312a23cf7fb1bbbffa991f5a96924d1fa0845444db
-- path: docs/3-functions/signals.md
-  type: doc
-  section: 3
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-04-25
-  sha256: c64e6de3964981b4cdcbc95d36c1bf19950339d700106456083f020b103c6ee3
+  sha256: 096ace6e2d4932c82be7708baa12f77819fa493f59f30cb6a782788e06fd20b2
 - path: docs/5-standards/lumina-core.md
   type: standard
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-12
-  sha256: 0d4fd51b878d0fcc3db993f2ff4b08574a71bbdf241c88abbc93c63392038f15
+  sha256: 70ada8a54979dcce5d5b0ec4b5eb9fcc92a2e979628292e38c9d0c8c46624439
 - path: standards/domain-authority-track-schema-v1.json
   type: schema
   doc_version: 1.0.0
@@ -1445,7 +1395,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-20
-  sha256: 4e430af13e89bf6d91b31bca0750ad02de243af7d7d2e5e26938383a2c11713e
+  sha256: fa17269657d7fef1c35201e6897f6da8bd4ddafa4d1b7b51571c3cbf71a989b7
 - path: standards/retrieval-index-schema-v1.json
   type: schema
   doc_version: 1.0.0
@@ -2064,12 +2014,6 @@ artifacts:
   status: active
   last_updated: 2026-06-28
   sha256: 5b2c5f4734e9c9c32c25a684d253f5f6d1e47ad2710d3e356edd74db83740742
-- path: examples/escalation-example-packet.yaml
-  type: doc
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-04-04
-  sha256: 52d511ab32ab174366ffcb8ef44c3cb68e72add37b05355aacac496e51931b40
 - path: examples/invite-onboarding-example.yaml
   type: doc
   doc_version: 1.0.0
@@ -2160,72 +2104,73 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-05-05
-  sha256: a55afbf98a92ae56dfd4408bb6ff868789eba682c059121c7046a894aeeab3c4
+  sha256: dd516f4f918a29edd38b6f10e58380bb943ace1c1b3b8a82de3493a97f298a02
 - path: docs/roadmap/README.md
   type: doc
-  doc_version: 1.0.0
+  doc_version: 1.5.0
   status: active
-  last_updated: 2026-07-19
-  sha256: 02f9af89421f0c77218f4c53e67e395a6aa788eea4b800c0b1771341129e9aed
+  last_updated: 2026-12-11
+  sha256: 78b740ec75a3452b2037544e84754db60983bd2b747f1d3c76188cae9fad4331
 - path: docs/roadmap/slices/01-framework-boundary.md
   type: doc
   doc_version: 1.0.0
   status: active
   last_updated: 2026-05-05
-  sha256: 0847b2cb5965be5d2bed4058b9155d2e7993ccc7efb3d412ec3a7a9e34a5f287
+  sha256: 40263d1ed0801b27a3de10bf628b601ffc8cefd591fa1506c4f59f9d8aab6aa3
 - path: docs/roadmap/slices/02-system-update-vocabulary.md
   type: doc
   doc_version: 1.0.0
   status: active
   last_updated: 2026-05-06
+  sha256: a8cb67c1721277e9e8351358195d445f5bbae4dc3d38c4a30882894bd5e8a1cc
 - path: docs/roadmap/slices/03-request-intake-and-classification.md
   type: doc
   doc_version: 1.0.0
   status: active
   last_updated: 2026-05-07
-  sha256: 5ce678ff95bd77b136161cf34153d692b64727f334c3a71b828aa4b4427bff56
+  sha256: e188b39828db7b2b9c198f5cd1c8ea4bb4d04ffb5ac45aa47d6f4d80a9de9ab2
 - path: docs/roadmap/slices/04-system-pack-authority-gate.md
   type: doc
   doc_version: 1.0.0
   status: active
   last_updated: 2026-05-07
-  sha256: b8d741c8da0a8a97a2e7ab5668e347c4d16cee73c025041d256a1b3e6fc05b11
+  sha256: 5f282e2ba570c54635a9608de421f8aa9ea921e9e618a44dcc6c2a0faf1adb27
 - path: docs/roadmap/slices/05-system-pack-sole-coding-agent-ingress.md
   type: doc
   doc_version: 1.0.0
   status: active
   last_updated: 2026-05-07
-  sha256: 286f74731642165f7f630a68e044162a0b11a6b2b4ec9be90c1a3ca100c3d454
+  sha256: cc6b9e0a8cc58bf4442887e4384f0248e12b556a7906d3647a1d71bde26fee07
 - path: docs/roadmap/slices/06-coding-agent-model-pack-architecture-v2.md
   type: doc
   doc_version: 1.0.0
   status: active
   last_updated: 2026-06-19
-  sha256: 183f1f7db4a902937e6067c5607cefb3e7a972c66970d14633cb700a88606976
+  sha256: 2bfde60ec75378a44019b5ecdc02179aa575fd86b50f7f3e7a9baf6ee8b910a7
 - path: docs/roadmap/slices/07-coding-agent-pack-skeleton.md
   type: doc
   doc_version: 1.0.0
   status: active
   last_updated: 2026-06-28
-  sha256: 8eabd7b56db607a7bc850a4b6c8863188319bbbc229ba4a695aabce3181efa0e
+  sha256: d62d401a02e2fad4955c6ab898f6a1c66fc5a193373acec50b86b3c1bdde7d76
 - path: docs/roadmap/slices/08-job-intake-micro-context.md
   type: doc
   doc_version: 1.0.0
   status: active
   last_updated: 2026-06-28
-  sha256: ffdf2dc22747ea453c79b340264a4674c0a0730832b5c61621d703fd8cf49561
+  sha256: 21c669a1003f32ea604b0fb2866231227bdfdc3106a8841acffa9175e8abfe5e
 - path: docs/roadmap/slices/09-context-staging-and-job-interpretation.md
   type: doc
   doc_version: 0.1.0
   status: active
   last_updated: 2026-06-28
-  sha256: 3bdca73c8c01464de1b729b9ae854895284bfb9f8444cd5222dd11e451e00d9f
+  sha256: e3b19dcaf84d06fff9aaf490ee5a2fe5280673317aadf7f3d17336d997447f80
 - path: docs/roadmap/slices/10-tool-call-policy-enforcement.md
   type: doc
   doc_version: 0.1.0
   status: active
   last_updated: 2026-06-28
-  sha256: 5217c5c229a85b54cfbc750d5c74cdab7147b83658de04fa0a8d24b50d9304c8
+  sha256: 4806f25202263434214b0f0bd4706ddaefd77536510f8efa986878e44f484fb0
 - path: docs/roadmap/slices/11-three-tier-execution-interface.md
   type: doc
   doc_version: 0.5.0

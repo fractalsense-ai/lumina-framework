@@ -26,7 +26,7 @@ list_tasks()                 # → list[str]
 list_cross_domain_tasks()    # → list[str]
 
 # Look up a task by name
-get_task("rhythm_fft_analysis")
+get_task("glossary_expansion")
 ```
 
 ## DESCRIPTION
@@ -47,7 +47,7 @@ a state change.
 
 1. The resource monitor samples CPU / memory pressure on a fixed cadence.
 2. When pressure is below the configured threshold, the next task in the rotation is dispatched.
-3. The task receives the actor profile (and, for cross-domain tasks, the union of opt-in domains), runs to completion, and emits zero or more `Proposal` records (and, for `rhythm_fft_analysis`, advisory records — see below).
+3. The task receives the actor profile (and, for cross-domain tasks, the union of opt-in domains), runs to completion, and emits zero or more `Proposal` records.
 4. Cooperative preemption: tasks check the cancellation flag and return early when load rises.
 
 ### Registered tasks
@@ -67,30 +67,10 @@ a state change.
 | `context_crawler`                 | per-domain   | Walk linked context to surface stale references. |
 | `gated_staging`                   | per-domain   | Promote eligible staged files past their quarantine gate. |
 | `rebuild_domain_vectors`          | cross-domain | Rebuild per-domain vector stores after edge-vectorization changes. |
-| `rhythm_fft_analysis`             | per-domain   | Phase G chronic spectral layer — see below. |
 
-### `rhythm_fft_analysis` (Phase G / G.5)
-
-This task scans the actor's historical affect samples per axis
-(valence, arousal, salience), runs a lightweight FFT over each axis,
-and looks for sustained drift across three temporal bands:
-
-| Band           | Window                      |
-|----------------|-----------------------------|
-| `dc_drift`     | mean shift over weeks       |
-| `circaseptan`  | ~7-day periodicity          |
-| `ultradian`    | sub-daily (multi-hour)      |
-
-For each (axis, band) finding, it:
-
-1. Writes a `Proposal` record (downstream review hook).
-2. **Phase G.5**: upserts an advisory record into
-   `profile["learning_state"]["spectral_advisories"]` via
-   `_upsert_spectral_advisory`.  Advisories carry a 24-hour TTL and are
-   deduped by `(axis, band)` so the most recent finding always wins.
-
-These advisories are the bridge between the chronic layer and the
-in-session adapter; see [affect-monitoring-pipeline(7)](../7-concepts/affect-monitoring-pipeline.md) for the full architecture.
+The former `rhythm_fft_analysis` spectral-drift task was removed with
+`lumina.signals`. Signals are pack-declared contract evidence; see the
+[operational contract model](../roadmap/README.md#operational-contract-model).
 
 ## EXIT STATUS
 
@@ -100,5 +80,3 @@ codes to the OS.  Failures are logged and the rotation advances.
 ## SEE ALSO
 
 - [resource-monitor-daemon(7)](../7-concepts/resource-monitor-daemon.md) — scheduler that dispatches these tasks.
-- [affect-monitoring-pipeline(7)](../7-concepts/affect-monitoring-pipeline.md) — three-layer model that `rhythm_fft_analysis` belongs to.
-- [affect-monitor(3)](../3-functions/affect-monitor.md) — function-level API for the affect-monitor module.

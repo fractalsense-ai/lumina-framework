@@ -11,15 +11,18 @@ last_updated: 2026-03-20
 
 ---
 
-Worked examples, traces, and reference scenarios.
+Worked examples and reference scenarios for framework behavior. Vertical
+learning-pack examples are historical and are not shipped as active framework
+fixtures.
 
 | Example | Description |
 |---------|-------------|
-| [causal-learning-trace](../../examples/causal-learning-trace-example.json) | Full System Log trace for an education session |
-| [escalation-example](../../examples/escalation-example-packet.yaml) | Escalation packet with System Log context |
 | [invite-onboarding](../../examples/invite-onboarding-example.yaml) | Full invite → setup-password → login onboarding flow |
 | [examples index](../../examples/README.md) | Full examples directory listing |
 
-See also the domain pack worked examples:
-- [Education — Algebra Level 1](../../model-packs/education/modules/algebra-level-1/) — complete domain pack
-- [Agriculture — Operations Level 1](../../model-packs/agriculture/modules/operations-level-1/) — domain-swap proof
+Retired learning-pack traces and escalation samples are preserved in the
+[`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12)
+and are not current framework fixtures. See the
+[framework-boundary contract](../7-concepts/framework-boundary.md) for the
+distinction between framework-owned packs and packs supplied by consuming
+projects.

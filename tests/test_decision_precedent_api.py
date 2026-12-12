@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -54,7 +55,7 @@ def _summary(record_id: str, *, site_id: str = "site-1") -> dict:
         "record_type": "ThreadSummaryRecord", "record_id": record_id,
         "organization_id": "org-a", "site_id": site_id, "actor_id": "actor-a",
         "thread_id": f"thread-{record_id}", "summary": "Brake inspection work order.",
-        "created_utc": "2026-07-20T12:00:00Z",
+        "created_utc": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat().replace("+00:00", "Z"),
     }
 
 

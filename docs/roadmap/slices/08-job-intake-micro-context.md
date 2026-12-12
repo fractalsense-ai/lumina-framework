@@ -5,6 +5,8 @@ last_updated: 2026-06-28
 
 # Slice 8: Job Intake and Micro-Context Injector
 
+> **Historical slice record:** This document records earlier planning or implementation and does not override the current [Framework Restoration roadmap](../README.md#framework-restoration-current-priority). References to retired pack paths are historical; archived source is preserved in `archive/learning-verticals-2026-12`. Software-development orchestration belongs to Lumina Dev, and vertical packs belong to consuming projects.
+
 **Version:** 1.0.0
 **Status:** Delivered
 **Last updated:** 2026-06-28

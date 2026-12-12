@@ -3,6 +3,9 @@ version: "1.0.0"
 last_updated: "2026-03-02"
 ---
 
+> **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
+
+
 # Domain Profile Specification — V1
 
 **Version:** 1.0.0  
@@ -270,5 +273,5 @@ For the full access control specification, see [`rbac-spec-v1.md`](rbac-spec-v1.
 
 - [`../standards/domain-physics-schema-v1.json`](../standards/domain-physics-schema-v1.json)
 - [`../model-packs/README.md`](../model-packs/README.md)
-- [`../model-packs/education/modules/algebra-level-1/`](../model-packs/education/modules/algebra-level-1/) — worked example
+- [`../model-packs/education/modules/algebra-level-1/`](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12/model-packs/education/modules/algebra-level-1/) — worked example
 - [`../reference-implementations/yaml-to-json-converter.py`](../reference-implementations/yaml-to-json-converter.py)

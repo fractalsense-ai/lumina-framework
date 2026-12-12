@@ -3,6 +3,9 @@ version: "1.0.0"
 last_updated: "2026-03-02"
 ---
 
+> **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
+
+
 # RAG Contracts — Project Lumina
 
 **Version:** 1.0.0  

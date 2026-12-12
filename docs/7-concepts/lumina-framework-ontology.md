@@ -90,8 +90,9 @@ motor vibration.
 The assistant model-pack models a cognitive interaction workspace. It
 contains personal-assistant workflows such as conversation, planning,
 search, weather, calendar, and persona craft. It is also the historical
-home of the SVA affect-monitoring implementation that has since been
-generalized into framework-level signal decomposition.
+home of the SVA affect-monitoring implementation. A later framework-level
+signal module derived from it has also been removed; signals are now
+pack-declared contract evidence.
 
 ## Boundary Rules
 
@@ -113,4 +114,3 @@ generalized into framework-level signal decomposition.
 - [hmvc-heritage(7)](hmvc-heritage.md)
 - [domain-pack-anatomy(7)](domain-pack-anatomy.md)
 - [authoring-a-domain-pack(7)](authoring-a-domain-pack.md)
-- [signal-decomposition-framework(7)](signal-decomposition-framework.md)

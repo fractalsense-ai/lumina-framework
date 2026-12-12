@@ -51,13 +51,13 @@ Requires one of: `root`, `admin`, `super_admin`.
     "operation": "list_domains",
     "domains": [
       {
-        "domain_id": "education",
-        "label": "Education",
-        "module_prefix": "edu",
-        "runtime_config_path": "model-packs/education/cfg/runtime-config.yaml"
+        "domain_id": "system",
+        "label": "System",
+        "module_prefix": "sys",
+        "runtime_config_path": "model-packs/system/cfg/runtime-config.yaml"
       }
     ],
-    "count": 3
+    "count": 1
   }
 }
 ```

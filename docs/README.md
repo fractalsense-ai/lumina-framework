@@ -18,6 +18,13 @@ Lumina is a neuro-symbolic systems framework: the runtime engine lives in
 See [lumina-framework-ontology(7)](7-concepts/lumina-framework-ontology.md)
 for the engine/model-pack/module vocabulary.
 
+The framework repository keeps only the `system` and `template` packs.
+Business and other vertical packs belong to consuming projects such as
+Lumina Biz; the retired learning packs are preserved in the
+[`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
+See [framework-boundary(7)](7-concepts/framework-boundary.md) for the
+ownership rules.
+
 | Section | Name | Contents |
 |---------|------|----------|
 | [1](1-commands/) | Commands | CLI tools and utilities |
@@ -34,17 +41,19 @@ for the engine/model-pack/module vocabulary.
 
 ## Quick Start
 
-1. **Concepts** — Read [principles](../specs/principles-v1.md) and the [D.S.A. structural schema](../specs/dsa-framework-v1.md) underlying PPA
-2. **Standards** — Review [lumina-core](../standards/lumina-core-v1.md) and [RBAC](../specs/rbac-spec-v1.md)
+1. **Concepts** — Read [principles](7-concepts/principles.md) and the [D.S.A. framework](7-concepts/dsa-framework.md) underlying PPA
+2. **Standards** — Review [lumina-core](5-standards/lumina-core.md) and [RBAC](5-standards/rbac-spec.md)
 3. **Formats** — Understand [domain-physics schema](../standards/domain-physics-schema-v1.json) and [prompt-contract schema](../standards/prompt-contract-schema-v1.json)
 4. **Commands** — Start with [installation and packaging](1-commands/installation-and-packaging.md), then use the [YAML converter](1-commands/yaml-to-json-converter.md) and [System Log validator](1-commands/system-log-validator.md)
 5. **API** — Browse the [API server reference](2-syscalls/lumina-api-server.md)
-6. **Examples** — Study the [causal learning trace](../examples/causal-learning-trace-example.json)
-7. **Admin** — Configure [runtime secrets](8-admin/secrets-and-runtime-config.md), [RBAC roles](8-admin/rbac-administration.md), and [audit policy](../governance/audit-and-rollback.md)
+6. **Examples** — Study the [System Log examples](../examples/README.md)
+7. **Admin** — Configure [runtime secrets](8-admin/secrets-and-runtime-config.md), [RBAC roles](8-admin/rbac-administration.md), and the [audit log](8-admin/audit-log-spec.md)
 
 ---
 
-Model-pack-specific documentation (education prompts, agriculture adapters, etc.) stays in [`../model-packs/`](../model-packs/).
+Pack-specific contracts and physics stay with their owning pack. Tools and
+supporting operational documentation are exposed through category-scoped MCP
+servers rather than copied into each pack.
 
 ---
 
