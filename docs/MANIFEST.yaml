@@ -287,7 +287,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-06-15
-  sha256: 53413f439def60593ddaa7689965768f40286257d31e9180087943b42066b117
+  sha256: 5fb1e03d1eebe4ab8fa70b6d63924d40a770fd60b3173cb6554d7c7dc1b2fc81
 - path: docs/2-syscalls/lumina-api-server.md
   type: doc
   section: 2
@@ -1496,7 +1496,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-19
-  sha256: 92a78d260c6c829c2a5b29d070d12eebe5881e595074f21b3b1ce478164ad19d
+  sha256: 8eec711eb4f3517d09fc6e0251f9e6622508a0ca994fa595bc87c4b6d2feb9e9
 - path: model-packs/education/cfg/ui-config.yaml
   type: config
   doc_version: 1.0.0
@@ -2054,7 +2054,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-04
-  sha256: 2b456565564cd8f1d6381e24226a1924190ead1a5c1afd9bf333c80ef689bc80
+  sha256: d071cbdc06fdfe5c076386e83cf5f8506573814daea3fb4e0b96a41fc8b60fca
 - path: model-packs/education/controllers/journal_adapters.py
   type: source
   doc_version: 1.0.0

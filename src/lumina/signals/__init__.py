@@ -10,12 +10,8 @@ run length vs. natural crossing rate), and chronic spectral drift
 
 Domains declare their signals in ``domain-physics.json`` under a top-level
 ``signals`` block; the framework consumes the declarations, the daemon
-runs the math, and consumers (`journal_adapters`, future tooling) read
+runs the math, and adapters read
 back ``learning_state.signal_baselines`` + ``learning_state.spectral_advisories``.
-
-The historical SVA implementation in
-``model-packs/assistant/domain-lib/affect_monitor.py`` is now a thin
-adapter over this package.
 
 Public API:
 

@@ -81,7 +81,7 @@ def _auth_header(token: str) -> dict:
 def _fake_process_message(
     session_id, message, turn_data_override, deterministic_response,
     domain_id, user, model_id, model_version,
-    physics_sandbox=None, journal_entity_salt=None, journal_mode=False,
+    physics_sandbox=None, nlp_options=None,
 ):
     """Stub for process_message that returns a valid ChatResponse dict."""
     return {
@@ -170,6 +170,24 @@ class TestChatEndpoint:
             )
         assert resp.status_code == 200
         assert calls and calls[0].get("physics_sandbox") is None
+
+    def test_chat_passes_pack_nlp_options(self, client: TestClient) -> None:
+        root_token = _register_root(client)
+        calls: list[dict] = []
+
+        def _capture(*args, **kwargs):
+            calls.append(kwargs)
+            return _fake_process_message(*args, **kwargs)
+
+        options = {"journal_mode": True, "entity_salt": "device-local"}
+        with patch("lumina.api.routes.chat.process_message", side_effect=_capture):
+            resp = client.post(
+                "/api/chat",
+                json={"message": "hello", "nlp_options": options},
+                headers=_auth_header(root_token),
+            )
+        assert resp.status_code == 200
+        assert calls and calls[0]["nlp_options"] == options
 
     def test_process_message_runtime_error_policy(self, client: TestClient) -> None:
         root_token = _register_root(client)

@@ -351,9 +351,13 @@ Dispatched via `POST /api/admin/command` with a natural-language `instruction`. 
 
 #### POST `/api/chat`
 
-**Request:** `{session_id?, message, deterministic_response?, turn_data_override?, domain_id?}`
+**Request:** `{session_id?, message, deterministic_response?, turn_data_override?, domain_id?, nlp_options?}`
 **Response:** `{session_id, response, action, prompt_type, escalated, tool_results, domain_id}`
 **Errors:** 400 (empty message), 403 (module access denied), 422 (policy commitment failure), 500 (generic), 503 (system physics error)
+
+`nlp_options` is an opaque, optional pack-specific mapping. It is accepted only
+when the active pack declares an NLP context enricher; the Framework does not
+interpret its keys.
 
 **Pipeline:** glossary detection → NLP pre-analysis → SLM physics interpretation → LLM turn interpreter → domain adapter dispatch → weight-routed response
 

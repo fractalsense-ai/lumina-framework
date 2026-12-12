@@ -14,7 +14,7 @@ from starlette.concurrency import run_in_threadpool
 from lumina.api import config as _cfg
 from lumina.api.middleware import _bearer_scheme, get_current_user
 from lumina.api.models import ChatRequest, ChatResponse
-from lumina.api.processing import process_message
+from lumina.api.processing import MissingNlpContextEnricherError, process_message
 from lumina.api.session import _session_containers
 from lumina.core.domain_registry import DomainNotFoundError
 from lumina.core.permissions import Operation, check_permission
@@ -187,10 +187,11 @@ async def chat(
             user,
             req.model_id,
             req.model_version,
-            journal_entity_salt=req.journal_entity_salt,
-            journal_mode=req.journal_mode,
+            nlp_options=req.nlp_options,
         )
     except DomainNotFoundError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except MissingNlpContextEnricherError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     except RuntimeError as exc:
         msg = str(exc).lower()

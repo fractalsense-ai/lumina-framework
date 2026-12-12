@@ -115,6 +115,21 @@ def extract_journal_evidence(
     }
 
 
+def extract_nlp_context_evidence(
+    input_text: str,
+    options: dict[str, Any],
+    _task_context: dict[str, Any],
+) -> dict[str, Any]:
+    """Pack adapter for opt-in journal context enrichment."""
+    if not options.get("journal_mode") and not options.get("entity_salt"):
+        return {}
+    return extract_journal_evidence(
+        input_text,
+        str(options.get("entity_salt") or ""),
+        params={},
+    )
+
+
 # ─────────────────────────────────────────────────────────────
 # Entity extraction — spaCy with regex fallback
 # ─────────────────────────────────────────────────────────────

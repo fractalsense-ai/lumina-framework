@@ -8,7 +8,7 @@ import {
 import { registerPlugin, _resetForTesting } from '@/plugins/PluginRegistry'
 import type { DomainPlugin } from '@/plugins/types'
 
-// Education plugin commands (mirroring model-packs/education/web/plugin.ts)
+// Example plugin commands used to exercise command dispatch.
 const educationPlugin: DomainPlugin = {
   id: 'education-test',
   register(reg) {

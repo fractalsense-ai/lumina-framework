@@ -3720,6 +3720,18 @@
               }
             ],
             "title": "Model Version"
+          },
+          "nlp_options": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nlp Options"
           }
         },
         "type": "object",

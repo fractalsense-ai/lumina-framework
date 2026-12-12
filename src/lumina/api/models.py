@@ -17,13 +17,7 @@ class ChatRequest(BaseModel):
     domain_id: str | None = None
     model_id: str | None = None
     model_version: str | None = None
-    # ── Journal SVA ───────────────────────────────────────────
-    # Device-local 32-byte hex salt used to hash named entities before
-    # they reach the orchestrator.  Never persisted server-side.
-    journal_entity_salt: str | None = None
-    # Flag indicating this turn is in journal mode.  When True the server
-    # extracts SVA heuristics from the text even if no salt is provided.
-    journal_mode: bool = False
+    nlp_options: dict[str, Any] | None = None
 
 
 class ChatResponse(BaseModel):
