@@ -221,35 +221,28 @@ def knowledge_graph_rebuild(
     domain_physics: dict[str, Any],
     **_kw: Any,
 ) -> TaskResult:
-    """Build the global knowledge index from all domain physics.
+    """Build a scoped glossary graph, or an explicit complete pack snapshot.
 
-    This is the per-domain entry point called by the daemon batch scheduler.
-    It feeds the domain_physics into the singleton KnowledgeIndex.  When
-    called for multiple domains during a full daemon batch run, the scheduler
-    accumulates all domain contexts and the final call triggers a full
-    rebuild + persist.
-
-    The *_kw* keyword bag may contain:
-    - ``all_domain_contexts``: dict[str, dict] — when provided, triggers a
-      full multi-domain rebuild instead of a single-domain partial update.
-    - ``knowledge_index``: KnowledgeIndex — explicit index instance (for tests).
-    - ``index_dir``: Path — persistence directory override.
+    Per-domain daemon tasks must not overwrite the system routing index with
+    module physics. A full rebuild requires caller-supplied pack contexts.
     """
     from lumina.core.knowledge_index import KnowledgeIndex
     from pathlib import Path
 
     start = time.monotonic()
 
-    # Use provided index or create a fresh one
-    index: KnowledgeIndex = _kw.get("knowledge_index") or KnowledgeIndex()
-    index_dir = _kw.get("index_dir") or Path(__file__).resolve().parents[2] / "data" / "knowledge-index"
-
-    # Full rebuild when all_domain_contexts is supplied
     all_contexts = _kw.get("all_domain_contexts")
-    if all_contexts:
+    base = Path(__file__).resolve().parents[3] / "data" / "knowledge-index"
+    if all_contexts is not None:
+        index = _kw.get("knowledge_index") or KnowledgeIndex()
+        index_dir = _kw.get("index_dir") or base
         summary = index.build(all_contexts)
     else:
-        # Single-domain partial: wrap the one domain context
+        # A module-local refresh cannot replace the shared pack index.
+        # Encode the scope to keep it a single path segment.
+        from urllib.parse import quote
+        index = KnowledgeIndex()
+        index_dir = _kw.get("index_dir") or base / "local" / ("scope-" + quote(domain_id, safe=""))
         summary = index.build({domain_id: {"domain": domain_physics}})
 
     index.save(Path(index_dir))
@@ -870,10 +863,7 @@ def housekeeper_full_reindex(
 ) -> TaskResult:
     """Re-embed all docs into per-domain MiniLM vector stores.
 
-    Walks every domain pack and the global ``docs/`` trees,
-    rebuilding each domain's ``.npz`` store separately.  Falls back to
-    the legacy single-store ``full_reindex`` when per-domain discovery
-    finds nothing (preserving backward compat).
+    Walks each domain pack and rebuilds its own store; no global document store.
 
     Gracefully skips if ``sentence-transformers`` is not installed.
     """

@@ -22,6 +22,13 @@ They intentionally diverge: the specification leads, the implementation follows.
 - Added `docs/7-concepts/lumina-framework-ontology.md`, defining Lumina as the engine/framework, model-packs as pluggable modeled systems (the “mods” layer), and modules as subsystem routines/workflows inside a modeled system.
 - Updated README, docs index, model-pack directory README, and contributor guidance to use model-pack terminology while leaving deeper compatibility identifiers such as `domain_pack_id` for the follow-up identifier-migration slice.
 
+### Changed — Scoped Glossary Routing and JSON Pack Manifests (WS2)
+
+- Glossary routing now uses pack-scoped glossaries. The discovery index keeps only glossary terms, aliases, and related-term edges, mapped to every candidate domain. Knowledge grounding uses exact scope only.
+- Fixed the chat route's import of the nonexistent `core_nlp` module, which had silently disabled semantic domain routing. Routing now runs only for authenticated users and only selects among domains they can already access.
+- Replaced `pack.yaml` with `pack.json`, validated against the new `standards/pack-manifest-schema-v1.json`. Manifests can declare `routing.glossary_source`. The custom YAML loader had dropped keys after folded block scalars, so `pack.yaml` routing and `default_module` values were unreliable.
+- `jsonschema` is now a runtime dependency.
+
 ### Removed — Framework-Owned Signal Monitoring
 
 - Removed `lumina.signals`, the `rhythm_fft_analysis` daemon task, the domain-physics `signals` block, `standards/spectral-advisory-schema-v1.json`, and their tests. The machinery stored state in learner-specific `learning_state` and grew out of the education affect monitor. Signals are now treated as pack-declared evidence for operational contracts; the original implementation is preserved in the `archive/learning-verticals-2026-12` tag.

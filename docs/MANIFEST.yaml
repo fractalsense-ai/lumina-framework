@@ -616,7 +616,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-21
-  sha256: 3143cd427904414cd42a685c798142ea715307f2e1eb05f9c2559ea92cf54048
+  sha256: ada11678ac22332e40922c3f2b6e0c109a38984ab871713953093a666fda6ed4
 - path: docs/7-concepts/hmvc-heritage.md
   type: doc
   section: 7
@@ -864,6 +864,13 @@ artifacts:
   status: active
   last_updated: 2026-03-08
   sha256: d7c3159bd28f52816ef7a6881e7ba4710df8cc501b8d248ad9e9f6b734968aa2
+
+- path: standards/pack-manifest-schema-v1.json
+  type: schema
+  doc_version: 1.0.0
+  status: active
+  last_updated: 2026-12-12
+  sha256: 61f57e70417e0be2e12f82f60ea28c21a9238346515a825d0612d8fd6e6f743f
 - path: standards/domain-role-schema-v1.json
   type: schema
   doc_version: 1.0.0
@@ -1390,18 +1397,18 @@ artifacts:
   status: active
   last_updated: 2026-04-04
   sha256: 60ac4838419ffa1150a8d8167a2ffb72f9ab6f5e5af31d5f3fd514b94a5eca24
-- path: model-packs/system/pack.yaml
+- path: model-packs/system/pack.json
   type: config
   doc_version: 1.0.0
   status: active
-  last_updated: 2026-04-04
-  sha256: ee09fc22086f5344d53d73790ee5e5e35e034fb221d858502e37617a6ff16cf7
-- path: model-packs/template/pack.yaml
+  last_updated: 2026-12-12
+  sha256: 4b83cfdff823cc32e53ab901cc74af752d88deaf35fb842054614a8451df04e3
+- path: model-packs/template/pack.json
   type: config
   doc_version: 0.1.0
   status: active
-  last_updated: 2026-04-17
-  sha256: 7e28ce4436d735ea5a8c3ae62e28024130957dd4af7cdb419f7f1117d8a06f94
+  last_updated: 2026-12-12
+  sha256: 6fef29488b57c5607692c55dd7166782e31e28dab161a78a7e26773905840db2
 - path: model-packs/template/cfg/runtime-config.yaml
   type: config
   doc_version: 0.1.0
@@ -1491,7 +1498,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-07-17
-  sha256: 16469e0d723d4404974553ae4fb86aa308adb6b043d1ff5bbf8eee27763846a1
+  sha256: 5c3f8966f841096b6ab6873acff6024083d85bb82b25a5d5815091ed2519c66d
 - path: docs/7-concepts/framework-boundary.md
   type: doc
   section: 7
@@ -1504,7 +1511,7 @@ artifacts:
   doc_version: 1.5.0
   status: active
   last_updated: 2026-12-11
-  sha256: 5f6671521f5211ff646c2cdd0cbb662f412aca6c96bc33214e414990e70cb20d
+  sha256: f2bfd5dce773694dccc976144488d1e37aed92fcf647f9b3663a21eb9c994353
 - path: docs/roadmap/slices/01-framework-boundary.md
   type: doc
   doc_version: 1.0.0

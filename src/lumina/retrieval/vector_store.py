@@ -241,4 +241,5 @@ class VectorStoreRegistry:
     def load_all(self) -> None:
         """Load every persisted domain store into memory."""
         for did in self.domain_ids():
-            self.get(did).load()
+            if did != self.GLOBAL_DOMAIN:
+                self.get(did).load()

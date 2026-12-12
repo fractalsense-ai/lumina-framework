@@ -1,11 +1,11 @@
 ---
-version: 1.7.0
+version: 1.8.0
 last_updated: 2026-12-12
 ---
 
 # Lumina Framework Roadmap
 
-**Version:** 1.7.0
+**Version:** 1.8.0
 **Status:** Active
 **Last updated:** 2026-12-12
 
@@ -34,12 +34,14 @@ does not set the restoration order or establish readiness.
 ### Current restoration status
 
 The archive tag `archive/learning-verticals-2026-12` has been created. WS1
-boundary and escalation work is under review in [#100](https://github.com/fractalsense-ai/lumina-framework/pull/100)
-and [#101](https://github.com/fractalsense-ai/lumina-framework/pull/101);
-both PRs are stacked and must be merged in order. This roadmap PR also
-refreshes current guidance and marks earlier pack-specific documents as
-historical. After WS1 lands, continue with WS2 scoped routing and validate
-each candidate patch against the restored boundary before integrating it.
+boundary and escalation work landed through [#100](https://github.com/fractalsense-ai/lumina-framework/pull/100);
+the learning-vertical and signals removal from [#101](https://github.com/fractalsense-ai/lumina-framework/pull/101)
+lands on `main` through [#102](https://github.com/fractalsense-ai/lumina-framework/pull/102),
+because #101 merged into its stacked base after #100 had already merged.
+WS2 is in progress: candidate patch 01 is integrated with the findings in
+[WS2 scope decisions](#ws2-scope-decisions), and pack manifests move to
+schema-validated JSON as the first step of the
+[configuration-driven direction](#configuration-driven-direction).
 
 ### Baseline and evidence
 
@@ -56,7 +58,7 @@ These patch labels do not refer to numbered slices 01–03 below.
 
 | Candidate | Verified so far | Review before integration |
 |---|---|---|
-| 01. Scoped glossary routing | Passes a standalone `git apply --check` on the Framework baseline. | Confirm routing stays within Tool Token scope and that removing invariant and prerequisite entries from the discovery index does not remove behavior other consumers still need. |
+| 01. Scoped glossary routing | Integrated in WS2. See [WS2 scope decisions](#ws2-scope-decisions). | Reviewed: routing is limited to the actor's accessible domains and never runs for unauthenticated callers; no consumer outside the index reads the removed invariant, standing-order, module, or artifact nodes. |
 | 02. HMVC foundations | Passes a standalone `git apply --check` on the Framework baseline. | Confirm the module glossary reader is only called after authorization; pack-layout validation is not authorization. |
 | 03. Selective activation | Not standalone: expected starting fingerprints match outputs from both 01 and 02. The full stack was not applied. | Verify authorization before activation on each entry path and reject malformed request bodies instead of passing an empty body to handlers. |
 
@@ -72,7 +74,7 @@ only when a demonstrated requirement justifies their operational cost.
 |---|---|---|
 | Repository-managed document revisions | Git | Adopt as the revision source during restoration. Inventory every `MANIFEST.yaml` consumer before retiring document hashes. Keep execution and audit-chain evidence separate from source revision tracking. |
 | External capability interface | MCP | Prefer MCP for tools and supporting information scoped by business category. Packs retain contracts and operational rules, and reference capabilities rather than duplicating tool implementations. Prove backend substitution without core changes. |
-| Structural validation | Pydantic and JSON Schema | Both are already present in the dependency/codebase. Review overlap as contracts are restored; use them for structure and types, while Lumina owns domain validity and progression rules. |
+| Structural validation | JSON Schema (`jsonschema`); Pydantic for API models | JSON Schema is the contract format for configuration and records, validated with the maintained `jsonschema` library instead of hand-written checks. Pack and module configuration moves from YAML to schema-validated JSON (see [configuration-driven direction](#configuration-driven-direction)). Pydantic stays for API request and response models. Lumina owns domain validity and progression rules. |
 | Dependency ordering | Python `graphlib` | Evaluate when restoring multi-operation execution. Replace custom ordering only if it preserves the required validation, error reporting, and deterministic behavior. |
 | Authorization policy | Tool Token; evaluate OPA | Implement token-scoped enforcement first. Keep identity, scope, and policy decisions distinct from domain physics and invariants. Add OPA only if policy complexity or deployment needs justify it. |
 | Authentication | Existing identity provider / OpenID Connect; maintained token libraries | Audit current authentication and token handling during the Tool Token phase. Prefer standards-based provider integration where required; do not make an external identity service mandatory for local deployments. |
@@ -113,13 +115,21 @@ only when its listed dependencies are satisfied.
 | WS5. Governed MCP capabilities | 4 | WS2, WS3 | Add capability references and one fixture-backed business-category MCP server. | One compatible backend can be swapped without core changes, and unauthorized capabilities are absent from context and rejected on execution. |
 | WS6. Invariant-driven PPA and execution | 5–6 | WS2, WS3 | Trace existing PPA, standing-order, invariant, and multi-task paths against the restoration exit evidence. | Deterministic workflows avoid inference, required evidence gates progress, and interrupted work resumes from persisted state. |
 | WS7. Cross-domain validation and benchmarks | 7 | WS4, WS5, WS6 | Define representative scenarios, metrics, and budgets. | Education, food service, and automotive scenarios pass on a pinned revision with published evidence for the Lumina Biz gate. Scenario packs are supplied as external fixtures or by consuming projects, not shipped in Framework `model-packs/`. |
+| WS8. Configuration contracts | 2–3 | WS2 | Publish JSON Schemas for module, runtime, and UI configuration and for user profiles; convert the `system` and `template` packs, and migrate existing YAML user profiles to JSON. | Pack configuration and user profiles are schema-validated JSON, and profile reads and writes use JSON only; YAML pack configuration and the custom YAML loader are retired; every configuration file a builder can edit has a published schema. |
+| WS9. Metadata layer and admin UI | 2–6 | WS8, WS3 | Define a DocType-style metadata layer over the configuration schemas and render one pack-manifest form and list view from it. | Administrators can view and edit pack configuration through generated forms and lists, with server-side schema validation and authorization on every write. |
+| WS10. Pack and MCP builders | 4–6 | WS9, WS5 | Build a pack builder that creates a valid pack from the template through the admin UI. | A pack can be created and configured, and MCP servers registered, scoped, validated, and test-invoked, through deterministic builders; AI assistance only suggests. |
 
 The history tag already preserves the education, agriculture, assistant,
-coding-agent, and business-ops packs. WS1 removes those packs and their core
-dependencies; its implementation is under review in #100 and #101. Continue
-with WS2 after WS1 lands. Begin WS3 contract work once the boundary and routing
-contracts are aligned, so later MCP and PPA changes use the same authority
-model.
+coding-agent, and business-ops packs. WS1 removed those packs and their core
+dependencies. WS2 is in progress. WS8 follows WS2 directly, before other
+workstreams build on configuration, so later work uses the published
+contracts. Begin WS3 contract work once the boundary and routing contracts are
+aligned, so later MCP, PPA, and admin UI changes use the same authority model.
+WS4 also covers the knowledge service: a service that indexes and retrieves
+pack knowledge libraries, a storage abstraction that scales beyond flat files,
+and a Knowledge MCP interface for authorized model-driven retrieval alongside
+direct PPA access. WS5 replaces custom tool description and exposure with MCP;
+tool input contracts are JSON Schema.
 
 #### WS1 scope decisions
 
@@ -141,6 +151,37 @@ spectral advisory schema. That machinery grew out of the education affect
 monitor; signals are now treated as contract evidence (see
 [operational contract model](#operational-contract-model)). Domain-role resolution
 remains pack-owned; the framework must not assume student/teacher defaults.
+
+#### WS2 scope decisions
+
+| Item | Decision |
+|---|---|
+| Candidate patch 01 | Integrated. The discovery index keeps glossary terms, aliases, and related-term edges with every candidate domain; invariants, standing orders, modules, and artifacts stay in their owning physics. Grounding uses exact scope, never substring or global matches. |
+| Routing scope | Semantic routing only selects among domains the authenticated actor can already reach. Unauthenticated callers go to `unauthenticated_domain`. Chat previously imported a nonexistent `core_nlp` module, so semantic routing never ran; the fix activates it only within this scope. |
+| Pack glossary source | `pack.json` may declare `routing.glossary_source`, a JSON physics file inside the pack. The `system` pack points to `modules/system-core/domain-physics.json`, so its glossary stays routable. Paths outside the pack are rejected. |
+| Pack manifest format | `pack.yaml` becomes `pack.json`, validated against `standards/pack-manifest-schema-v1.json` with `jsonschema`, which becomes a runtime dependency. The custom YAML loader dropped every key after a folded block scalar, so `pack.yaml` routing and `default_module` declarations were unreliable. |
+| Patches 02 and 03 | Not yet integrated. Their review concerns in [Baseline and evidence](#baseline-and-evidence) still apply, and their pack and module contracts now target the JSON Schema format. |
+
+### Configuration-driven direction
+
+Lumina is a modular, configuration-driven orchestration and application
+framework. It uses industry standards to integrate deterministic services,
+structured knowledge, neural networks, and conventional application
+interfaces. Like Frappe, developers and administrators configure the system
+through standard contracts and generated interfaces; custom code is the
+exception, not the default. The Framework stays domain-independent; Lumina
+Biz and later verticals extend it.
+
+| Area | Direction | Workstream |
+|---|---|---|
+| Configuration contracts | Every pack, module, runtime, and UI configuration file is JSON validated by a published JSON Schema. Runtime user profiles (currently `data/profiles/<user>/<domain>.yaml`) also become schema-validated JSON, with existing profile files migrated. YAML pack configuration and YAML profiles are retired. Tooling formats outside Lumina configuration, such as CI workflows and container definitions, are unaffected. | WS2 (pack manifest), WS8 |
+| Metadata-driven admin UI | A DocType-style metadata layer over JSON Schema defines forms, lists, field help, and layout. The admin frontend generates its views from that metadata instead of hand-built screens. | WS9 |
+| Pack and MCP builders | Deterministic builders create and configure packs, and register MCP servers, tool schemas, backing services, and capability scopes, with validation and test invocation. AI may retrieve information and suggest values; it does not control the build. | WS10 |
+| MCP capabilities | MCP is the standard interface for tool discovery and invocation, not the implementation. Lumina decides which capabilities an actor may use and which are relevant to a request; backends such as ERPNext, databases, and APIs sit behind MCP servers. | WS5 |
+| Knowledge service | Knowledge libraries keep their pack and module boundaries. A knowledge service indexes and retrieves them, a storage abstraction scales from flat files, and a Knowledge MCP gives authorized models standard access. | WS4 |
+
+These are direction decisions. Each workstream confirms its contracts against
+the repository before implementation.
 
 ### Operational contract model
 

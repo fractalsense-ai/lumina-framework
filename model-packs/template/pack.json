@@ -1,0 +1,36 @@
+{
+  "$schema": "../../standards/pack-manifest-schema-v1.json",
+  "pack_id": "template",
+  "version": "0.1.0",
+  "description": "Template domain pack — copy and customise to create a new domain.",
+  "layers": {
+    "model": [
+      "modules/*/domain-physics.json",
+      "domain-lib/"
+    ],
+    "controller": [
+      "controllers/runtime_adapters.py",
+      "controllers/nlp_pre_interpreter.py",
+      "modules/*/tool-adapters/*.yaml"
+    ],
+    "domain_lib": [
+      "domain-lib/reference/turn-interpretation-spec-v1.md"
+    ],
+    "view": [
+      "prompts/domain-persona-v1.md"
+    ],
+    "docs": [
+      "docs/"
+    ]
+  },
+  "modules": [
+    "example-module"
+  ],
+  "default_module": "example-module",
+  "entry_points": {
+    "runtime_config": "cfg/runtime-config.yaml",
+    "ui_config": "cfg/ui-config.yaml",
+    "runtime_adapter": "controllers/runtime_adapters.py",
+    "nlp_pre_interpreter": "controllers/nlp_pre_interpreter.py"
+  }
+}

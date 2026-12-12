@@ -1,12 +1,6 @@
-"""knowledge_retriever.py — Retrieve grounding references from the KnowledgeIndex.
+"""Retrieve glossary grounding from the active physics, not global routing.
 
-Called by :class:`PPAOrchestrator` before the Clerk drafts the prompt contract.
-Produces ``references[]`` entries that satisfy the RAG grounding contract:
-each reference carries an ``artifact_id`` (concept node or glossary term)
-and ``hash_verified`` flag.
-
-The retriever accesses the global :class:`KnowledgeIndex` singleton injected
-at server startup (via :func:`lumina.core.nlp.set_knowledge_index`).
+The legacy index fallback is kept for direct callers without a physics object.
 """
 
 from __future__ import annotations
@@ -29,78 +23,53 @@ def retrieve_grounding(
     evidence: dict[str, Any],
     domain_id: str,
     module_key: str | None = None,
+    *,
+    physics: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
-    """Gather grounding references for a single turn.
+    """Gather exact-scope glossary references; prefer the active physics.
 
-    Strategy (ordered):
-      1. **Glossary lookup** — extract skills/terms from *task_spec* and look
-         each up in the glossary routing table.
-      2. **Concept-graph expansion** — for every matched glossary node, pull
-         1-hop related concepts to enrich the reference set.
-
-    When *module_key* is provided, only references whose ``artifact_id``
-    contains the module domain path (e.g. ``example-module``) or that
-    belong to system-level entries are included.  This prevents module-specific
-    RAG context from bleeding into other modules and vice-versa.
-
-    Returns a (possibly empty) list of reference dicts suitable for the
-    ``references`` field in the prompt contract.
+    The legacy hash_verified field is retained for contract compatibility;
+    this routine does not independently verify document hashes.
     """
-    ki = _get_knowledge_index()
+    if physics is not None:
+        from lumina.core.knowledge_index import KnowledgeIndex
+        ki = KnowledgeIndex()
+        ki.build({module_key or domain_id: {"domain": physics}})
+    else:
+        ki = _get_knowledge_index()
     if ki is None:
         return []
 
     refs: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
 
-    # Derive a short module slug for filtering (e.g. "example-module" from
-    # "domain/tmpl/example-module/v1").
-    _module_slug: str | None = None
-    if module_key:
-        _parts = module_key.replace("\\", "/").split("/")
-        # Use the second-to-last non-version segment as the slug
-        _non_version = [p for p in _parts if p and not p.startswith("v") or len(p) > 3]
-        _module_slug = _non_version[-1] if _non_version else module_key
-
-    # ── 1. Glossary hits from task_spec terms ────────────────
-    terms: list[str] = []
-    terms.extend(task_spec.get("skills_required", []))
-    task_id = task_spec.get("task_id", "")
-    if task_id:
-        terms.append(task_id)
-
-    matched_domains = ki.lookup_terms(terms)
-    for term, matched_domain in matched_domains.items():
-        node_id = f"glossary:{matched_domain}:{term.lower().strip()}"
-        if node_id not in seen_ids:
-            # Module scoping: skip references from other modules
-            if _module_slug and _module_slug not in node_id and matched_domain != domain_id:
-                continue
-            seen_ids.add(node_id)
-            refs.append({
-                "artifact_id": node_id,
-                "artifact_version": "index",
-                "hash_verified": True,
-            })
-
-    # ── 2. Concept-graph expansion (1-hop) ───────────────────
-    expand_ids = list(seen_ids)
-    for nid in expand_ids:
-        try:
-            related = ki.get_related(nid, depth=1)
-        except Exception:
+    # Exact scope, never a substring match or a global term's winning domain.
+    # The caller passes the active module physics when available.
+    scope = module_key or domain_id
+    terms = list(task_spec.get("skills_required", []))
+    if task_spec.get("task_id"):
+        terms.append(task_spec["task_id"])
+    for term in terms:
+        if not isinstance(term, str):
             continue
-        for node in related:
-            if node.node_id not in seen_ids:
-                # Module scoping: skip cross-module expansions
-                if _module_slug and _module_slug not in node.node_id:
-                    continue
-                seen_ids.add(node.node_id)
-                refs.append({
-                    "artifact_id": node.node_id,
-                    "artifact_version": "index",
-                    "hash_verified": True,
-                })
+        key = term.lower().strip()
+        node_id = f"glossary:{scope}:{key}"
+        node = ki.get_node(node_id)
+        if node is None:
+            # Aliases refer to real canonical nodes, never fabricated IDs.
+            matches = [candidate for candidate in ki.glossary_nodes(scope)
+                       if key in {str(a).lower().strip() for a in candidate.detail.get("aliases", [])}]
+            if len(matches) == 1:
+                node = matches[0]
+        if node is None:
+            continue
+        for candidate in [node, *ki.get_related(node.node_id, depth=1)]:
+            if candidate.domain_id != scope or candidate.kind != "glossary_term" or candidate.node_id in seen_ids:
+                continue
+            seen_ids.add(candidate.node_id)
+            refs.append({"artifact_id": candidate.node_id,
+                         "artifact_version": str(physics.get("version", "index")) if physics is not None else "index",
+                         "hash_verified": False})
 
     if refs:
         log.debug("Grounding: %d references for domain=%s", len(refs), domain_id)

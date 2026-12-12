@@ -294,6 +294,29 @@ def test_unauthenticated_uses_unauthenticated_domain(template_default_client: Te
 
 
 @pytest.mark.integration
+def test_semantic_routing_never_broadens_unauthenticated_access(
+    template_default_client: TestClient, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Message wording cannot route an anonymous caller into another domain."""
+    calls: list[list[str] | None] = []
+
+    def _spy(text, domain_map, accessible_domains=None):
+        calls.append(accessible_domains)
+        return {"domain_id": "system", "confidence": 1.0, "method": "glossary"}
+
+    monkeypatch.setattr("lumina.core.nlp.classify_domain", _spy)
+
+    resp = _chat(template_default_client, "show the system log")
+    assert resp.status_code == 200
+    assert resp.json()["domain_id"] == "template"
+    assert calls == []
+
+    resp = _chat(template_default_client, "show the system log", token=_make_token(None, "root"))
+    assert resp.status_code == 200
+    assert len(calls) == 1 and calls[0] is not None
+
+
+@pytest.mark.integration
 def test_root_explicit_system_domain_request(multi_client: TestClient) -> None:
     """system domain explicit request from root user reaches system domain."""
     token = _make_token(None, "root")

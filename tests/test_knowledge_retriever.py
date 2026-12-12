@@ -119,7 +119,7 @@ class TestRetrieveGroundingWithIndex:
         assert len(ids) == len(set(ids)), "No duplicate artifact_ids"
 
     @pytest.mark.unit
-    def test_hash_verified_flag(self, ki):
+    def test_does_not_claim_unperformed_hash_verification(self, ki):
         with patch(
             "lumina.orchestrator.knowledge_retriever._get_knowledge_index",
             return_value=ki,
@@ -129,7 +129,7 @@ class TestRetrieveGroundingWithIndex:
                 evidence={},
                 domain_id="edu/algebra/v1",
             )
-        assert all(r["hash_verified"] is True for r in refs)
+        assert refs and all(r["hash_verified"] is False for r in refs)
 
     @pytest.mark.unit
     def test_no_match_returns_empty(self, ki):

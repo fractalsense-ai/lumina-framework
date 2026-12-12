@@ -562,17 +562,17 @@ def test_resource_monitor_daemon_doc_no_nightcycle() -> None:
 
 
 @pytest.mark.unit
-def test_pack_yaml_has_default_module_template() -> None:
-    """Template pack.yaml declares a default_module that is listed in modules."""
-    from lumina.core.yaml_loader import load_yaml
-    pack = load_yaml(str(_REPO_ROOT / "model-packs/template/pack.yaml"))
-    assert pack.get("default_module") == "example-module"
-    assert "example-module" in (pack.get("modules") or [])
+def test_pack_manifest_has_default_module_template() -> None:
+    """Template pack.json declares a default_module that is listed in modules."""
+    from lumina.core.pack_manifest import load_pack_manifest
+    pack = load_pack_manifest(_REPO_ROOT / "model-packs/template")
+    assert pack["default_module"] == "example-module"
+    assert "example-module" in pack["modules"]
 
 
 @pytest.mark.unit
 def test_get_default_module_id_template(registry: DomainRegistry) -> None:
-    """Registry resolves pack.yaml default_module to the full module ID."""
+    """Registry resolves pack.json default_module to the full module ID."""
     assert registry.get_default_module_id("template") == _TMPL_MODULE
 
 

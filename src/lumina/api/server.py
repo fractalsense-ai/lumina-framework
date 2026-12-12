@@ -418,31 +418,23 @@ async def _start_background_tasks() -> None:
     _log_router.start()
     await _log_bus.start()
 
-    # Build the global KnowledgeIndex (glossary routing + concept graph).
+    # Build the small glossary routing index from pack-level physics only.
+    # Do not load default module runtime contexts for global discovery.
     from lumina.core.knowledge_index import KnowledgeIndex
     from lumina.core.nlp import set_knowledge_index as _set_ki
+    from lumina.core.pack_glossaries import load_pack_glossaries
 
     _ki = KnowledgeIndex()
     _ki_dir = _REPO_ROOT / "data" / "knowledge-index"
-    if not _ki.load(_ki_dir):
-        # No persisted index — build from current registry
-        try:
-            _domain_contexts: dict = {}
-            for _d in DOMAIN_REGISTRY.list_domains():
-                _did = _d["domain_id"]
-                try:
-                    _domain_contexts[_did] = DOMAIN_REGISTRY.get_runtime_context(_did)
-                except Exception:
-                    log.warning("KnowledgeIndex: could not load context for %s", _did)
-            if _domain_contexts:
-                _ki.build(_domain_contexts)
-                _ki.save(_ki_dir)
-        except Exception:
-            log.warning("KnowledgeIndex: initial build failed — glossary routing unavailable")
+    try:
+        _ki.build(load_pack_glossaries(_REPO_ROOT, DOMAIN_REGISTRY.list_domains()))
+        _ki.save(_ki_dir)
+    except Exception:
+        log.warning("KnowledgeIndex: initial build failed — glossary routing unavailable", exc_info=True)
     _set_ki(_ki)
     log.info("KnowledgeIndex active: %s", _ki.stats)
 
-    # Load persisted MiniLM vector stores for RAG grounding + domain routing.
+    # Load persisted scoped MiniLM vector stores for RAG grounding.
     try:
         from lumina.retrieval.housekeeper import make_registry as _make_vsr
         from lumina.retrieval.embedder import DocEmbedder as _DocEmbedder

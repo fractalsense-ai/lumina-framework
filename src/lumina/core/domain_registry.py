@@ -16,6 +16,7 @@ import threading
 from pathlib import Path
 from typing import Any, Callable
 
+from lumina.core.pack_manifest import PackManifestError, load_pack_manifest
 from lumina.core.yaml_loader import load_yaml
 
 log = logging.getLogger("lumina-api.domain-registry")
@@ -306,14 +307,14 @@ class DomainRegistry:
            ``role_to_default_module`` mapping with that role, return the
            mapped module ID (if it exists in ``module_map``).
         2. Otherwise, read ``default_module`` from the domain's
-           ``pack.yaml`` and search ``module_map`` for the matching module.
+           ``pack.json`` and search ``module_map`` for the matching module.
         Returns ``None`` if no default module is configured.
         """
         entry = self._domains.get(domain_id)
         if entry is None:
             return None
 
-        # Derive pack.yaml path from runtime_config_path
+        # Derive the pack root from runtime_config_path
         cfg_path = entry.get("runtime_config_path", "")
         if not cfg_path:
             return None
@@ -330,18 +331,15 @@ class DomainRegistry:
             if role_mod_id and role_mod_id in module_map:
                 return role_mod_id
 
-        # Step 2 — pack.yaml default_module fallback
-        cfg_dir = Path(cfg_path).parent.parent  # go up from cfg/ to domain root
-        pack_path = self._repo_root / cfg_dir / "pack.yaml"
-        if not pack_path.exists():
-            return None
-
+        # Step 2 — pack.json default_module fallback
+        pack_root = self._repo_root / Path(cfg_path).parent.parent  # cfg/ -> pack root
         try:
-            pack_data = load_yaml(str(pack_path))
-            default_module_name = pack_data.get("default_module")
-            if not default_module_name:
-                return None
-        except Exception:
+            pack_data = load_pack_manifest(pack_root)
+        except PackManifestError as exc:
+            log.warning("Ignoring default_module for %s: %s", domain_id, exc)
+            return None
+        default_module_name = (pack_data or {}).get("default_module")
+        if not default_module_name:
             return None
 
         # Find the full module ID in module_map that contains the default_module name

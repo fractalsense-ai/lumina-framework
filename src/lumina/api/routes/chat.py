@@ -91,17 +91,17 @@ async def chat(
         routing_record["confidence"] = 1.0
     else:
         try:
-            from core_nlp import classify_domain
+            from lumina.core.nlp import classify_domain
         except ImportError:
             classify_domain = None  # type: ignore[assignment]
 
         routing_map = _cfg.DOMAIN_REGISTRY.get_domain_routing_map()
         inferred = None
 
-        if classify_domain is not None and routing_map:
-            accessible = None
-            if user is not None:
-                accessible = _get_accessible_domain_ids(user, routing_map)
+        if classify_domain is not None and routing_map and user is not None:
+            # Routing only selects among domains the actor can already reach;
+            # unauthenticated callers fall through to unauthenticated_domain.
+            accessible = _get_accessible_domain_ids(user, routing_map)
             inferred = classify_domain(req.message, routing_map, accessible)
 
         if inferred is not None:

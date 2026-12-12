@@ -62,7 +62,7 @@ See [`../docs/7-concepts/lumina-framework-ontology.md`](../docs/7-concepts/lumin
 model-packs/
 ├── README.md                   ← this file
 ├── system/
-│   ├── pack.yaml
+│   ├── pack.json
 │   ├── cfg/
 │   │   ├── runtime-config.yaml  ← defaults, tool policies, deterministic templates
 │   │   ├── domain-registry.yaml ← registered packs (system-only by default)
@@ -78,7 +78,7 @@ model-packs/
 │       └── system-core/
 │           └── domain-physics.json
 └── template/
-    ├── pack.yaml
+    ├── pack.json
     ├── cfg/                    ← runtime-config, ui-config, domain-profile-extension
     ├── controllers/            ← runtime adapter + NLP pre-interpreter scaffolds
     ├── domain-lib/reference/   ← turn-interpretation spec scaffold
