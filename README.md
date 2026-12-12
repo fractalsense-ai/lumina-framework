@@ -209,6 +209,8 @@ Full reference documentation follows the UNIX man-page section convention:
 
 If you're new to Lumina's architecture, start with [`docs/7-concepts/README.md`](docs/7-concepts/README.md). It maps the core philosophy behind scoped context, deterministic turn data, behavioral state management, and governed tool/action execution.
 
+For current development priorities, see the [Framework restoration roadmap](docs/roadmap/README.md#framework-restoration-current-priority), including what must be verified before Lumina Biz work resumes.
+
 All artifacts are versioned with semver headers, status fields, and SHA-256 integrity records. See [`docs/MANIFEST.yaml`](docs/MANIFEST.yaml) for the machine-readable artifact index.
 
 ---

@@ -3,6 +3,9 @@ version: "1.1.0"
 last_updated: "2026-03-13"
 ---
 
+> **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
+
+
 # Lumina Core V1 — Meta Specification
 
 **Version:** 1.1.0  
@@ -35,7 +38,7 @@ Optional but recommended:
 - `example-entity-*.yaml` — example profiles for testing
 - `docs/` — domain-scoped man-page documentation tree (see §1.0a)
 
-> **Subject profile schema note:** Each domain pack defines its own subject profile schema in its `schemas/` directory (e.g., [`model-packs/education/schemas/student-profile-schema-v1.json`](../model-packs/education/schemas/student-profile-schema-v1.json) for education). The entity profile template is named according to the domain's own conventions (e.g., `student-profile-template.yaml` for education, `operator-profile-template.yaml` for agriculture) and must validate against that domain-specific schema.
+> **Subject profile schema note:** Each domain pack defines its own subject profile schema in its `schemas/` directory (e.g., [`model-packs/education/schemas/student-profile-schema-v1.json`](https://github.com/fractalsense-ai/lumina-framework/blob/archive/learning-verticals-2026-12/model-packs/education/schemas/student-profile-schema-v1.json) for education). The entity profile template is named according to the domain's own conventions (e.g., `student-profile-template.yaml` for education, `operator-profile-template.yaml` for agriculture) and must validate against that domain-specific schema.
 
 ### 1.0 Domain Structure Contract
 
@@ -185,7 +188,7 @@ A domain's subject state schema must conform to the following structural require
 - All fields must be populated by deterministic domain-lib logic (see [`domain-state-lib-contract-v1.md`](domain-state-lib-contract-v1.md))
 - Schema changes that add required fields or alter field semantics require a version bump
 
-> **Education domain example:** The education domain's compressed learner state schema is at [`../model-packs/education/schemas/compressed-state-schema-v1.json`](../model-packs/education/schemas/compressed-state-schema-v1.json). It includes affect (SVA), per-skill mastery, challenge, uncertainty, and operating-band thresholds — all concepts specific to educational assessment.
+> **Education domain example:** The education domain's compressed learner state schema is at [`../model-packs/education/schemas/compressed-state-schema-v1.json`](https://github.com/fractalsense-ai/lumina-framework/blob/archive/learning-verticals-2026-12/model-packs/education/schemas/compressed-state-schema-v1.json). It includes affect (SVA), per-skill mastery, challenge, uncertainty, and operating-band thresholds — all concepts specific to educational assessment.
 
 See [`domain-state-lib-contract-v1.md`](domain-state-lib-contract-v1.md) for the domain-lib contract that populates the state.
 

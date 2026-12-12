@@ -3,13 +3,16 @@ version: 1.0.0
 last_updated: 2025-07-19
 status: Active
 ---
+
+> **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
+
 # Multi-Task Turn Interpretation
 
 **Concept ID:** multi-task-turn-interpretation
 **Version:** 1.0.0
 **Status:** Active
 **Last updated:** 2026-04-24
-**Depends on:** [turn-interpretation-spec-v1](../../model-packs/assistant/domain-lib/reference/turn-interpretation-spec-v1.md), [nlp-semantic-router](nlp-semantic-router.md)
+**Depends on:** [turn-interpretation-spec-v1](https://github.com/fractalsense-ai/lumina-framework/blob/archive/learning-verticals-2026-12/model-packs/assistant/domain-lib/reference/turn-interpretation-spec-v1.md), [nlp-semantic-router](nlp-semantic-router.md)
 
 ---
 
