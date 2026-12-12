@@ -1,66 +1,36 @@
 # domain-registry.yaml — Multi-domain registry for Project Lumina
 #
-# version: 1.0.0
-# last_updated: 2026-03-20
+# version: 2.0.0
+# last_updated: 2026-12-11
 #
 # Maps each domain_id to its runtime-config.yaml path.
 # Set LUMINA_DOMAIN_REGISTRY_PATH to this file to enable multi-domain routing.
 # When a domain registry is active, requests specify domain_id to select a domain.
 #
+# The framework ships only the System pack. Vertical packs are supplied by
+# consuming projects (for example, Lumina Biz) or as external fixtures.
+#
 # See: standards/domain-registry-schema-v1.json
 
 # Fallback domain for unauthenticated (anonymous) sessions.
-# Set this to a "welcome" or "landing" domain pack when one exists.
 # Defaults to default_domain when absent.
-unauthenticated_domain: education
+unauthenticated_domain: system
 
 # Fallback domain for authenticated users whose role is not listed in
 # role_defaults below.
-default_domain: education
+default_domain: system
 
 # Role-based default: when NLP routing returns no confident match, authenticated
 # users with these roles are routed to the specified domain instead of the global
 # default_domain.  Roles not listed fall through to default_domain.
 #
-# Design rationale: system-level operators (root, super_admin) should land in the
-# system domain so they can query Lumina internals without being dropped into a
-# domain-specific session (e.g. education).  The global default_domain is kept
-# as education to mask system internals from domain-level users.
-#
 # admin users are routed to the domain matching their first
-# governed_modules entry (via module_prefix resolution), so a teacher whose JWT
-# carries domain/edu/… lands in education, not the system domain.
+# governed_modules entry (via module_prefix resolution).
 role_defaults:
   root: system
   super_admin: system
 
 domains:
-  education:
-    runtime_config_path: model-packs/education/cfg/runtime-config.yaml
-    label: Education — Algebra Level 1
-    description: K-12 algebra tutoring domain with scaffolded problem solving.
-    module_prefix: edu
-    keywords:
-      - algebra
-      - equation
-      - math
-      - solve
-      - variable
-      - tutoring
-
-  agriculture:
-    runtime_config_path: model-packs/agriculture/cfg/runtime-config.yaml
-    label: Agriculture — Operations Level 1
-    description: Agricultural operations monitoring and variance reporting.
-    module_prefix: agri
-    keywords:
-      - crop
-      - yield
-      - soil
-      - harvest
-      - irrigation
-      - agriculture
-
   system:
     runtime_config_path: model-packs/system/cfg/runtime-config.yaml
     label: System — Lumina Infrastructure
@@ -78,38 +48,17 @@ domains:
       - domain physics
       - domain pack
       - domain authority
-
-  assistant:
-    runtime_config_path: model-packs/assistant/cfg/runtime-config.yaml
-    label: Assistant — General Purpose
-    description: General-purpose conversational assistant with intent-based per-turn module routing, tool-call governance, and task tracking.
-    module_prefix: asst
-    keywords:
-      - assistant
-      - help
-      - chat
-      - weather
-      - calendar
-      - search
-      - write
-      - plan
-      - task
-      - general
-
-  coding-agent:
-    runtime_config_path: model-packs/coding-agent/cfg/runtime-config.yaml
-    label: Coding Agent — Bounded Artifact Factory
-    description: Coding-agent model pack for System Pack-approved artifact generation, validation, and patch review.
-    module_prefix: ca
-    keywords:
-      - coding agent
-      - code generation
-      - artifact factory
-      - patch
-      - validation
-      - ci
-      - pull request
-      - repository
+      - meta authority
+      - domain registry
+      - pseudonymous
+      - rbac
+      - tool adapter
+      - orchestrator
+      - domain lib
+      - policy gate
+      - audit
+      - hash chain
+      - physics schema
 
   # ── Template domain (commented out) ──────────────────────────────
   # Uncomment and customise when building a new domain from the template.
@@ -123,14 +72,3 @@ domains:
   #   keywords:
   #     - template
   #     - scaffold
-      - meta authority
-      - domain registry
-      - pseudonymous
-      - rbac
-      - tool adapter
-      - orchestrator
-      - domain lib
-      - policy gate
-      - audit
-      - hash chain
-      - physics schema

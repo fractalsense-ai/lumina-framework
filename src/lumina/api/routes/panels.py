@@ -160,16 +160,30 @@ async def _resolve_self_profile(
     }
 
 
+_DEFAULT_MEMBER_ROLES = frozenset({"user_member"})
+_DEFAULT_STAFF_ROLES = frozenset({"supervisor", "employee", "domain_authority"})
+
+
+def _panel_roles(pcfg: dict[str, Any], key: str, default: frozenset[str]) -> frozenset[str]:
+    roles = pcfg.get(key)
+    if isinstance(roles, (list, tuple, set)):
+        return frozenset(str(r) for r in roles)
+    return default
+
+
 async def _resolve_self_modules(
     user_data: dict[str, Any], profile: dict[str, Any], pcfg: dict[str, Any],
 ) -> dict[str, Any]:
     """Caller's module list with state summaries.
 
     Merges modules from two sources so newly-assigned modules appear
-    even before the student has interacted with them:
+    even before the actor has interacted with them:
 
     1. ``profile["modules"]`` — modules with session state (turn history).
     2. ``user_rec["governed_modules"]`` — modules assigned via /assign.
+
+    Scalar module-state fields listed in the panel's ``summary_fields``
+    are copied into each summary; the framework interprets none of them.
     """
     modules = profile.get("modules") if isinstance(profile.get("modules"), dict) else {}
 
@@ -181,14 +195,17 @@ async def _resolve_self_modules(
     except Exception:
         governed = set()
 
+    summary_fields = [str(f) for f in (pcfg.get("summary_fields") or [])]
     summaries = []
     seen: set[str] = set()
     for mk, mv in modules.items():
         entry: dict[str, Any] = {"module_id": mk}
         if isinstance(mv, dict):
             entry["turn_count"] = int(mv.get("turn_count", 0))
-            if "mastery" in mv:
-                entry["mastery_level"] = mv["mastery"] if isinstance(mv["mastery"], (int, float, str)) else "present"
+            for field in summary_fields:
+                if field in mv:
+                    val = mv[field]
+                    entry[field] = val if isinstance(val, (int, float, str, bool)) else "present"
         summaries.append(entry)
         seen.add(mk)
 
@@ -284,7 +301,9 @@ async def _resolve_domain_overview(
 
     System-track (root / super_admin): domain-centric with domain_count.
     Domain-track (admin): module-centric with module_count,
-    active student and staff counts.
+    active member and staff counts.  Domain roles are classified by the
+    panel's ``member_roles`` and ``staff_roles`` (framework tier defaults
+    when omitted).
     """
     if user_data.get("role") not in ("root", "admin", "super_admin"):
         raise HTTPException(status_code=403, detail="Insufficient system role")
@@ -304,18 +323,20 @@ async def _resolve_domain_overview(
                         modules.append({"module_id": mk, "domain_id": did})
             except Exception:
                 pass
-        # Count active students / staff from persistence
+        # Count active members / staff from persistence
+        member_roles = _panel_roles(pcfg, "member_roles", _DEFAULT_MEMBER_ROLES)
+        staff_roles = _panel_roles(pcfg, "staff_roles", _DEFAULT_STAFF_ROLES)
         all_users = await run_in_threadpool(_cfg.PERSISTENCE.list_users)
-        active_students = 0
+        active_members = 0
         active_staff = 0
         for u in (all_users or []):
             d_roles = u.get("domain_roles") or {}
             for mid, rid in d_roles.items():
                 if mid not in governed:
                     continue
-                if rid == "student":
-                    active_students += 1
-                elif rid in ("teacher", "teaching_assistant", "domain_authority"):
+                if rid in member_roles:
+                    active_members += 1
+                elif rid in staff_roles:
                     active_staff += 1
                 break  # count each user once
         # Also count system-role admins whose governed scope overlaps
@@ -331,7 +352,7 @@ async def _resolve_domain_overview(
             "panel": pcfg.get("id", "domain_overview"),
             "module_count": len(modules),
             "modules": modules,
-            "active_students": active_students,
+            "active_members": active_members,
             "active_staff": active_staff,
         }
 
@@ -415,16 +436,15 @@ async def _resolve_escalation_queue(
 ) -> dict[str, Any]:
     """Escalation queue — pending escalations scoped by caller's domain role.
 
-    Education-domain escalations route to teachers (via
-    ``receive_escalations`` in domain-physics), not to system-level roles.
-    This resolver delegates to the domain's own API route at
+    Pack physics declares which domain roles receive escalations; this
+    resolver delegates to the domain's own API route at
     ``/api/escalations`` when available, but provides a direct persistence
     fallback filtered by the caller's domain-role scope.
     """
     domain_id = _cfg.DOMAIN_REGISTRY.resolve_default_for_user(user_data)
 
     # Determine which modules the caller can receive escalations for.
-    # Domain-role holders (teacher, admin) see escalations for
+    # Domain-role holders see escalations for
     # their assigned modules; system admins see everything.
     domain_roles_map = user_data.get("domain_roles") or {}
     governed = _resolve_da_governed(user_data)
@@ -441,7 +461,7 @@ async def _resolve_escalation_queue(
         offset=0,
     )
 
-    # Scope by governed modules (DA) or assigned domain roles (teacher)
+    # Scope by governed modules (DA) or assigned domain roles
     if governed is not None:
         records = [r for r in records if get_model_pack_id(r) in governed]
     elif not system_admin:
@@ -457,10 +477,11 @@ async def _resolve_escalation_queue(
 async def _resolve_staff_directory(
     user_data: dict[str, Any], profile: dict[str, Any], pcfg: dict[str, Any],
 ) -> dict[str, Any]:
-    """Staff visible to the domain authority — teachers, TAs, and DAs."""
+    """Staff visible to the domain authority, classified by ``staff_roles``."""
     if user_data.get("role") not in ("root", "admin", "super_admin"):
         raise HTTPException(status_code=403, detail="Insufficient system role")
     governed = _resolve_da_governed(user_data)
+    staff_roles = _panel_roles(pcfg, "staff_roles", _DEFAULT_STAFF_ROLES)
     all_users = await run_in_threadpool(_cfg.PERSISTENCE.list_users)
     staff: list[dict[str, Any]] = []
     _seen_ids: set[str] = set()
@@ -468,7 +489,7 @@ async def _resolve_staff_directory(
         uid = u.get("user_id", "")
         d_roles = u.get("domain_roles") or {}
         for _mid, _rid in d_roles.items():
-            if _rid in ("teacher", "teaching_assistant", "domain_authority"):
+            if _rid in staff_roles:
                 if governed is not None and _mid not in governed:
                     continue
                 staff.append({

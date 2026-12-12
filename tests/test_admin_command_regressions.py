@@ -2,8 +2,7 @@
 
 Covers:
 - Empty governed_modules no longer triggers IndexError
-- Domain-role aliases (student, teacher) normalised to system role "user"
-- Domain-prefix stripping (education_user → user)
+- Domain SLM normalizer hooks applied to role commands
 - governed_modules "all" expansion via DomainRegistry
 - String governed_modules coerced to list
 """
@@ -42,7 +41,7 @@ def _load_api_module():
 
 @pytest.fixture
 def api_module(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/education/cfg/runtime-config.yaml")
+    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/template/cfg/runtime-config.yaml")
     monkeypatch.delenv("LUMINA_DOMAIN_REGISTRY_PATH", raising=False)
     mod = _load_api_module()
     # Reset DOMAIN_REGISTRY to a clean single-domain instance so that
@@ -50,7 +49,7 @@ def api_module(monkeypatch: pytest.MonkeyPatch):
     # registry don't pollute the "_default" domain expected here.
     mod.DOMAIN_REGISTRY = DomainRegistry(
         repo_root=_REPO_ROOT,
-        single_config_path="model-packs/education/cfg/runtime-config.yaml",
+        single_config_path="model-packs/template/cfg/runtime-config.yaml",
         load_runtime_context_fn=load_runtime_context,
     )
     mod.PERSISTENCE = NullPersistenceAdapter()
@@ -112,48 +111,61 @@ def test_empty_governed_modules_no_index_error(client: TestClient, api_module) -
 
 
 @pytest.mark.integration
-def test_domain_role_student_normalised_to_user(api_module) -> None:
-    """SLM returning new_role='student' should normalise to 'user' with intended_domain_role."""
+def test_domain_slm_normalizer_hook_maps_alias_to_system_role(
+    api_module, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Domain normalizer hooks receive role aliases and their output is used."""
+    from lumina.api.pipeline import slm_normalizer as _norm
     from lumina.api.routes.admin import _normalize_slm_command
+
+    seen: dict = {}
+
+    def _hook(cmd, instruction, *, valid_roles, domain_role_aliases, domain_ids):
+        seen["aliases"] = domain_role_aliases
+        seen["domain_ids"] = domain_ids
+        params = dict(cmd["params"])
+        raw = params.get("new_role", "")
+        if raw in domain_role_aliases:
+            params["intended_domain_role"] = raw
+            params["new_role"] = domain_role_aliases[raw]
+        return {**cmd, "params": params}
+
+    monkeypatch.setattr(_norm, "_load_domain_slm_normalizers", lambda: [_hook])
+    monkeypatch.setattr(_norm, "_get_domain_role_aliases", lambda: {"field_technician": "user"})
 
     cmd = {
         "operation": "update_user_role",
         "target": "bob",
-        "params": {"user_id": "bob", "new_role": "student"},
+        "params": {"user_id": "bob", "new_role": "Field Technician"},
     }
     result = _normalize_slm_command(cmd)
     assert result["params"]["new_role"] == "user"
-    assert result["params"]["intended_domain_role"] == "student"
+    assert result["params"]["intended_domain_role"] == "field_technician"
+    assert seen["aliases"] == {"field_technician": "user"}
+    assert isinstance(seen["domain_ids"], list) and seen["domain_ids"]
 
 
 @pytest.mark.integration
-def test_domain_role_teacher_normalised_to_user(api_module) -> None:
-    """SLM returning new_role='teacher' should normalise to 'user' with intended_domain_role."""
+def test_failing_domain_slm_normalizer_hook_is_ignored(
+    api_module, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A domain normalizer that raises must not break command normalisation."""
+    from lumina.api.pipeline import slm_normalizer as _norm
     from lumina.api.routes.admin import _normalize_slm_command
+
+    def _broken(*_a, **_kw):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(_norm, "_load_domain_slm_normalizers", lambda: [_broken])
 
     cmd = {
         "operation": "update_user_role",
         "target": "carol",
-        "params": {"user_id": "carol", "new_role": "teacher"},
+        "params": {"new_role": "Domain Authority"},
     }
     result = _normalize_slm_command(cmd)
-    assert result["params"]["new_role"] == "user"
-    assert result["params"]["intended_domain_role"] == "teacher"
-
-
-@pytest.mark.integration
-def test_domain_prefix_stripped(api_module) -> None:
-    """SLM returning 'education_user' should strip the domain prefix → 'user'."""
-    from lumina.api.routes.admin import _normalize_slm_command
-
-    cmd = {
-        "operation": "update_user_role",
-        "target": "dave",
-        "params": {"user_id": "dave", "new_role": "education_user"},
-    }
-    result = _normalize_slm_command(cmd)
-    assert result["params"]["new_role"] == "user"
-    assert result["params"]["intended_domain_role"] == "education_user"
+    assert result["params"]["user_id"] == "carol"
+    assert result["params"]["new_role"] == "domain_authority"
 
 
 @pytest.mark.integration
@@ -167,17 +179,17 @@ def test_governed_modules_all_expansion(api_module, monkeypatch: pytest.MonkeyPa
     from lumina.api.routes.admin import _normalize_slm_command
 
     mock_registry = MagicMock()
-    mock_registry.resolve_domain_id.return_value = "education"
+    mock_registry.resolve_domain_id.return_value = "acme"
     mock_registry._prefix_to_domain = {}
     mock_registry.list_modules_for_domain.return_value = [
-        {"module_id": "algebra-1", "domain_physics_path": "..."},
-        {"module_id": "pre-algebra", "domain_physics_path": "..."},
+        {"module_id": "intake", "domain_physics_path": "..."},
+        {"module_id": "dispatch", "domain_physics_path": "..."},
     ]
     monkeypatch.setattr(_cfg, "DOMAIN_REGISTRY", mock_registry)
 
     cmd = {
         "operation": "invite_user",
-        "target": "education",
+        "target": "acme",
         "params": {
             "username": "eve",
             "role": "admin",
@@ -185,7 +197,7 @@ def test_governed_modules_all_expansion(api_module, monkeypatch: pytest.MonkeyPa
         },
     }
     result = _normalize_slm_command(cmd)
-    assert result["params"]["governed_modules"] == ["algebra-1", "pre-algebra"]
+    assert result["params"]["governed_modules"] == ["intake", "dispatch"]
 
 
 @pytest.mark.integration
@@ -212,7 +224,7 @@ def test_governed_modules_all_string_coerced_to_list(api_module) -> None:
 @pytest.fixture
 def multi_domain_module(monkeypatch: pytest.MonkeyPatch):
     """Fixture with multi-domain registry for domain_id resolution tests."""
-    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/education/cfg/runtime-config.yaml")
+    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/template/cfg/runtime-config.yaml")
     monkeypatch.delenv("LUMINA_DOMAIN_REGISTRY_PATH", raising=False)
     mod = _load_api_module()
     mod.PERSISTENCE = NullPersistenceAdapter()
@@ -223,7 +235,7 @@ def multi_domain_module(monkeypatch: pytest.MonkeyPatch):
     from lumina.api import config as _cfg
     registry = DomainRegistry(
         repo_root=_REPO_ROOT,
-        registry_path=str(_REPO_ROOT / "model-packs" / "system" / "cfg" / "domain-registry.yaml"),
+        registry_path=str(_REPO_ROOT / "tests" / "fixtures" / "multi-domain-registry.yaml"),
         load_runtime_context_fn=load_runtime_context,
     )
     monkeypatch.setattr(_cfg, "DOMAIN_REGISTRY", registry)
@@ -237,8 +249,8 @@ def md_client(multi_domain_module):
 
 @pytest.mark.integration
 def test_invite_domain_id_resolved_from_module_path(md_client: TestClient, multi_domain_module) -> None:
-    """When domain_id is a module path like 'domain/edu/domain-authority/v1',
-    it should be resolved to the registry domain_id 'education'."""
+    """When domain_id is a module path like 'domain/tmpl/example-module/v1',
+    it should be resolved to the registry domain_id 'template'."""
     # First register to consume bootstrap slot (gets promoted to root)
     root_resp = md_client.post(
         "/api/auth/register",
@@ -251,8 +263,8 @@ def test_invite_domain_id_resolved_from_module_path(md_client: TestClient, multi
         "/api/admin/command",
         json={
             "operation": "invite_user",
-            "params": {"username": "NewStudent", "role": "user", "intended_domain_role": "student"},
-            "domain_id": "domain/edu/domain-authority/v1",
+            "params": {"username": "NewMember", "role": "user", "intended_domain_role": "member"},
+            "domain_id": "domain/tmpl/example-module/v1",
         },
         headers={"Authorization": f"Bearer {root_token}"},
     )
@@ -260,4 +272,4 @@ def test_invite_domain_id_resolved_from_module_path(md_client: TestClient, multi
     body = resp.json()
     staged = body["staged_command"]
     # domain_id must be resolved to the registry domain ID, not the raw module path
-    assert staged["params"]["domain_id"] == "education"
+    assert staged["params"]["domain_id"] == "template"

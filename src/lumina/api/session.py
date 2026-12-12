@@ -198,7 +198,7 @@ def _build_domain_context(
 
     if user is not None:
         domain_key = resolved_domain_id.split("/")[0] if "/" in resolved_domain_id else resolved_domain_id
-        # Extract domain role from JWT claim (e.g. {"domain/edu/algebra-level-1/v1": "teacher"})
+        # Extract domain role from JWT claim (e.g. {"domain/acme/intake/v1": "employee"})
         _user_domain_roles = user.get("domain_roles") or {}
         _domain_role = _user_domain_roles.get(resolved_domain_id)
         if not _domain_role:
@@ -249,10 +249,9 @@ def _build_domain_context(
     ledger_path = _cfg.PERSISTENCE.get_domain_ledger_path(resolved_domain_id)
     ps = persisted_state or {}
 
-    # ── Per-module adapter overrides (governance modules) ─────
-    # If the resolved module has pre-compiled adapter overrides (e.g.
-    # governance_adapters.py), use those instead of the shared learning
-    # adapters.  This prevents governance roles from hitting ZPD/fluency.
+    # ── Per-module adapter overrides ──────────────────────────
+    # If the resolved module declares its own adapters, use those instead
+    # of the pack-wide adapters.
     _mod_entry = _module_map.get(_resolved_module_key or "") or {}
     state_builder = _mod_entry.get("state_builder_fn") or runtime["state_builder_fn"]
     domain_step = _mod_entry.get("domain_step_fn") or runtime["domain_step_fn"]
@@ -260,17 +259,6 @@ def _build_domain_context(
 
     _sb_sig = inspect.signature(state_builder)
     _sb_kwargs: dict[str, Any] = {}
-    if "world_sim_cfg" in _sb_sig.parameters:
-        _sb_kwargs["world_sim_cfg"] = runtime.get("world_sim")
-    if "mud_world_cfg" in _sb_sig.parameters:
-        _world_sim = runtime.get("world_sim") or {}
-        _sb_kwargs["mud_world_cfg"] = _world_sim.get("mud_world_builder") or None
-    if "tiers" in _sb_sig.parameters:
-        _tiers = domain.get("subsystem_configs", {}).get("equation_difficulty_tiers") or []
-        _ps_task = ps.get("task_spec") or _mod_entry.get("default_task_spec") or runtime.get("default_task_spec") or {}
-        _sb_kwargs["tiers"] = _tiers
-        _sb_kwargs["tier_progression"] = [str(t.get("tier_id", "")) for t in _tiers]
-        _sb_kwargs["nominal_difficulty"] = float(_ps_task.get("nominal_difficulty", 0.5))
 
     # ── Per-actor per-module state hydration (from DB) ────────
     # Load opaque module state from the persistence layer and pass it to the
@@ -282,7 +270,7 @@ def _build_domain_context(
 
     # ── Initial module state seed from runtime-config ─────────
     # Pass the zeroed-out state shape declared in the module's
-    # runtime-config entry so new students get physics-correct
+    # runtime-config entry so new actors get physics-correct
     # dimensions without the profile template hardcoding them.
     if "initial_module_state" in _sb_sig.parameters:
         _sb_kwargs["initial_module_state"] = _mod_entry.get("initial_module_state")
@@ -290,11 +278,8 @@ def _build_domain_context(
     initial_state = state_builder(profile, **_sb_kwargs)
 
     # ── Phase G.5 plumbing: forward profile / persistence / user / session ──
-    # Domain step callables that accept these kwargs (currently
-    # ``journal_domain_step`` / ``freeform_domain_step``) need them so the
-    # chronic spectral advisory piggyback can read+prune
-    # ``profile.learning_state.spectral_advisories``.  Other domain steps
-    # don't declare them, so we filter via inspect.
+    # Domain step callables may declare these kwargs to read or update the
+    # actor profile; steps that don't declare them are filtered via inspect.
     _ds_sig = inspect.signature(domain_step)
     _ds_extra: dict[str, Any] = {}
     if "profile_data" in _ds_sig.parameters:
@@ -322,8 +307,7 @@ def _build_domain_context(
     )
 
     default_task_spec = dict(runtime.get("default_task_spec") or {})
-    # Prefer module-level default_task_spec declared in runtime-config.yaml
-    # (e.g. pre-algebra sets nominal_difficulty: 0.15).
+    # Prefer module-level default_task_spec declared in runtime-config.yaml.
     _mod_task = _mod_entry.get("default_task_spec")
     if isinstance(_mod_task, dict) and _mod_task.get("task_id"):
         default_task_spec = dict(_mod_task)

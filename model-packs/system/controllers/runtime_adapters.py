@@ -52,7 +52,7 @@ _COMMAND_DISCOVERY_RE = re.compile(
     re.IGNORECASE,
 )
 _USER_LISTING_RE = re.compile(
-    r"\b(?:what|which|show|list|get|display|view|who)\b.*\b(?:user|users|student|students|teacher|teachers)\b",
+    r"\b(?:what|which|show|list|get|display|view|who)\b.*\b(?:user|users|member|members|staff|employee|employees)\b",
     re.IGNORECASE,
 )
 _MODULE_LISTING_RE = re.compile(
@@ -193,7 +193,7 @@ def build_system_state(
 ) -> dict[str, Any]:
     """Build the initial (or restored) session state for a system-domain session.
 
-    The system domain does not track learning curves, affect, or ZPD — the state
+    The system domain does not track progress curves or affect — the state
     is intentionally minimal: just a turn counter and the operator's profile fields.
     """
     prior = dict(session_state or {})
@@ -344,7 +344,7 @@ def interpret_turn_input(
         evidence["command_dispatch"] = None
 
     # ── Override SLM fields with deterministic verification output ─────
-    # Same pattern as education domain's algebra parser override: call
+    # Deterministic verifier override pattern: call
     # deterministic tools and OVERWRITE evidence fields with ground truth
     # so the invariant checker evaluates provably correct values.
     _tool_fns = tool_fns or {}

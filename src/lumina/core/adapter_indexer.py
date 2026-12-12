@@ -38,7 +38,7 @@ class AdapterEntry:
 
     adapter_id: str
     domain_id: str
-    module_path: str          # Relative path within the domain pack (e.g. "modules/algebra-level-1")
+    module_path: str          # Relative path within the domain pack (e.g. "modules/example-module")
     tool_name: str
     version: str
     call_types: tuple[str, ...]

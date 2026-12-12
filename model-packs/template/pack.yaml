@@ -41,7 +41,7 @@ layers:
     - domain-lib/reference/turn-interpretation-spec-v1.md
   view:
     - prompts/domain-persona-v1.md
-    # - world-sim/                         # TODO: Uncomment if using narrative framing
+    # - narrative/                         # TODO: Uncomment if using narrative framing
   docs:
     - docs/
 

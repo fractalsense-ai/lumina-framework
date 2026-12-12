@@ -29,6 +29,6 @@ session_history:
 
 # TODO: Add domain-wide fields below.  Examples from existing packs:
 #
-# teacher_notes: []           # Education: append-only timestamped notes
-# assigned_guardians: []      # Education: linked guardian user IDs
-# sensor_calibration: null    # Agriculture: last calibration timestamp
+# supervisor_notes: []        # Append-only timestamped notes
+# assigned_contacts: []       # Linked contact user IDs
+# sensor_calibration: null    # Last calibration timestamp

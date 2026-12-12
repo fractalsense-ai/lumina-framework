@@ -184,6 +184,44 @@ adapters:
       module_path: model-packs/system/controllers/evidence_commit_teardown.py
       callable: commit_evidence_and_confirm_teardown
 
+  # ── Escalation management (framework-wide) ──
+  # Handlers enforce role / receive_escalations scoping themselves.
+  api_routes:
+    list_escalations:
+      path: /api/escalations
+      method: GET
+      module_path: model-packs/system/controllers/escalation_handlers.py
+      callable: list_escalations
+      roles: []
+    get_escalation_detail:
+      path: /api/escalations/{escalation_id}
+      method: GET
+      module_path: model-packs/system/controllers/escalation_handlers.py
+      callable: get_escalation_detail
+      roles: []
+    clear_stale_escalations:
+      path: /api/escalations/stale
+      method: DELETE
+      module_path: model-packs/system/controllers/escalation_handlers.py
+      callable: clear_stale_escalations
+      roles: []
+    resolve_escalation:
+      path: /api/escalations/{escalation_id}/resolve
+      method: POST
+      module_path: model-packs/system/controllers/escalation_handlers.py
+      callable: resolve_escalation
+      roles: []
+      request_body: {}
+      commit_guard: true
+    session_unlock:
+      path: /api/sessions/{session_id}/unlock
+      method: POST
+      module_path: model-packs/system/controllers/escalation_handlers.py
+      callable: unlock_session
+      roles: []
+      request_body:
+        pin: {type: str, required: true}
+
 # ── Resource Monitor Daemon ───────────────────────────────────
 daemon:
   enabled: true

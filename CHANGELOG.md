@@ -22,6 +22,10 @@ They intentionally diverge: the specification leads, the implementation follows.
 - Added `docs/7-concepts/lumina-framework-ontology.md`, defining Lumina as the engine/framework, model-packs as pluggable modeled systems (the “mods” layer), and modules as subsystem routines/workflows inside a modeled system.
 - Updated README, docs index, model-pack directory README, and contributor guidance to use model-pack terminology while leaving deeper compatibility identifiers such as `domain_pack_id` for the follow-up identifier-migration slice.
 
+### Removed — Framework-Owned Signal Monitoring
+
+- Removed `lumina.signals`, the `rhythm_fft_analysis` daemon task, the domain-physics `signals` block, `standards/spectral-advisory-schema-v1.json`, and their tests. The machinery stored state in learner-specific `learning_state` and grew out of the education affect monitor. Signals are now treated as pack-declared evidence for operational contracts; the original implementation is preserved in the `archive/learning-verticals-2026-12` tag.
+
 ### Added — Phase H: Signal Decomposition Framework
 
 - **New top-level package `lumina.signals`** — domain-agnostic, signal-name-agnostic primitives extracted from the SVA-specific `affect_monitor.py`. Public API: `SignalSample`, `SignalBaseline`, `SignalDriftSignal`, `update_baseline`, `compute_drift`, `check_envelope_deviation`, `check_shape_deviation`, `resample_to_daily`, `compute_spectral_signature`, `update_spectral_history`, `check_spectral_drift`, `render_advisory_message`, `pull_active_advisory`, `upsert_spectral_advisory`. Consolidates baseline/spectral/advisory math into the framework so every domain monitors arbitrary scalars (soil pH, motor vibration, lab instruments, …) through one code path.

@@ -291,7 +291,7 @@ def create_jwt(
         Module IDs this user governs (only meaningful for ``admin``).
     domain_roles:
         Mapping of domain module IDs to domain-scoped role IDs
-        (e.g. ``{"domain/edu/algebra-level-1/v1": "teaching_assistant"}``).
+        (e.g. ``{"domain/acme/intake/v1": "employee"}``).
         Omit or pass ``None`` for users with no domain-scoped roles.
     ttl_minutes:
         Token lifetime override.  Falls back to ``LUMINA_JWT_TTL_MINUTES``.

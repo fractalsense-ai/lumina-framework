@@ -35,15 +35,18 @@ def test_clarification_response_structure() -> None:
 
 
 @pytest.mark.integration
-def test_clarification_for_invalid_role() -> None:
+def test_clarification_for_invalid_role(monkeypatch: pytest.MonkeyPatch) -> None:
     """When schema validation fails with a domain role, hints should suggest 'user'."""
     from lumina.api.processing import _build_clarification_response
+    from lumina.api.routes import admin as _admin
+
+    monkeypatch.setattr(_admin, "_get_domain_role_aliases", lambda: {"technician": "user"})
 
     result = _build_clarification_response(
         error_msg="Command schema validation failed: new_role not in VALID_ROLES",
         cmd_dispatch={
             "operation": "update_user_role",
-            "params": {"user_id": "bob", "new_role": "student"},
+            "params": {"user_id": "bob", "new_role": "technician"},
         },
         user=None,
     )

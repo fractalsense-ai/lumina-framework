@@ -305,7 +305,7 @@ def discover_domain_pack_yamls(repo_root: Path = REPO_ROOT, *, add: bool = False
     """Scan model-packs/ for state-affecting YAML files not yet in MANIFEST.yaml.
 
     Covers runtime configs, tool adapters, profiles, templates, domain physics,
-    pack manifests, and world-sim templates — any YAML file that influences
+    pack manifests, and narrative-framing templates — any YAML file that influences
     AI reasoning at runtime.
 
     If *add* is True, append new entries (with sha256 set to ``pending``)

@@ -1,45 +1,28 @@
 # Model-Packs — Lumina Framework
 
-Model-packs are authored system models loaded by the Lumina Framework. They are the "mods" layer: the same engine underneath, a different modeled system on top. This directory contains the reference model-packs for education, agriculture, assistant, system administration, and the template scaffold.
+Model-packs are authored system models loaded by the Lumina Framework. They are the "mods" layer: the same engine underneath, a different modeled system on top. This directory contains only the framework packs: `system` (governance and ingress) and `template` (scaffold for new verticals). Vertical packs live in their own repositories (for example, business operations in `lumina-biz`).
 
 ---
 
-## Base Framework vs Reference Packs
+## Framework Packs
 
-Not all packs in this directory have equal status. The table below captures the
-boundary defined in
-[`docs/7-concepts/framework-boundary.md`](../docs/7-concepts/framework-boundary.md).
+These packs are required framework infrastructure. The boundary is defined in
+[`docs/7-concepts/framework-boundary.md`](../docs/7-concepts/framework-boundary.md)
+and enforced by `tests/test_framework_boundary.py`.
 
-### Base Framework Packs
+| Pack | Directory | Role |
+|------|-----------|------|
+| System Model Pack | `model-packs/system/` | Sole governance, authority, and ingress layer — all requests route through it |
+| Template Model Pack | `model-packs/template/` | Canonical scaffold for authoring a new vertical pack |
 
-These three packs are required framework infrastructure. Every Lumina deployment
-inherits them unchanged.
+### Retired reference packs
 
-| Pack | Directory | Role | Status |
-|------|-----------|------|--------|
-| System Model Pack | `model-packs/system/` | Sole governance, authority, and ingress layer — all requests route through it | Required |
-| Template Model Pack | `model-packs/template/` | Canonical scaffold shapes used by System Pack routing and the Coding Agent | Required |
-| Coding Agent Model Pack | `model-packs/coding-agent/` *(planned)* | Bounded artifact factory — receives scoped jobs from System Pack, produces build artefacts | Planned — architecture contract in `docs/roadmap/slices/06-coding-agent-model-pack-architecture-v2.md` |
-
-### Reference / Provisional Packs
-
-These packs were built to think through the flow of information, adapter
-patterns, domain-physics structure, and world-sim conventions. They are **not
-base framework infrastructure**. They demonstrate how a domain author would
-use the framework, and may be extracted into separate repositories once the
-base framework boundary is stable.
-
-| Pack | Directory | Purpose |
-|------|-----------|---------|
-| Education | `model-packs/education/` | Reference domain — algebra module, ZPD/fluency state estimators, world-sim persona |
-| Agriculture | `model-packs/agriculture/` | Reference domain — environmental sensor adapters, operations-level module |
-| Assistant | `model-packs/assistant/` | Reference domain — conversational assistant pattern |
-
-> **Why they are still here:** The base framework engine is domain-agnostic.
-> Reference packs exercise every part of the adapter pattern, runtime loader,
-> domain registry, and signal pipeline in a realistic way during R&D. They
-> remain useful examples until the Coding Agent Pack skeleton exists and the
-> extraction process is ready.
+The education, agriculture, assistant, coding-agent, and business-ops packs
+were R&D reference domains. They were removed from the framework during the
+WS1 boundary restoration and are preserved at the git tag
+`archive/learning-verticals-2026-12`. Business operations continues in
+`lumina-biz`. Framework code must not import or reference vertical packs;
+packs own their own tests.
 
 ---
 
@@ -78,73 +61,36 @@ See [`../docs/7-concepts/lumina-framework-ontology.md`](../docs/7-concepts/lumin
 ```
 model-packs/
 ├── README.md                   ← this file
-├── education/
-│   ├── README.md                ← domain principles/rules/states/physics index
-│   ├── cfg/
-│   │   └── runtime-config.yaml  ← defaults, schema, tool policies, deterministic templates
-│   ├── domain-lib/             ← passive reference specs + state estimators
-│   │   ├── README.md
-│   │   └── reference/          ← interpretation schemas and domain knowledge specs (TMs)
-│   │       ├── turn-interpretation-spec-v1.md
-│   │       ├── compressed-state-estimators.md
-│   │       ├── zpd-monitor-spec-v1.md
-│   │       └── fatigue-estimation-spec-v1.md
-│   ├── controllers/            ← runtime adapter: NLP pre-processing + signal synthesis
-│   │   ├── nlp_pre_interpreter.py   ← Phase A: deterministic extractors
-│   │   ├── runtime_adapters.py      ← interpret_turn_input: Phase A + B + domain-lib calls
-│   │   ├── problem_generator.py     ← generates next task spec (sets min_steps etc.)
-│   │   ├── fluency_monitor.py       ← domain-lib: fluency state estimator
-│   │   ├── zpd_monitor_v0_2.py      ← domain-lib: ZPD state estimator
-│   │   └── api_handlers.py         ← domain-owned API route handlers (see §adapters.api_routes)
-│   ├── prompts/                ← persona directives ONLY
-│   │   └── domain-persona-v1.md     ← domain voice and identity
-│   ├── world-sim/              ← optional: persona layer (theme, consent, mastery surface)
-│   │   ├── world-sim-spec-v1.md     ← persona parameters: theme, setting, in-world labels
-│   │   ├── magic-circle-consent-v1.md  ← activation gate: consent required before persona starts
-│   │   └── artifact-and-mastery-spec-v1.md  ← reward surface: in-world artifact naming
-│   └─ modules/
-│       └─ algebra-level-1/        ← complete worked example
-│           ├─ domain-physics.yaml    (source — human-authored)
-│           ├─ domain-physics.json    (derived — machine-authoritative)
-│           ├─ tool-adapters/         ← active verifiers called by the orchestrator policy
-│           │   ├─ algebra-parser-adapter-v1.yaml
-│           │   ├─ calculator-adapter-v1.yaml
-│           │   └─ substitution-checker-adapter-v1.yaml
-│           ├─ student-profile-template.yaml
-│           ├─ example-student-alice.yaml
-│           ├─ prompt-contract-schema.json
-│           └─ CHANGELOG.md
 ├── system/
+│   ├── pack.yaml
 │   ├── cfg/
-│   │   └── runtime-config.yaml
+│   │   ├── runtime-config.yaml  ← defaults, tool policies, deterministic templates
+│   │   ├── domain-registry.yaml ← registered packs (system-only by default)
+│   │   ├── system-physics.yaml  (source — human-authored)
+│   │   └── system-physics.json  (derived — machine-authoritative)
+│   ├── controllers/            ← runtime adapter, NLP pre-interpreter, tool adapters
 │   ├── domain-lib/
-│   │   ├── README.md
 │   │   ├── reference/          ← interpretation schemas and command specs
-│   │   │   ├── turn-interpretation-spec-v1.md
-│   │   │   └── command-interpreter-spec-v1.md
 │   │   └── sensors/            ← hardware sensor probe modules
-│   │       ├── __init__.py
-│   │       └── {probe}.py
 │   ├── prompts/
 │   │   └── domain-persona-v1.md
 │   └── modules/
 │       └── system-core/
 │           └── domain-physics.json
-└── agriculture/
-    ├── README.md               ← domain principles/rules/states/physics index
-    ├── cfg/
-    │   └── runtime-config.yaml
-    ├── domain-lib/
-    │   ├── README.md
-    │   ├── reference/          ← interpretation schemas
-    │   │   └── turn-interpretation-spec-v1.md
-    │   └── sensors/            ← environmental sensor modules
-    │       └── environmental_sensors.py
-    ├── prompts/
-    │   └── domain-persona-v1.md
+└── template/
+    ├── pack.yaml
+    ├── cfg/                    ← runtime-config, ui-config, domain-profile-extension
+    ├── controllers/            ← runtime adapter + NLP pre-interpreter scaffolds
+    ├── domain-lib/reference/   ← turn-interpretation spec scaffold
+    ├── profiles/entity.yaml    ← entity profile template
+    ├── prompts/domain-persona-v1.md
     └── modules/
-        └── operations-level-1/
-            └── domain-physics.json
+        └── example-module/     ← worked example module
+            ├── domain-physics.yaml   (source — human-authored)
+            ├── domain-physics.json   (derived — machine-authoritative)
+            ├── module-config.yaml
+            └── tool-adapters/
+                └── example-tool-adapter-v1.yaml
 ```
 
 ### Three-layer distinction
@@ -154,13 +100,10 @@ Model-packs use three distinct component types. They are different in how the co
 | Layer | Location | Called by | Purpose |
 |---|---|---|---|
 | **Tool adapters** | `modules/<module>/tool-adapters/` | Core engine (via `tool_call_policies`) | Active verifiers — deterministically check LLM proposals on specific actions |
-| **Domain library** | `domain-lib/` specs + `controllers/` implementations | Runtime adapter (`runtime_adapters.py`) | Passive state estimators — ZPD, fluency, fatigue — never called directly by the engine |
+| **Domain library** | `domain-lib/` specs + `controllers/` implementations | Runtime adapter (`runtime_adapters.py`) | Passive state estimators (e.g. progress, drift, fatigue) — never called directly by the engine |
 | **Runtime adapter** | `controllers/runtime_adapters.py` | Core engine (`interpret_turn_input`) | Synthesis layer — runs NLP pre-processing (Phase A) and signal synthesis (Phase B), calls domain-lib internally, writes engine contract fields |
-| **World-sim persona** | `world-sim/` (optional) | Domain runtime adapter — selected once at session start in `build_initial_learning_state`; theme hint injected on every turn via `interpret_turn_input` | Narrative framing layer — cosmetic only; domain physics and invariants are unchanged. Three files: spec (parameters), consent (activation gate), mastery (reward surface). |
 
 See [`docs/7-concepts/domain-adapter-pattern.md`](../docs/7-concepts/domain-adapter-pattern.md) for the full authoring guide including the engine contract field reference and the `problem_solved` / `problem_status` pattern.
-
-See [`docs/7-concepts/world-sim-persona-pattern.md`](../docs/7-concepts/world-sim-persona-pattern.md) for the full persona pattern reference, including static vs. dynamic theme selection, configuration layout, and the implementation checklist for adding a world-sim to a new domain.
 
 ---
 
@@ -174,7 +117,7 @@ mkdir -p model-packs/{org}/{subject-level}
 
 ### 2. Write domain-physics.yaml
 
-Use the template from `modules/algebra-level-1/domain-physics.yaml` as a starting point. Your YAML must conform to [`../standards/domain-physics-schema-v1.json`](../standards/domain-physics-schema-v1.json).
+Use `template/modules/example-module/domain-physics.yaml` as a starting point. Your YAML must conform to [`../standards/domain-physics-schema-v1.json`](../standards/domain-physics-schema-v1.json).
 
 ### 3. Validate and convert to JSON
 
@@ -186,7 +129,7 @@ python ../reference-implementations/yaml-to-json-converter.py \
 
 ### 4. Write the entity profile template
 
-Use the profile template from an existing pack as a base (for example, `student-profile-template.yaml` in the education pack, or a domain-equivalent name in your pack). The template defines the initial state for new entities.
+Use `template/profiles/entity.yaml` as a base. The template defines the initial state for new entities.
 
 ### 5. Write tool adapters (if needed)
 
@@ -276,20 +219,20 @@ Domain-lib is organised into subcategories:
 Examples of reference specs:
 - A turn interpretation spec defining the JSON output schema for field extraction
 - A command interpreter spec defining disambiguation rules and parameter schemas
-- A ZPD monitor specification that defines zone boundaries and drift thresholds
+- A drift monitor specification that defines zone boundaries and thresholds
 
 Domain-lib files have **no callable entry point** (reference specs) or are **pure-function modules** (sensors, group libraries). They are consumed by the LLM as context, by the runtime adapter as configuration lookup, or by the SLM for structured extraction. They describe *what* the domain measures, not *how* to compute it.
 
 `prompts/` contains only persona directives (`domain-persona-v1.md`) — the CI's voice and identity. It must not contain interpretation schemas or reference material.
 
-`world-sim/` content is a separate optional layer for interaction framing. It is not the source of normative thresholds or standing-order policy.
+Optional narrative-framing content (themes, branding) is a separate layer for interaction framing. It is not the source of normative thresholds or standing-order policy.
 
 ### Tool-Adapters (Active Deterministic Tools)
 
 The `tool-adapters/` folder holds **active tools** — deterministic functions that accept structured input and produce structured output. Each tool has a YAML adapter specification conforming to [`../standards/tool-adapter-schema-v1.json`](../standards/tool-adapter-schema-v1.json), plus a backing implementation (typically in `reference-implementations/tool-adapters.py`).
 
 Examples:
-- An algebra parser that tokenises student work into steps and checks algebraic equivalence
+- A parts-lookup tool that checks a part number against the supplier catalogue
 - A substitution checker that plugs a value into an equation and returns pass/fail
 - A unit-conversion calculator that converts between measurement systems
 
@@ -323,7 +266,7 @@ The authoritative execution flow is:
 5. Orchestrator evaluates module invariants and resolves standing-order/escalation outcomes.
 6. System Log records are appended for accountability.
 
-`world-sim/` may shape interaction framing, but it does not define normative thresholds, standing-order policy, or escalation policy.
+Narrative framing may shape interaction, but it does not define normative thresholds, standing-order policy, or escalation policy.
 
 ---
 
@@ -342,10 +285,10 @@ Packs that fail validation are not usable.
 
 ## Available Domains
 
-| Domain | Pack | Version | Status |
-|--------|------|---------|--------|
-| Education — Algebra Level 1 | `education/modules/algebra-level-1` | 0.4.0 | Active |
-| Agriculture | `agriculture/` | — | Placeholder |
+| Domain | Pack | Status |
+|--------|------|--------|
+| System | `system/modules/system-core` | Active |
+| Template | `template/modules/example-module` | Scaffold |
 
 ---
 

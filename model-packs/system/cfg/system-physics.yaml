@@ -51,8 +51,8 @@ universal_base_identity: >
 # ── System Identity ───────────────────────────────────────────
 #
 # Canonical identity block. Prevents the CI from hallucinating platform
-# names drawn from domain-level immersion themes (e.g. "Helios" is a
-# narrative overlay in the education domain, not the system name).
+# names drawn from domain-level immersion themes (e.g. a narrative
+# overlay a pack applies is not the system name).
 
 system_identity:
   system_name: "Project Lumina"
@@ -261,13 +261,13 @@ ci_output_contract:
 #      SLM/LLM prompt as grounding context.
 #
 #   2. Turn Interpretation (Evidence Extraction)
-#      The SLM or LLM classifies the operator/student message into a
+#      The SLM or LLM classifies the operator/actor message into a
 #      structured evidence dict.  Default fields fill any gaps.
 #
 #   3. Deterministic Tool Verification (Ground Truth Override)
 #      Domain-scoped verification tools OVERWRITE evidence fields with
-#      ground truth.  Education: algebra parser.  System: policy boundary
-#      verifier + disclosure scanner.  Agriculture: collar sensor.
+#      ground truth.  System: policy boundary verifier + disclosure
+#      scanner.  Vertical packs register their own verifiers.
 #      This is the critical gate: the SLM/LLM cannot bypass deterministic
 #      verification by producing different evidence.
 #
@@ -300,10 +300,6 @@ deterministic_gating_contract:
       - validate_command_schema
       - verify_policy_boundaries
       - verify_no_disclosure
-    education:
-      - algebra_parser
-    agriculture:
-      - collar_sensor
 
 # ────────────────────────────────────────────────────────────────────────────
 # Glossary — Lumina infrastructure controlled vocabulary
@@ -408,8 +404,7 @@ glossary:
       - domain_pack
       - admin
     example_in_context: >-
-      The education domain_physics defines the scaffolding_only invariant;
-      if violated the standing order apply_zpdcorrection fires.
+      A pack's domain_physics defines a no_direct_answer invariant; if violated the standing order request_clarification fires.
 
   - term: prompt_contract
     definition: >-
@@ -423,8 +418,7 @@ glossary:
       - orchestrator
       - tool_adapter
     example_in_context: >-
-      The prompt_contract for a student session includes the ZPD state and
-      the domain glossary alongside the system physics output rules.
+      The prompt_contract for an operator session includes the module state and the domain glossary alongside the system physics output rules.
 
   - term: standing_order
     definition: >-
@@ -483,8 +477,7 @@ glossary:
       - system_logs
       - domain_physics
     example_in_context: >-
-      The policy_commitment_gate halts server startup if the education
-      domain-physics.json hash is absent from the system log.
+      The policy_commitment_gate halts server startup if a registered pack's domain-physics.json hash is absent from the system log.
 
   - term: domain_pack
     definition: >-
@@ -500,13 +493,11 @@ glossary:
       - admin
       - domain_registry
     example_in_context: >-
-      The model-packs/education/ folder is the education domain_pack;
-      it contains the full physics, tools, and runtime config for the
-      tutoring domain.
+      The model-packs/template/ folder is a domain_pack scaffold; it contains the physics, tools, and runtime config a new vertical starts from.
 
   - term: admin
     definition: >-
-      The human expert role (teacher, agronomist, clinician, operator) who
+      The human expert role (shop owner, agronomist, clinician, operator) who
       authors a domain pack and owns its domain physics.  The Domain Authority
       is the ultimate decision-maker for their domain's rules.
     aliases:
@@ -517,8 +508,7 @@ glossary:
       - domain_pack
       - domain_physics
     example_in_context: >-
-      The admin for the education pack may update the ZPD
-      thresholds in domain-physics.json; the change must be committed to
+      The admin for a pack may update the escalation thresholds in domain-physics.json; the change must be committed to
       the System Logs before it takes effect.
 
   - term: meta_authority
@@ -567,8 +557,7 @@ glossary:
       - rbac
       - system_logs
     example_in_context: >-
-      The trace_event carries a pseudonymous_id, not the student's real
-      name, ensuring the System Logs is auditable without exposing PII.
+      The trace_event carries a pseudonymous_id, not the actor's real name, ensuring the System Logs is auditable without exposing PII.
 
   - term: rbac
     definition: >-
@@ -602,8 +591,7 @@ glossary:
       - orchestrator
       - domain_physics
     example_in_context: >-
-      The check_zpd_position tool_adapter re-evaluates the student's ZPD
-      state from the domain-lib signal and writes the verified value into
+      The verify_reading tool_adapter re-evaluates the entity's sensor state from the domain-lib signal and writes the verified value into
       the prompt contract before the LLM sees it.
 
   - term: orchestrator
@@ -627,8 +615,7 @@ glossary:
   - term: domain_lib
     definition: >-
       Domain-owned passive state estimators called by the runtime adapter
-      each turn to update mutable entity state (e.g., ZPD position, fluency
-      level, fatigue signal).  The core engine never calls domain-lib
+      each turn to update mutable entity state (e.g., progress position, drift level, fatigue signal).  The core engine never calls domain-lib
       components directly.
     aliases:
       - domain lib
@@ -638,9 +625,7 @@ glossary:
       - orchestrator
       - tool_adapter
     example_in_context: >-
-      The education domain_lib exposes fluency_monitor and zpd_estimator;
-      both are called by the education runtime adapter before each
-      orchestrator turn.
+      A vertical domain_lib exposes drift_monitor and progress_estimator; both are called by the pack runtime adapter before each orchestrator turn.
 
   - term: novel_synthesis
     definition: >-
@@ -658,7 +643,7 @@ glossary:
       - escalation_trigger
       - domain_physics
     example_in_context: >-
-      The algebra domain's standard_method_preferred invariant fires with
+      A module's standard_method_preferred invariant fires with
       signal_type NOVEL_PATTERN when the subject uses an unrecognized
       solution method. The domain authority reviews and either verifies
       or rejects the synthesis.
@@ -838,9 +823,8 @@ glossary:
       - rbac
       - admin
     example_in_context: >-
-      A domain authority says "update the coefficient threshold in algebra
-      to 0.8". The SLM translates this to {operation: update_domain_physics,
-      target: algebra, params: {updates: {coefficient_threshold: 0.8}}}.
+      A domain authority says "update the coefficient threshold in intake to 0.8". The SLM translates this to {operation: update_domain_physics,
+      target: intake, params: {updates: {coefficient_threshold: 0.8}}}.
       The update endpoint then checks can_govern_domain() before executing.
 
   - term: context_compression

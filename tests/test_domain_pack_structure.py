@@ -9,13 +9,10 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DOMAIN_PACKS = REPO_ROOT / "model-packs"
 SYSTEM_PACK = DOMAIN_PACKS / "system"
-EDUCATION_PACK = DOMAIN_PACKS / "education"
-AGRICULTURE_PACK = DOMAIN_PACKS / "agriculture"
-ASSISTANT_PACK = DOMAIN_PACKS / "assistant"
-CODING_AGENT_PACK = DOMAIN_PACKS / "coding-agent"
+TEMPLATE_PACK = DOMAIN_PACKS / "template"
 
-ALL_PACKS = [SYSTEM_PACK, EDUCATION_PACK, AGRICULTURE_PACK, ASSISTANT_PACK, CODING_AGENT_PACK]
-PACK_IDS = ["system", "education", "agriculture", "assistant", "coding-agent"]
+ALL_PACKS = [SYSTEM_PACK, TEMPLATE_PACK]
+PACK_IDS = ["system", "template"]
 
 
 class TestReferenceDirectoryExists:
@@ -41,28 +38,17 @@ class TestSensorsDirectory:
     def test_system_sensors(self):
         assert (SYSTEM_PACK / "domain-lib" / "sensors").is_dir()
 
-    def test_agriculture_sensors(self):
-        assert (AGRICULTURE_PACK / "domain-lib" / "sensors").is_dir()
 
+class TestSpecsInReference:
+    """Spec .md files must live in domain-lib/reference/, not domain-lib root."""
 
-class TestEducationSpecsInReference:
-    """Education spec .md files must be in reference/, not domain-lib root."""
-
-    EXPECTED_SPECS = [
-        "compressed-state-estimators.md",
-        "zpd-monitor-spec-v1.md",
-        "fatigue-estimation-spec-v1.md",
-    ]
-
-    @pytest.mark.parametrize("spec_name", EXPECTED_SPECS)
-    def test_spec_in_reference(self, spec_name: str):
-        ref = EDUCATION_PACK / "domain-lib" / "reference" / spec_name
-        assert ref.is_file(), f"{spec_name} should be in domain-lib/reference/"
-
-    @pytest.mark.parametrize("spec_name", EXPECTED_SPECS)
-    def test_spec_not_at_root(self, spec_name: str):
-        root = EDUCATION_PACK / "domain-lib" / spec_name
-        assert not root.exists(), f"{spec_name} should NOT be at domain-lib root"
+    @pytest.mark.parametrize("pack", ALL_PACKS, ids=PACK_IDS)
+    def test_no_spec_markdown_at_domain_lib_root(self, pack: Path):
+        domain_lib = pack / "domain-lib"
+        if not domain_lib.is_dir():
+            pytest.skip(f"{pack.name} has no domain-lib/")
+        stray = [p.name for p in domain_lib.glob("*-spec-v*.md")]
+        assert not stray, f"Spec files should be in domain-lib/reference/: {stray}"
 
 
 class TestPromptsContainOnlyPersona:

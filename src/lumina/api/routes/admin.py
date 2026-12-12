@@ -640,8 +640,8 @@ async def _dispatch_command(
     # Inject domain_id from the request into params so query operations
     # (e.g. list_commands) can scope to the session's active domain.
     # The frontend sends the session's active module path (e.g.
-    # "domain/edu/domain-authority/v1") which must be resolved to the
-    # registry domain ID ("education") before injection.
+    # "domain/tmpl/example-module/v1") which must be resolved to the
+    # registry domain ID ("template") before injection.
     _parsed_params = parsed.get("params")
     if isinstance(_parsed_params, dict) and not _parsed_params.get("domain_id") and req.domain_id:
         _injected_domain = req.domain_id

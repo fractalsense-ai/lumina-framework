@@ -19,31 +19,10 @@ from lumina.core.slm import SLM_TURN_MAX_TOKENS, TaskWeight, call_slm, classify_
 def render_contract_response(
     prompt_contract: dict[str, Any],
     runtime: dict[str, Any],
-    mud_world_state: dict[str, Any] | None = None,
-    world_sim_theme: dict[str, Any] | None = None,
 ) -> str:
-    """Deterministic fallback driven by domain runtime config templates.
-
-    When MUD world state is present, uses narrative-aware templates from
-    ``deterministic_templates_mud`` that inject guide_npc, zone, protagonist,
-    and other world-sim narrative constants into the response.
-    """
+    """Deterministic fallback driven by domain runtime config templates."""
     prompt_type = str(prompt_contract.get("prompt_type", "default"))
     task_id = str(prompt_contract.get("task_id", "task"))
-
-    # Try MUD-aware templates first when world-sim is active
-    if mud_world_state and mud_world_state.get("zone"):
-        mud_templates = runtime.get("deterministic_templates_mud") or {}
-        mud_template = mud_templates.get(prompt_type) or mud_templates.get("default")
-        if mud_template:
-            fmt_vars = {"task_id": task_id, "prompt_type": prompt_type}
-            fmt_vars.update(mud_world_state)
-            if world_sim_theme:
-                fmt_vars["theme_label"] = world_sim_theme.get("label", "")
-            try:
-                return mud_template.format(**fmt_vars)
-            except KeyError:
-                pass  # Fall through to plain templates
 
     templates = runtime["deterministic_templates"]
     template = templates.get(prompt_type) or templates.get("default") or "Continue with {task_id}."
@@ -57,8 +36,6 @@ def interpret_turn_input(
     input_text: str,
     task_context: dict[str, Any],
     runtime: dict[str, Any],
-    world_sim_theme: dict[str, Any] | None = None,
-    mud_world_state: dict[str, Any] | None = None,
     slm_weight_overrides: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     interpreter = runtime["turn_interpreter_fn"]
@@ -87,10 +64,6 @@ def interpret_turn_input(
     nlp_fn = runtime.get("nlp_pre_interpreter_fn")
     if nlp_fn is not None and "nlp_pre_interpreter_fn" in _interp_sig.parameters:
         kwargs["nlp_pre_interpreter_fn"] = nlp_fn
-    if world_sim_theme:
-        kwargs["world_sim_theme"] = world_sim_theme
-    if mud_world_state and "mud_world_state" in _interp_sig.parameters:
-        kwargs["mud_world_state"] = mud_world_state
     try:
         return interpreter(**kwargs)
     except Exception as _exc:

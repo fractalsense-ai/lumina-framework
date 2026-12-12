@@ -81,8 +81,6 @@ def attach_sandbox_evidence(
     orchestrator: Any,
     turn_data: dict[str, Any],
     inspection_result: Any,
-    world_sim_theme: dict[str, Any],
-    mud_world_state: dict[str, Any],
 ) -> dict[str, Any]:
     """Attach raw structured sandbox_mode evidence to the result dict.
 
@@ -103,8 +101,6 @@ def attach_sandbox_evidence(
         "inspection_result": inspection_result.to_dict(),
         "invariant_checks": inspection_result.invariant_results,
         "evidence": turn_data,
-        "world_sim_active": bool(mud_world_state.get("zone")),
-        "mud_world_state": mud_world_state or None,
     }
 
     if result.get("structured_content") is None:

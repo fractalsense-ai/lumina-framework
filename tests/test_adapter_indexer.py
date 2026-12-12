@@ -267,8 +267,9 @@ class TestBuildRouterIndex:
         if not dp_root.is_dir():
             pytest.skip("model-packs not found")
         index = build_router_index(dp_root)
-        assert len(index.adapters) >= 4  # 3 edu + 1 agri
-        assert len(index.runtime_adapter_modules) >= 2
+        assert "adapter/tmpl/example-tool/v1" in index.adapters
+        assert "system/runtime_adapters" in index.runtime_adapter_modules
+        assert "template/runtime_adapters" in index.runtime_adapter_modules
 
     def test_duplicate_id_keeps_first(self, tmp_path: Path):
         """Two domain packs with the same adapter ID — first wins (sorted order)."""

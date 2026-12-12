@@ -340,23 +340,17 @@ class TestEnsureUserProfile:
 class TestRealLayerFiles:
     """Verify the actual YAML files in model-packs/ compose correctly."""
 
-    BASE_PATH = REPO_ROOT / "model-packs" / "system" / "cfg" / "base-entity-profile.yaml"
-    DOMAIN_EXT = REPO_ROOT / "model-packs" / "education" / "cfg" / "domain-profile-extension.yaml"
-    PROFILES_DIR = REPO_ROOT / "model-packs" / "education" / "profiles"
+    RUNTIME_CONFIG = REPO_ROOT / "model-packs" / "template" / "cfg" / "runtime-config.yaml"
 
-    @pytest.mark.parametrize("role,expected_key,absent_key", [
-        ("student", "learning_state", "educator_state"),
-        ("teacher", "educator_state", "learning_state"),
-        ("teaching_assistant", "assistant_state", "educator_state"),
-        ("parent", "guardian_state", "learning_state"),
-    ])
-    def test_layer_composition(self, role, expected_key, absent_key):
-        role_path = self.PROFILES_DIR / f"{role}.yaml"
-        assert role_path.exists(), f"Missing role template: {role_path}"
+    def test_template_default_profile_composition(self):
+        runtime = yaml.safe_load(self.RUNTIME_CONFIG.read_text(encoding="utf-8"))["runtime"]
+        base_path = REPO_ROOT / runtime["base_profile_path"]
+        ext_path = REPO_ROOT / runtime["domain_profile_extension_path"]
+        role_path = REPO_ROOT / runtime["profile_templates"]["default"]
+        for path in (base_path, ext_path, role_path):
+            assert path.exists(), f"Missing profile layer: {path}"
 
-        profile = _assemble_profile(
-            str(self.BASE_PATH), str(self.DOMAIN_EXT), str(role_path),
-        )
+        profile = _assemble_profile(str(base_path), str(ext_path), str(role_path))
         # Base fields
         assert "entity_id" in profile
         assert "preferences" in profile
@@ -364,9 +358,9 @@ class TestRealLayerFiles:
         # Domain extension fields
         assert "consent" in profile
         assert "session_history" in profile
-        # Role-specific fields
-        assert expected_key in profile, f"Expected '{expected_key}' in {role} profile"
-        assert absent_key not in profile, f"Unexpected '{absent_key}' in {role} profile"
+        # Role-specific fields, deep-merged over the base
+        assert "entity_state" in profile
+        assert profile["preferences"]["explanation_style"] == "standard"
 
 
 # ---------------------------------------------------------------------------

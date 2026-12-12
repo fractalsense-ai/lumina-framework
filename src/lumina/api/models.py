@@ -195,7 +195,7 @@ class EscalationResolveRequest(BaseModel):
     decision: str  # "approve", "reject", "defer"
     reasoning: str
     generate_pin: bool = False          # generate OTP so child can self-unlock
-    intervention_notes: str | None = None  # teacher's description of what they did
+    intervention_notes: str | None = None  # resolver's description of what they did
     generate_proposal: bool = False     # trigger domain-physics proposal from notes
 
 

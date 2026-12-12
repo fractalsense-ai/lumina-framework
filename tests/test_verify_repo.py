@@ -350,7 +350,6 @@ def test_main_returns_0_when_no_errors(monkeypatch: pytest.MonkeyPatch) -> None:
     noop = lambda errors: None
     with (
         patch.object(verify_mod, "check_runtime_config_paths", noop),
-        patch.object(verify_mod, "check_algebra_version_alignment", noop),
         patch.object(verify_mod, "check_markdown_relative_links", noop),
         patch.object(verify_mod, "check_frontend_essentials", noop),
         patch.object(verify_mod, "check_domain_tool_adapter_linkage", noop),
@@ -371,7 +370,6 @@ def test_main_returns_1_when_errors(monkeypatch: pytest.MonkeyPatch) -> None:
     noop = lambda errors: None
     with (
         patch.object(verify_mod, "check_runtime_config_paths", add_error),
-        patch.object(verify_mod, "check_algebra_version_alignment", noop),
         patch.object(verify_mod, "check_markdown_relative_links", noop),
         patch.object(verify_mod, "check_frontend_essentials", noop),
         patch.object(verify_mod, "check_domain_tool_adapter_linkage", noop),

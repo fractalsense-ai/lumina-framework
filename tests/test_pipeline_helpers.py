@@ -213,8 +213,6 @@ class TestAttachSandboxData:
             result, orch,
             turn_data={"q": 1},
             inspection_result=ir,
-            world_sim_theme={},
-            mud_world_state={},
         )
         assert out["structured_content"]["sandbox"]["state_snapshot"] == {
             "score": 0.8,
@@ -231,13 +229,9 @@ class TestAttachSandboxData:
             result, orch,
             turn_data={},
             inspection_result=ir,
-            world_sim_theme={},
-            mud_world_state={"zone": "forest"},
         )
         hd = out["structured_content"]["sandbox"]
         assert hd["state_snapshot"] == {"health": 100}
-        assert hd["world_sim_active"] is True
-        assert hd["mud_world_state"] == {"zone": "forest"}
 
     @pytest.mark.unit
     def test_unknown_state_type_gives_empty_snapshot(self) -> None:
@@ -249,8 +243,6 @@ class TestAttachSandboxData:
             result, orch,
             turn_data={"k": "v"},
             inspection_result=ir,
-            world_sim_theme={},
-            mud_world_state={},
         )
         hd = out["structured_content"]["sandbox"]
         assert hd["state_snapshot"] == {}
@@ -266,27 +258,9 @@ class TestAttachSandboxData:
             result, orch,
             turn_data={},
             inspection_result=ir,
-            world_sim_theme={},
-            mud_world_state={},
         )
         assert out["structured_content"]["previous_key"] == "value"
         assert "sandbox" in out["structured_content"]
-
-    @pytest.mark.unit
-    def test_empty_mud_world_state_gives_world_sim_inactive(self) -> None:
-        """world_sim_active is False when mud_world_state has no 'zone' key."""
-        orch = self._make_orchestrator({})
-        ir = self._make_inspection()
-        result: dict[str, Any] = {}
-        out = attach_sandbox_evidence(
-            result, orch,
-            turn_data={},
-            inspection_result=ir,
-            world_sim_theme={},
-            mud_world_state={},
-        )
-        assert out["structured_content"]["sandbox"]["world_sim_active"] is False
-        assert out["structured_content"]["sandbox"]["mud_world_state"] is None
 
 
 # ═══════════════════════════════════════════════════════════════════════════

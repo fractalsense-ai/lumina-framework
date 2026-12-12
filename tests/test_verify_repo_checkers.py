@@ -3,7 +3,6 @@
 Targets the missing branches in:
   - check_runtime_config_paths (value missing/invalid, additional_specs non-list,
     additional_specs dict item, invalid dict item)
-  - check_algebra_version_alignment (JSON parse error, yaml mismatch)
   - check_frontend_essentials (missing files)
   - check_domain_tool_adapter_linkage (tool_adapters declared, adapters dir missing,
     declared id not found)
@@ -20,7 +19,6 @@ import pytest
 
 import lumina.systools.verify_repo as verify_mod
 from lumina.systools.verify_repo import (
-    check_algebra_version_alignment,
     check_auth_infrastructure,
     check_docs_structure,
     check_domain_tool_adapter_linkage,
@@ -36,34 +34,34 @@ def _patch_root(tmp_path: Path):
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 
-def _write_runtime_cfg(edu_dir: Path, content: str) -> None:
+def _write_runtime_cfg(pack_dir: Path, content: str) -> None:
     """Write runtime-config.yaml with the given content."""
-    edu_dir.mkdir(parents=True, exist_ok=True)
-    (edu_dir / "runtime-config.yaml").write_text(content, encoding="utf-8")
+    pack_dir.mkdir(parents=True, exist_ok=True)
+    (pack_dir / "runtime-config.yaml").write_text(content, encoding="utf-8")
 
 
 def _make_full_runtime_config(tmp_path: Path) -> None:
     """Create a complete valid runtime-config.yaml plus all target files."""
-    edu_dir = tmp_path / "model-packs" / "education"
-    edu_dir.mkdir(parents=True, exist_ok=True)
+    pack_dir = tmp_path / "model-packs" / "acme"
+    pack_dir.mkdir(parents=True, exist_ok=True)
 
     for rel in [
         "specs/domain-system-prompt.md",
         "specs/turn-interpretation-prompt.md",
-        "model-packs/education/domain-physics.json",
-        "model-packs/education/profiles/student.yaml",
+        "model-packs/acme/domain-physics.json",
+        "model-packs/acme/profiles/entity.yaml",
     ]:
         p = tmp_path / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text("content", encoding="utf-8")
 
     _write_runtime_cfg(
-        edu_dir,
+        pack_dir,
         "runtime:\n"
         "  domain_system_prompt_path: specs/domain-system-prompt.md\n"
         "  turn_interpretation_prompt_path: specs/turn-interpretation-prompt.md\n"
-        "  domain_physics_path: model-packs/education/domain-physics.json\n"
-        "  subject_profile_path: model-packs/education/profiles/student.yaml\n",
+        "  domain_physics_path: model-packs/acme/domain-physics.json\n"
+        "  subject_profile_path: model-packs/acme/profiles/entity.yaml\n",
     )
 
 
@@ -73,14 +71,14 @@ def _make_full_runtime_config(tmp_path: Path) -> None:
 @pytest.mark.unit
 def test_check_runtime_config_paths_value_not_str(tmp_path: Path) -> None:
     """Required key present but value is not a string triggers errors.append + continue."""
-    edu_dir = tmp_path / "model-packs" / "education"
+    pack_dir = tmp_path / "model-packs" / "acme"
     # Write a runtime config where domain_system_prompt_path is missing (None in yaml)
     _write_runtime_cfg(
-        edu_dir,
+        pack_dir,
         "runtime:\n"
         "  turn_interpretation_prompt_path: specs/turn.md\n"
-        "  domain_physics_path: model-packs/education/domain-physics.json\n"
-        "  subject_profile_path: model-packs/education/profiles/student.yaml\n",
+        "  domain_physics_path: model-packs/acme/domain-physics.json\n"
+        "  subject_profile_path: model-packs/acme/profiles/entity.yaml\n",
         # domain_system_prompt_path is absent → value is None → not isinstance(value, str)
     )
     errors: list[str] = []
@@ -94,11 +92,11 @@ def test_check_runtime_config_paths_value_not_str(tmp_path: Path) -> None:
 def test_check_runtime_config_paths_additional_specs_not_a_list(tmp_path: Path) -> None:
     """additional_specs that is not a list (e.g. a scalar) triggers an error."""
     _make_full_runtime_config(tmp_path)
-    edu_dir = tmp_path / "model-packs" / "education"
-    content = (edu_dir / "runtime-config.yaml").read_text(encoding="utf-8")
+    pack_dir = tmp_path / "model-packs" / "acme"
+    content = (pack_dir / "runtime-config.yaml").read_text(encoding="utf-8")
     # Append additional_specs as a scalar (invalid format)
     content += "  additional_specs: not-a-list\n"
-    (edu_dir / "runtime-config.yaml").write_text(content, encoding="utf-8")
+    (pack_dir / "runtime-config.yaml").write_text(content, encoding="utf-8")
 
     errors: list[str] = []
     with _patch_root(tmp_path):
@@ -110,7 +108,7 @@ def test_check_runtime_config_paths_additional_specs_not_a_list(tmp_path: Path) 
 def test_check_runtime_config_paths_additional_specs_dict_item_valid(tmp_path: Path) -> None:
     """additional_specs dict item with valid 'path' key resolves correctly."""
     _make_full_runtime_config(tmp_path)
-    edu_dir = tmp_path / "model-packs" / "education"
+    pack_dir = tmp_path / "model-packs" / "acme"
     # Create the target spec file
     spec_file = tmp_path / "specs" / "extra.md"
     spec_file.parent.mkdir(parents=True, exist_ok=True)
@@ -118,10 +116,10 @@ def test_check_runtime_config_paths_additional_specs_dict_item_valid(tmp_path: P
 
     # Write dict-style additional_spec using indented mapping format
     # (The yaml_loader parses '  - path: specs/extra.md' correctly as separate entries)
-    content = (edu_dir / "runtime-config.yaml").read_text(encoding="utf-8")
+    content = (pack_dir / "runtime-config.yaml").read_text(encoding="utf-8")
     # Use a pre-built YAML string that the lumina yaml_loader will parse as a dict item
     content += "  additional_specs:\n    - specs/extra.md\n"
-    (edu_dir / "runtime-config.yaml").write_text(content, encoding="utf-8")
+    (pack_dir / "runtime-config.yaml").write_text(content, encoding="utf-8")
 
     errors: list[str] = []
     with _patch_root(tmp_path):
@@ -133,48 +131,20 @@ def test_check_runtime_config_paths_additional_specs_dict_item_valid(tmp_path: P
 def test_check_runtime_config_paths_additional_specs_invalid_item(tmp_path: Path) -> None:
     """additional_specs item that is neither string nor meaningful dict triggers error."""
     _make_full_runtime_config(tmp_path)
-    edu_dir = tmp_path / "model-packs" / "education"
+    pack_dir = tmp_path / "model-packs" / "acme"
 
     # Write a runtime config manually where additional_specs has an empty/missing path
     # We'll write a YAML where the spec entry is an empty string → not path_value
-    content = (edu_dir / "runtime-config.yaml").read_text(encoding="utf-8")
+    content = (pack_dir / "runtime-config.yaml").read_text(encoding="utf-8")
     # An entry with just whitespace as the path string — will produce empty path_value = ""
     content += "  additional_specs:\n    - ''\n"
-    (edu_dir / "runtime-config.yaml").write_text(content, encoding="utf-8")
+    (pack_dir / "runtime-config.yaml").write_text(content, encoding="utf-8")
 
     errors: list[str] = []
     with _patch_root(tmp_path):
         check_runtime_config_paths(errors)
     # The empty-string entry triggers "must be a string or mapping with 'path'" error
     assert any("must be a string or mapping" in e or "missing file" in e for e in errors)
-
-
-# ── check_algebra_version_alignment ──────────────────────────────────────────
-
-
-@pytest.mark.unit
-def test_check_algebra_version_alignment_json_parse_error(tmp_path: Path) -> None:
-    """Invalid domain-physics.json triggers the exception handler error."""
-    alg_dir = tmp_path / "model-packs" / "education" / "modules" / "algebra-level-1"
-    alg_dir.mkdir(parents=True, exist_ok=True)
-
-    (alg_dir / "domain-physics.json").write_text("INVALID JSON {{{", encoding="utf-8")
-    (alg_dir / "CHANGELOG.md").write_text("# Changelog\n\n## v2.0.0\n\n- Changes\n", encoding="utf-8")
-
-    (tmp_path / "examples").mkdir(parents=True, exist_ok=True)
-    (tmp_path / "examples" / "README.md").write_text(
-        "Algebra Level 1 v2.0.0\n", encoding="utf-8"
-    )
-    (tmp_path / "model-packs").mkdir(parents=True, exist_ok=True)
-    (tmp_path / "model-packs" / "README.md").write_text(
-        "| Education — Algebra Level 1 | `education/modules/algebra-level-1` | 2.0.0 |\n",
-        encoding="utf-8",
-    )
-
-    errors: list[str] = []
-    with _patch_root(tmp_path):
-        check_algebra_version_alignment(errors)
-    assert any("parse error" in e.lower() or "json" in e.lower() for e in errors)
 
 
 # ── check_frontend_essentials ─────────────────────────────────────────────────
@@ -242,9 +212,9 @@ def test_check_domain_tool_adapter_linkage_no_physics_files(tmp_path: Path) -> N
 @pytest.mark.unit
 def test_check_domain_tool_adapter_linkage_no_tool_adapters_declared(tmp_path: Path) -> None:
     """Physics file with no tool_adapters → no errors."""
-    module_dir = tmp_path / "model-packs" / "education" / "algebra-level-1"
+    module_dir = tmp_path / "model-packs" / "acme" / "intake"
     module_dir.mkdir(parents=True, exist_ok=True)
-    physics = {"id": "algebra-level-1", "version": "1.0.0"}
+    physics = {"id": "intake", "version": "1.0.0"}
     (module_dir / "domain-physics.json").write_text(json.dumps(physics), encoding="utf-8")
 
     errors: list[str] = []
@@ -256,10 +226,10 @@ def test_check_domain_tool_adapter_linkage_no_tool_adapters_declared(tmp_path: P
 @pytest.mark.unit
 def test_check_domain_tool_adapter_linkage_adapter_dir_missing(tmp_path: Path) -> None:
     """tool_adapters declared but tool-adapters/ directory missing → error."""
-    module_dir = tmp_path / "model-packs" / "education" / "algebra-level-1"
+    module_dir = tmp_path / "model-packs" / "acme" / "intake"
     module_dir.mkdir(parents=True, exist_ok=True)
     physics = {
-        "id": "algebra-level-1",
+        "id": "intake",
         "version": "1.0.0",
         "tool_adapters": ["substitution-checker"],
     }
@@ -276,12 +246,12 @@ def test_check_domain_tool_adapter_linkage_declared_id_not_in_adapters(
     tmp_path: Path,
 ) -> None:
     """Declared adapter id not found in tool-adapters/*.yaml → error."""
-    module_dir = tmp_path / "model-packs" / "education" / "algebra-level-1"
+    module_dir = tmp_path / "model-packs" / "acme" / "intake"
     adapter_dir = module_dir / "tool-adapters"
     adapter_dir.mkdir(parents=True, exist_ok=True)
 
     physics = {
-        "id": "algebra-level-1",
+        "id": "intake",
         "version": "1.0.0",
         "tool_adapters": ["substitution-checker"],
     }
@@ -299,12 +269,12 @@ def test_check_domain_tool_adapter_linkage_declared_id_not_in_adapters(
 @pytest.mark.unit
 def test_check_domain_tool_adapter_linkage_declared_id_found(tmp_path: Path) -> None:
     """Declared adapter id found in tool-adapters/*.yaml → no error."""
-    module_dir = tmp_path / "model-packs" / "education" / "algebra-level-1"
+    module_dir = tmp_path / "model-packs" / "acme" / "intake"
     adapter_dir = module_dir / "tool-adapters"
     adapter_dir.mkdir(parents=True, exist_ok=True)
 
     physics = {
-        "id": "algebra-level-1",
+        "id": "intake",
         "version": "1.0.0",
         "tool_adapters": ["substitution-checker"],
     }

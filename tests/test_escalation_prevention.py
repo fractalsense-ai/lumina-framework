@@ -41,12 +41,12 @@ def _load_api_module():
 
 @pytest.fixture
 def api_module(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/education/cfg/runtime-config.yaml")
+    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/template/cfg/runtime-config.yaml")
     monkeypatch.delenv("LUMINA_DOMAIN_REGISTRY_PATH", raising=False)
     mod = _load_api_module()
     mod.DOMAIN_REGISTRY = DomainRegistry(
         repo_root=_REPO_ROOT,
-        single_config_path="model-packs/education/cfg/runtime-config.yaml",
+        single_config_path="model-packs/template/cfg/runtime-config.yaml",
         load_runtime_context_fn=load_runtime_context,
     )
     mod.PERSISTENCE = NullPersistenceAdapter()
@@ -210,15 +210,6 @@ class TestUserTokenCannotReachAdmin:
         user_token = _make_user_token()
         resp = client.get(
             "/api/dashboard/telemetry",
-            headers=_auth_header(user_token),
-        )
-        assert resp.status_code == 403
-
-    def test_user_cannot_access_vocabulary_growth(self, client: TestClient) -> None:
-        _register_root(client)
-        user_token = _make_user_token()
-        resp = client.get(
-            "/api/dashboard/education/vocabulary-growth",
             headers=_auth_header(user_token),
         )
         assert resp.status_code == 403
