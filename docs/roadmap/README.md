@@ -135,9 +135,11 @@ The WS1 boundary guard is intended to reject retired learning-pack paths and
 vocabulary in `src/`, and the system-only registry removes the prior default
 dependency on vertical packs. The temporary Education vocabulary exception
 has been removed. Review of PR #101 found remaining `learning_state` references
-in `src/lumina/signals/__init__.py` and `src/lumina/signals/advisories.py`.
-Resolve or explicitly justify these references before treating the source
-boundary as free of learning-specific terminology. Domain-role resolution
+in `lumina.signals`. PR #101 resolves them by removing `lumina.signals`, the
+`rhythm_fft_analysis` daemon task, the domain-physics `signals` block, and the
+spectral advisory schema. That machinery grew out of the education affect
+monitor; signals are now treated as contract evidence (see
+[operational contract model](#operational-contract-model)). Domain-role resolution
 remains pack-owned; the framework must not assume student/teacher defaults.
 
 ### Operational contract model
@@ -156,6 +158,18 @@ maps to an existing or planned mechanism rather than a new subsystem.
 | Capability dependencies | The tools and information sources the operation needs. | Capability references resolved through MCP and constrained by the Tool Token (WS3, WS5). |
 | Validation mechanisms | How each requirement is checked. | Deterministic checks first; inference only when a requirement cannot be resolved deterministically (WS6). |
 | Exception and escalation policy | What happens when any element above fails. | A pack-declared escalation policy, recorded as an `EscalationRecord`. |
+
+**Signals are evidence.** A signal is a measurement a pack uses to decide
+whether a contract element holds. Examples include completion time and
+correctness for a learning exercise, a weather forecast for a field operation,
+and open-ticket age for a service bay. Packs declare which signals exist, where
+they come from, and which acceptance criteria or invariants they support. The
+core evaluates the declared criteria and records the outcome in the System Log.
+When a criterion is met, the postcondition opens the next operation, such as
+advancing to harder material. Signal computation that needs more than a
+deterministic check, such as statistics or forecasting, uses standard libraries
+or a pack's MCP capability. The Framework does not maintain its own signal
+analysis library.
 
 Escalation is the contract's failure branch, not a vertical feature. The pack
 declares, per trigger, the target role, how the target is resolved, the service

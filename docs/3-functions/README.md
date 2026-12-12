@@ -20,7 +20,6 @@ Internal library interfaces used by the Lumina runtime.
 | [persistence_adapter](persistence-adapter.md) | Abstract persistence interface |
 | [runtime_loader](../../reference-implementations/runtime_loader.py) | Domain runtime configuration loader |
 | [ppa_orchestrator](../../reference-implementations/ppa-orchestrator.py) | PPA orchestrator engine |
-| [signals](signals.md) | Domain-neutral signal processing primitives |
 
 Domain-specific interpreters, monitors, generators, and adapters belong to the
 owning pack or capability service; they are not framework library APIs.

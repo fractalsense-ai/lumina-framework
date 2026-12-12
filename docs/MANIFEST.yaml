@@ -610,13 +610,6 @@ artifacts:
   status: active
   last_updated: 2026-07-24
   sha256: 7cc888a796c75c7d18d608cb0301af20323adb3128d61b076e8a2ad3948a1a74
-- path: docs/7-concepts/signal-decomposition-framework.md
-  type: doc
-  section: 7
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-04-25
-  sha256: b59a9c1dd4f62c7ebd50ed60b3baae9c0dfaff873c82e27d016026756f6cde78
 - path: docs/7-concepts/telemetry-masking.md
   type: doc
   section: 7
@@ -869,13 +862,6 @@ artifacts:
   status: active
   last_updated: 2026-03-08
   sha256: 51f329e9da139d9eaed7b4c9e4d30f0f8080f2f82325eca486672fc7cf4637ae
-- path: docs/3-functions/signals.md
-  type: doc
-  section: 3
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-04-25
-  sha256: c64e6de3964981b4cdcbc95d36c1bf19950339d700106456083f020b103c6ee3
 - path: docs/5-standards/lumina-core.md
   type: standard
   doc_version: 1.0.0

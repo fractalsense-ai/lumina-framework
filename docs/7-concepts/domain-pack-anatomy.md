@@ -19,7 +19,9 @@ A pack may declare:
 
 1. **Operational contracts and physics** — preconditions, invariants,
    postconditions, acceptance criteria, evidence requirements, capability
-   dependencies, and validation mechanisms.
+   dependencies, and validation mechanisms. Signals are the pack's declared
+   evidence measurements, such as completion time or a forecast, and the
+   criteria they satisfy.
 2. **Modules** — scoped operations with their own physics and configuration.
 3. **Fast pre-interpreters** — deterministic pattern or regex triage before
    language-model work.
