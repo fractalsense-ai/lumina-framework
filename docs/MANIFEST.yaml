@@ -1394,12 +1394,6 @@ artifacts:
   status: active
   last_updated: 2026-03-08
   sha256: 61c659bbedc0a6485a32acfa25b349870aeb3af3f62c099c29aa4d783d4bb695
-- path: standards/spectral-advisory-schema-v1.json
-  type: schema
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-04-25
-  sha256: 6083be99ff3490dabbd474e44194752f7212947c0a50febc4f11c794bf975897
 - path: model-packs/system/docs/1-commands/README.md
   sha256: 81cd2d039c13e494269e77df35ad462b4239634c409a46e18e55ba1763f3c7e5
 - path: model-packs/system/docs/3-functions/README.md
@@ -1554,12 +1548,6 @@ artifacts:
   status: active
   last_updated: 2026-07-17
   sha256: d049ecc02825825c684ecaec0a5979ced693030091f3e0e20567f6a29f4eb794
-- path: tests/test_daemon_rhythm_fft.py
-  type: source
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-07-17
-  sha256: 7fbb474d02de64fb63e098ec2ea9f15468df26a994cf19cebd5e8988067133d4
 - path: docs/7-concepts/framework-boundary.md
   type: doc
   section: 7
