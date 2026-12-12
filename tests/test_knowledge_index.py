@@ -146,22 +146,17 @@ class TestKnowledgeIndexBuild:
         assert idx.lookup_term("nonexistent") is None
 
     @pytest.mark.unit
-    def test_build_modules_and_artifacts(self):
+    def test_excludes_modules_and_artifacts(self):
         idx = KnowledgeIndex()
         ctx = _make_domain_context(modules=SAMPLE_MODULES)
         summary = idx.build({"education": ctx})
 
-        assert summary["concept_nodes"] >= 2  # modules
-        node = idx.get_node("module:education:quadratics")
-        assert node is not None
-        assert node.kind == "module"
-
-        art = idx.get_node("artifact:education:solve_linear")
-        assert art is not None
-        assert art.kind == "artifact"
+        assert summary["concept_nodes"] == 0
+        assert idx.get_node("module:education:quadratics") is None
+        assert idx.get_node("artifact:education:solve_linear") is None
 
     @pytest.mark.unit
-    def test_build_invariants_and_standing_orders(self):
+    def test_excludes_invariants_and_standing_orders(self):
         idx = KnowledgeIndex()
         ctx = _make_domain_context(
             invariants=SAMPLE_INVARIANTS,
@@ -169,14 +164,9 @@ class TestKnowledgeIndexBuild:
         )
         summary = idx.build({"education": ctx})
 
-        inv = idx.get_node("invariant:education:equivalence_preserved")
-        assert inv is not None
-        assert inv.detail["severity"] == "critical"
-
-        so = idx.get_node("standing_order:education:request_more_steps")
-        assert so is not None
-
-        assert summary["concept_edges"] >= 1  # governs edge
+        assert idx.get_node("invariant:education:equivalence_preserved") is None
+        assert idx.get_node("standing_order:education:request_more_steps") is None
+        assert summary["concept_edges"] == 0
 
     @pytest.mark.unit
     def test_build_multi_domain(self):
@@ -231,12 +221,12 @@ class TestGetRelated:
         assert "coefficient" in labels or len(related) > 0
 
     @pytest.mark.unit
-    def test_prerequisite_traversal(self):
+    def test_excludes_prerequisite_edges(self):
         idx = KnowledgeIndex()
         idx.build({"education": _make_domain_context(modules=SAMPLE_MODULES)})
         related = idx.get_related("module:education:quadratics", depth=1)
         ids = {n.node_id for n in related}
-        assert "module:education:linear-equations" in ids
+        assert not ids
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -263,7 +253,7 @@ class TestPersistence:
         idx2 = KnowledgeIndex()
         assert idx2.load(tmp_path) is True
         assert idx2.lookup_term("variable") == "education"
-        assert idx2.get_node("module:education:quadratics") is not None
+        assert idx2.get_node("module:education:quadratics") is None
         assert idx2.stats["glossary_terms"] == idx.stats["glossary_terms"]
 
     @pytest.mark.unit
@@ -279,8 +269,8 @@ class TestPersistence:
         ])})
         idx.save(tmp_path)
         gt = json.loads((tmp_path / "glossary_table.json").read_text())
-        assert gt["x"] == "edu"
-        assert gt["y"] == "edu"
+        assert gt["x"] == ["edu"]
+        assert gt["y"] == ["edu"]
 
         cg = json.loads((tmp_path / "concept_graph.json").read_text())
         assert "nodes" in cg
@@ -393,5 +383,5 @@ class TestKnowledgeGraphRebuildTask:
         assert result.metadata["domains_indexed"] == 2
 
         gt = json.loads((tmp_path / "glossary_table.json").read_text())
-        assert gt["equation"] == "education"
-        assert gt["crop"] == "agriculture"
+        assert gt["equation"] == ["education"]
+        assert gt["crop"] == ["agriculture"]

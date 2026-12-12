@@ -225,12 +225,14 @@ class TestRebuildGlobalIndex:
 
 
 class TestRebuildAllDomainIndexes:
-    def test_rebuilds_all_plus_global(self, fake_repo: Path, tmp_path: Path):
+    def test_rebuilds_all_without_global(self, fake_repo: Path, tmp_path: Path):
         registry = VectorStoreRegistry(tmp_path / "stores")
         embedder = _make_mock_embedder()
         summary = rebuild_all_domain_indexes(registry, embedder, fake_repo)
         assert summary["domains_rebuilt"] >= 2  # edu + agri
-        assert len(summary["details"]) >= 3  # edu + agri + _global
+        assert len(summary["details"]) == summary["domains_rebuilt"]
+        assert "_global" not in {d["domain_id"] for d in summary["details"]}
+        assert "_global" not in registry._stores
 
     def test_total_chunks_aggregated(self, fake_repo: Path, tmp_path: Path):
         registry = VectorStoreRegistry(tmp_path / "stores")

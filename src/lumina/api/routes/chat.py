@@ -91,7 +91,7 @@ async def chat(
         routing_record["confidence"] = 1.0
     else:
         try:
-            from core_nlp import classify_domain
+            from lumina.core.nlp import classify_domain
         except ImportError:
             classify_domain = None  # type: ignore[assignment]
 

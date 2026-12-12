@@ -1,18 +1,7 @@
-"""knowledge_index.py — Global Knowledge Index for Project Lumina.
+"""Lightweight glossary navigation index (not an operational knowledge store).
 
-Centralises three layers of pre-processed knowledge that the system
-relies on *before* any SLM or LLM is invoked:
-
-1. **Glossary routing table** — every glossary term + alias → domain_id.
-   Used by :func:`lumina.core.nlp.classify_domain` as Pass 0 (O(1) lookup).
-2. **Concept graph** — nodes for glossary terms, invariants, standing orders,
-   artifacts; edges for related_terms, prerequisite chains, governs links.
-3. **Vector embeddings** — delegated to the existing MiniLM housekeeper /
-   :class:`lumina.retrieval.vector_store.VectorStore`.
-
-The index is persisted as flat JSON at ``data/knowledge-index/`` and
-eagerly loaded at server startup.  The ``knowledge_graph_rebuild``
-daemon batch task calls :meth:`KnowledgeIndex.build` to refresh it.
+Terms and aliases retain all candidate domains. Physics invariants, standing
+orders, artifacts and module internals stay in their owning scope.
 """
 
 from __future__ import annotations
@@ -73,15 +62,14 @@ class ConceptEdge:
 # ── Knowledge Index ──────────────────────────────────────────
 
 class KnowledgeIndex:
-    """Global knowledge index with glossary routing, concept graph, and
-    delegation to the vector-embedding layer.
+    """Glossary-only routing index with related-term edges.
 
     Thread-safe: all public methods acquire ``_lock``.
     """
 
     def __init__(self) -> None:
         self._lock = threading.RLock()
-        self._glossary_table: dict[str, str] = {}  # lowered term → domain_id
+        self._glossary_table: dict[str, set[str]] = {}  # term → candidate domains
         self._nodes: dict[str, ConceptNode] = {}  # node_id → ConceptNode
         self._edges: list[ConceptEdge] = []
         self._built_at: float | None = None
@@ -103,16 +91,13 @@ class KnowledgeIndex:
         """
         start = time.monotonic()
 
-        glossary_table: dict[str, str] = {}
+        glossary_table: dict[str, set[str]] = {}
         nodes: dict[str, ConceptNode] = {}
         edges: list[ConceptEdge] = []
 
         for domain_id, ctx in domain_contexts.items():
             physics = ctx.get("domain") or {}
             self._index_glossary(domain_id, physics, glossary_table, nodes, edges)
-            self._index_modules(domain_id, physics, nodes, edges)
-            self._index_invariants(domain_id, physics, nodes, edges)
-            self._index_standing_orders(domain_id, physics, nodes, edges)
 
         # Build adjacency list
         adj: dict[str, list[ConceptEdge]] = {}
@@ -144,7 +129,7 @@ class KnowledgeIndex:
     def _index_glossary(
         domain_id: str,
         physics: dict[str, Any],
-        glossary_table: dict[str, str],
+        glossary_table: dict[str, set[str]],
         nodes: dict[str, ConceptNode],
         edges: list[ConceptEdge],
     ) -> None:
@@ -167,11 +152,11 @@ class KnowledgeIndex:
             )
 
             # Register the term and all aliases in the routing table
-            glossary_table[term.lower()] = domain_id
+            glossary_table.setdefault(term.lower(), set()).add(domain_id)
             for alias in entry.get("aliases") or []:
                 alias_lower = str(alias).lower().strip()
                 if alias_lower:
-                    glossary_table[alias_lower] = domain_id
+                    glossary_table.setdefault(alias_lower, set()).add(domain_id)
 
             # related_terms edges
             for related in entry.get("related_terms") or []:
@@ -183,122 +168,27 @@ class KnowledgeIndex:
                     relation="related_term",
                 ))
 
-    @staticmethod
-    def _index_modules(
-        domain_id: str,
-        physics: dict[str, Any],
-        nodes: dict[str, ConceptNode],
-        edges: list[ConceptEdge],
-    ) -> None:
-        modules = physics.get("modules") or []
-        for mod in modules:
-            mod_id = mod.get("module_id", "")
-            if not mod_id:
-                continue
-
-            node_id = f"module:{domain_id}:{mod_id}"
-            nodes[node_id] = ConceptNode(
-                node_id=node_id,
-                label=mod_id,
-                kind="module",
-                domain_id=domain_id,
-                detail={"description": mod.get("description", "")},
-            )
-
-            # Prerequisite edges
-            for prereq in mod.get("prerequisites") or []:
-                target_id = f"module:{domain_id}:{prereq}"
-                edges.append(ConceptEdge(
-                    source=node_id,
-                    target=target_id,
-                    relation="prerequisite",
-                ))
-
-            # Artifact nodes + belongs_to edges
-            for artifact in mod.get("artifacts") or []:
-                art_name = artifact.get("name", "")
-                if not art_name:
-                    continue
-                art_id = f"artifact:{domain_id}:{art_name.lower()}"
-                nodes[art_id] = ConceptNode(
-                    node_id=art_id,
-                    label=art_name,
-                    kind="artifact",
-                    domain_id=domain_id,
-                    detail={k: v for k, v in artifact.items() if k != "name"},
-                )
-                edges.append(ConceptEdge(
-                    source=art_id, target=node_id, relation="belongs_to",
-                ))
-
-    @staticmethod
-    def _index_invariants(
-        domain_id: str,
-        physics: dict[str, Any],
-        nodes: dict[str, ConceptNode],
-        edges: list[ConceptEdge],
-    ) -> None:
-        invariants = physics.get("invariants") or []
-        for inv in invariants:
-            inv_id_raw = inv.get("id", "")
-            if not inv_id_raw:
-                continue
-            node_id = f"invariant:{domain_id}:{inv_id_raw}"
-            nodes[node_id] = ConceptNode(
-                node_id=node_id,
-                label=inv_id_raw,
-                kind="invariant",
-                domain_id=domain_id,
-                detail={
-                    "description": inv.get("description", ""),
-                    "severity": inv.get("severity", ""),
-                },
-            )
-            # Link to the standing order triggered on violation
-            so_ref = inv.get("standing_order_on_violation")
-            if so_ref:
-                target_id = f"standing_order:{domain_id}:{so_ref}"
-                edges.append(ConceptEdge(
-                    source=node_id, target=target_id, relation="governs",
-                ))
-
-    @staticmethod
-    def _index_standing_orders(
-        domain_id: str,
-        physics: dict[str, Any],
-        nodes: dict[str, ConceptNode],
-        edges: list[ConceptEdge],
-    ) -> None:
-        standing_orders = physics.get("standing_orders") or []
-        for so in standing_orders:
-            so_id = so.get("id", "")
-            if not so_id:
-                continue
-            node_id = f"standing_order:{domain_id}:{so_id}"
-            nodes[node_id] = ConceptNode(
-                node_id=node_id,
-                label=so_id,
-                kind="standing_order",
-                domain_id=domain_id,
-                detail={"description": so.get("description", "")},
-            )
-
     # ── Query ─────────────────────────────────────────────────
 
-    def lookup_term(self, term: str) -> str | None:
-        """Return the domain_id that owns *term*, or None."""
+    def lookup_candidates(self, term: str) -> tuple[str, ...]:
+        """Return all matching domains, without choosing between meanings."""
         with self._lock:
-            return self._glossary_table.get(term.lower().strip())
+            return tuple(sorted(self._glossary_table.get(term.lower().strip(), ())))
+
+    def lookup_term(self, term: str) -> str | None:
+        """Compatibility lookup: only resolve a unique candidate."""
+        hits = self.lookup_candidates(term)
+        return hits[0] if len(hits) == 1 else None
 
     def lookup_terms(self, terms: list[str]) -> dict[str, str]:
-        """Batch lookup: return ``{term: domain_id}`` for every match."""
-        result: dict[str, str] = {}
+        """Compatibility lookup for unambiguous terms only."""
         with self._lock:
-            for t in terms:
-                key = t.lower().strip()
-                if key in self._glossary_table:
-                    result[t] = self._glossary_table[key]
-        return result
+            return {term: hit for term in terms if (hit := self.lookup_term(term)) is not None}
+
+    def glossary_nodes(self, domain_id: str) -> list[ConceptNode]:
+        """Canonical glossary entries belonging to one exact scope."""
+        with self._lock:
+            return [n for n in self._nodes.values() if n.domain_id == domain_id]
 
     def get_node(self, node_id: str) -> ConceptNode | None:
         with self._lock:
@@ -317,13 +207,13 @@ class KnowledgeIndex:
                             next_frontier.add(edge.target)
                 visited |= next_frontier
                 frontier = next_frontier
-            return [self._nodes[nid] for nid in visited if nid in self._nodes]
+            return [self._nodes[nid] for nid in sorted(visited) if nid in self._nodes]
 
     @property
-    def glossary_table(self) -> dict[str, str]:
+    def glossary_table(self) -> dict[str, tuple[str, ...]]:
         """Read-only copy of the glossary routing table."""
         with self._lock:
-            return dict(self._glossary_table)
+            return {term: tuple(sorted(domains)) for term, domains in self._glossary_table.items()}
 
     @property
     def stats(self) -> dict[str, Any]:
@@ -342,12 +232,13 @@ class KnowledgeIndex:
         directory.mkdir(parents=True, exist_ok=True)
         with self._lock:
             (directory / "glossary_table.json").write_text(
-                json.dumps(self._glossary_table, ensure_ascii=False, indent=2),
+                json.dumps(self.glossary_table, ensure_ascii=False, indent=2, sort_keys=True),
                 encoding="utf-8",
             )
             (directory / "concept_graph.json").write_text(
                 json.dumps(
                     {
+                        "schema_version": 2,
                         "nodes": {nid: n.to_dict() for nid, n in self._nodes.items()},
                         "edges": [e.to_dict() for e in self._edges],
                     },
@@ -369,13 +260,27 @@ class KnowledgeIndex:
             log.info("KnowledgeIndex: no persisted data at %s", directory)
             return False
 
-        glossary_table = json.loads(gt_path.read_text(encoding="utf-8"))
-        cg = json.loads(cg_path.read_text(encoding="utf-8"))
-        nodes = {nid: ConceptNode.from_dict(d) for nid, d in cg.get("nodes", {}).items()}
-        edges = [ConceptEdge.from_dict(d) for d in cg.get("edges", [])]
-        adj: dict[str, list[ConceptEdge]] = {}
-        for edge in edges:
-            adj.setdefault(edge.source, []).append(edge)
+        try:
+            raw_table = json.loads(gt_path.read_text(encoding="utf-8"))
+            cg = json.loads(cg_path.read_text(encoding="utf-8"))
+            if cg.get("schema_version") != 2 or not isinstance(raw_table, dict):
+                return False  # old caches lost collisions and contained operational data
+            if any(not isinstance(v, list) or not v or any(not isinstance(d, str) for d in v)
+                   for v in raw_table.values()):
+                return False
+            glossary_table = {term: set(domains) for term, domains in raw_table.items()}
+            nodes = {nid: ConceptNode.from_dict(d) for nid, d in cg.get("nodes", {}).items()}
+            if any(n.kind != "glossary_term" for n in nodes.values()):
+                return False
+            edges = [ConceptEdge.from_dict(d) for d in cg.get("edges", [])]
+            if any(e.relation != "related_term" for e in edges):
+                return False
+            adj: dict[str, list[ConceptEdge]] = {}
+            for edge in edges:
+                adj.setdefault(edge.source, []).append(edge)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            log.warning("KnowledgeIndex: invalid cache; rebuild required")
+            return False
 
         with self._lock:
             self._glossary_table = glossary_table

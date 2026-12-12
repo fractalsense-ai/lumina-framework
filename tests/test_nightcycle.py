@@ -170,13 +170,13 @@ class TestCrossModuleConsistency:
 
 
 class TestKnowledgeGraphRebuild:
-    def test_with_artifacts(self):
+    def test_excludes_artifacts(self, tmp_path):
         physics = {
             "modules": [{"module_id": "m1", "artifacts": [{"name": "concept_a"}]}]
         }
-        result = knowledge_graph_rebuild(domain_id="test", domain_physics=physics)
+        result = knowledge_graph_rebuild(domain_id="test", domain_physics=physics, index_dir=tmp_path)
         assert result.success is True
-        assert result.metadata["concept_count"] >= 1
+        assert result.metadata["concept_count"] == 0
 
 
 class TestDomainPhysicsConstraintRefresh:

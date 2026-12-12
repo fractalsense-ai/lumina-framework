@@ -183,25 +183,27 @@ def classify_domain(
 
     # ── Pass 0: glossary routing via KnowledgeIndex ──────────
     if _knowledge_index is not None:
-        words = text_lower.split()
-        # Check multi-word then single-word terms against the glossary table
-        domain_votes: dict[str, int] = {}
+        words = re.findall(r"[\w-]+", text_lower)
+        domain_votes: dict[str, set[str]] = {}
+        # Count distinct matched phrases, not repeated words. Shared terms
+        # contribute to every accessible candidate, never just the last one.
         for n in (3, 2, 1):
             for i in range(len(words) - n + 1):
                 phrase = " ".join(words[i : i + n])
-                hit = _knowledge_index.lookup_term(phrase)
-                if hit and hit in candidates:
-                    domain_votes[hit] = domain_votes.get(hit, 0) + 1
+                for hit in _knowledge_index.lookup_candidates(phrase):
+                    if hit in candidates:
+                        domain_votes.setdefault(hit, set()).add(phrase)
         if domain_votes:
-            best_id = max(domain_votes, key=domain_votes.__getitem__)
-            total_hits = domain_votes[best_id]
-            confidence = min(total_hits * 0.35, 1.0)
-            if confidence >= _CONFIDENCE_THRESHOLD:
-                return {
-                    "domain_id": best_id,
-                    "confidence": round(confidence, 3),
-                    "method": "glossary",
-                }
+            top = max(map(len, domain_votes.values()))
+            winners = sorted(d for d, hits in domain_votes.items() if len(hits) == top)
+            confidence = min(top * 0.35, 1.0)
+            if len(winners) == 1 and confidence >= _CONFIDENCE_THRESHOLD:
+                return {"domain_id": winners[0], "confidence": round(confidence, 3),
+                        "method": "glossary"}
+            if len(winners) > 1:
+                # A tie must not be resolved by registration order or a global
+                # document search. Restrict subsequent metadata heuristics.
+                candidates = {d: candidates[d] for d in winners}
 
     # ── Pass 1: keyword matching ─────────────────────────────
     scores: dict[str, float] = {}
@@ -216,39 +218,12 @@ def classify_domain(
     if scores:
         best_id = max(scores, key=scores.__getitem__)
         confidence = min(scores[best_id] * 2.0, 1.0)  # scale up: 1 hit / 5 keywords = 0.4
-        if confidence >= _CONFIDENCE_THRESHOLD:
+        if confidence >= _CONFIDENCE_THRESHOLD and sum(v == scores[best_id] for v in scores.values()) == 1:
             return {
                 "domain_id": best_id,
                 "confidence": round(confidence, 3),
                 "method": "keyword",
             }
-
-    # ── Pass 1.5: vector routing via global store ────────────
-    if _vector_registry is not None and _doc_embedder is not None:
-        try:
-            global_store = _vector_registry.global_store
-            if global_store.size > 0:
-                q_vec = _doc_embedder.embed_query(text)
-                hits = global_store.search(q_vec, k=5)
-                # Tally domain_id votes from top results
-                vec_votes: dict[str, float] = {}
-                for h in hits:
-                    did = getattr(h.chunk, "domain_id", "") or ""
-                    if did and did in candidates:
-                        vec_votes[did] = vec_votes.get(did, 0.0) + h.score
-                if vec_votes:
-                    best_id = max(vec_votes, key=vec_votes.__getitem__)
-                    # Average score across hits for this domain
-                    hit_count = sum(1 for h in hits if (getattr(h.chunk, "domain_id", "") or "") == best_id)
-                    avg_score = vec_votes[best_id] / hit_count
-                    if avg_score >= _CONFIDENCE_THRESHOLD:
-                        return {
-                            "domain_id": best_id,
-                            "confidence": round(avg_score, 3),
-                            "method": "vector",
-                        }
-        except Exception:
-            log.debug("Vector routing pass failed, falling through", exc_info=True)
 
     # ── Pass 2: description similarity via spaCy vectors ─────
     nlp = get_nlp()
@@ -256,6 +231,7 @@ def classify_domain(
         msg_doc = nlp(text)
         best_sim = -1.0
         best_sim_id = ""
+        tied = False
         for domain_id, info in candidates.items():
             desc = f"{info.get('label', '')} {info.get('description', '')}"
             desc_doc = nlp(desc)
@@ -263,7 +239,10 @@ def classify_domain(
             if sim > best_sim:
                 best_sim = sim
                 best_sim_id = domain_id
-        if best_sim >= _CONFIDENCE_THRESHOLD and best_sim_id:
+                tied = False
+            elif abs(sim - best_sim) < 1e-9:
+                tied = True
+        if best_sim >= _CONFIDENCE_THRESHOLD and best_sim_id and not tied:
             return {
                 "domain_id": best_sim_id,
                 "confidence": round(best_sim, 3),
@@ -271,23 +250,21 @@ def classify_domain(
             }
 
     # ── Pass 3: description substring fallback ───────────────
+    matches = {}
+    sig_words = {w for w in text_lower.split() if len(w) > 3}
     for domain_id, info in candidates.items():
-        desc_lower = (info.get("description") or "").lower()
-        label_lower = (info.get("label") or "").lower()
-        # Check if any significant word from the message appears in the description
-        words = text_lower.split()
-        # Filter out very short/common words
-        sig_words = [w for w in words if len(w) > 3]
-        if sig_words:
-            hits = sum(1 for w in sig_words if w in desc_lower or w in label_lower)
-            if hits >= 2:
-                confidence = min(hits / len(sig_words) * 1.5, 1.0)
-                if confidence >= _CONFIDENCE_THRESHOLD:
-                    return {
-                        "domain_id": domain_id,
-                        "confidence": round(confidence, 3),
-                        "method": "description",
-                    }
+        desc = f"{info.get('description') or ''} {info.get('label') or ''}".lower()
+        hits = sum(w in desc for w in sig_words)
+        if hits >= 2:
+            confidence = min(hits / len(sig_words) * 1.5, 1.0)
+            if confidence >= _CONFIDENCE_THRESHOLD:
+                matches[domain_id] = confidence
+    if matches:
+        best = max(matches.values())
+        winners = [d for d, score in matches.items() if score == best]
+        if len(winners) == 1:
+            return {"domain_id": winners[0], "confidence": round(best, 3),
+                    "method": "description"}
 
     return None
 

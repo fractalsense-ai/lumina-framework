@@ -411,7 +411,7 @@ def rebuild_all_domain_indexes(
     embedder: DocEmbedder | None = None,
     repo_root: Path = REPO_ROOT,
 ) -> dict[str, Any]:
-    """Rebuild every domain store plus the global store.
+    """Rebuild every domain store (no global document index).
 
     This replaces the old single-store ``full_reindex`` for the per-domain
     layout.
@@ -425,7 +425,6 @@ def rebuild_all_domain_indexes(
     for did in domain_ids:
         results.append(rebuild_domain_index(did, registry, embedder, repo_root))
 
-    results.append(rebuild_global_index(registry, embedder, repo_root))
 
     elapsed = time.monotonic() - start
     total_chunks = sum(r["chunks_indexed"] for r in results)
