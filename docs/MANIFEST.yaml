@@ -127,27 +127,6 @@ artifacts:
   status: delivered
   last_updated: 2026-07-19
   sha256: 6776e3b50464b33879ea74b2a6003042487597bdcf8c00dbb0f2bccb6aebc626
-- path: docs/roadmap/slices/28-semantic-thread-routing-and-forking.md
-  type: doc
-  section: 0
-  doc_version: 1.0.0
-  status: delivered
-  last_updated: 2026-07-20
-  sha256: ae47e9de673593429f26195ee4d0ac0d1b0bd0c8e63dde4f4f0dc8f35e272ffe
-- path: docs/roadmap/slices/29-decision-precedent-confidence-and-escalation.md
-  type: doc
-  section: 0
-  doc_version: 0.2.0
-  status: planned
-  last_updated: 2026-07-20
-  sha256: e2e8893664bff21a3f41df0ac006083ea13bb5d4654377f2f34efd1cb0b1d4cf
-- path: docs/roadmap/slices/29-decision-precedent-frontend-handoff.md
-  type: doc
-  section: 0
-  doc_version: 0.1.0
-  status: delivered
-  last_updated: 2026-07-20
-  sha256: 1f2d74f7ece12f5b91cc73dfaf2ae4099c7c5798f63cbc37f33015742f2986a4
 - path: docs/roadmap/slices/30-erpnext-adapter-foundation-and-fixtures.md
   type: doc
   section: 0
@@ -1000,18 +979,6 @@ artifacts:
   status: active
   last_updated: 2025-07-19
   sha256: 65ed14c51f61c138aa27bcf81908b491a538322b17ed1d74d1c1957a528f306c
-- path: standards/thread-routing-policy-schema-v1.json
-  type: schema
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-07-19
-  sha256: c8363ce17943b8d5ab5cf4587c60e2b88d6f003a69be9d68d422a1785efea7f9
-- path: standards/thread-routing-decision-schema-v1.json
-  type: schema
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-07-19
-  sha256: ec2c3b9a0d4e6bf2989b52cf8f14a41255733ec2db05dfd43891c6627342c6c5
 - path: standards/thread-summary-state-schema-v1.json
   type: schema
   doc_version: 1.0.0
@@ -1330,12 +1297,6 @@ artifacts:
   status: active
   last_updated: 2026-07-15
   sha256: 314288783f2368817fb92c54c71fceb46046fa93410b61603517a00ebcf55cd9
-- path: standards/precedent-match-schema-v1.json
-  type: schema
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-07-20
-  sha256: 949a32f06142c0cb7f3943fcd6a5e058db531f05e82ef31b061f5ab071e8973c
 - path: standards/decision-confidence-score-schema-v1.json
   type: schema
   doc_version: 1.0.0
@@ -1348,12 +1309,6 @@ artifacts:
   status: active
   last_updated: 2026-07-20
   sha256: d512b3a966472acc8545394bfa8a808fdee262df210d7d77a41efff723148c50
-- path: standards/decision-precedent-policy-schema-v1.json
-  type: schema
-  doc_version: 1.0.0
-  status: active
-  last_updated: 2026-07-20
-  sha256: f26486a4f3b83955c670a499902107301afcf4ab6769b65f9ca2927d660a9069
 - path: standards/thread-summary-record-schema-v1.json
   type: schema
   doc_version: 1.0.1
