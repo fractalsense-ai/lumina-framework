@@ -907,7 +907,7 @@ artifacts:
   doc_version: 1.2.0
   status: active
   last_updated: 2026-03-15
-  sha256: 5681e294b45ab105d38dbed78bed388f3a5405f206e61a70bffd4bcdc61d6c89
+  sha256: 53ccfe30bead0d1e93073c424df3f81ebae371ea235da75b3fa49517ad997284
 - path: standards/domain-registry-schema-v1.json
   type: schema
   doc_version: 1.0.0
@@ -1409,7 +1409,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-05
-  sha256: e1498ece658455e906159e1f8e0d48bf243d4a78609cfcc1f2400daff867f7a8
+  sha256: 84ca069bc230e459f03b917fc44badb313ca0a01794a89387ba2cc1a3dda8ec2
 - path: model-packs/system/cfg/base-entity-profile.yaml
   type: config
   doc_version: 1.0.0
@@ -1547,7 +1547,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-07-17
-  sha256: d049ecc02825825c684ecaec0a5979ced693030091f3e0e20567f6a29f4eb794
+  sha256: 16469e0d723d4404974553ae4fb86aa308adb6b043d1ff5bbf8eee27763846a1
 - path: docs/7-concepts/framework-boundary.md
   type: doc
   section: 7
@@ -1572,6 +1572,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-05-06
+  sha256: a935ab92d6d38be419d896bab120c7b6ece990ae62c349d26e4f4b3e4dae2ca7
 - path: docs/roadmap/slices/03-request-intake-and-classification.md
   type: doc
   doc_version: 1.0.0
