@@ -1,7 +1,7 @@
 """
 domain_registry.py — Multi-domain registry for Project Lumina
 
-Loads a domain-registry YAML that maps domain_id -> runtime-config path,
+Loads a domain-registry JSON that maps domain_id -> runtime-config path,
 caches loaded runtime contexts per domain, and resolves domain selection
 for incoming requests.
 
@@ -16,8 +16,8 @@ import threading
 from pathlib import Path
 from typing import Any, Callable
 
+from lumina.core.config_contracts import load_domain_registry_config, load_runtime_config
 from lumina.core.pack_manifest import PackManifestError, load_pack_manifest
-from lumina.core.yaml_loader import load_yaml
 
 log = logging.getLogger("lumina-api.domain-registry")
 
@@ -62,22 +62,15 @@ class DomainRegistry:
             )
 
     def _load_registry(self, registry_path: str) -> None:
-        data = load_yaml(str(self._repo_root / registry_path))
-        if not isinstance(data, dict):
-            raise RuntimeError(f"Domain registry must be a mapping: {registry_path}")
+        data = load_domain_registry_config(self._repo_root / registry_path)
 
-        domains_raw = data.get("domains")
-        if not isinstance(domains_raw, dict) or not domains_raw:
-            raise RuntimeError(f"Domain registry must contain a non-empty 'domains' mapping: {registry_path}")
-
+        domains_raw = data["domains"]
         for domain_id, entry in domains_raw.items():
-            if not isinstance(entry, dict) or "runtime_config_path" not in entry:
-                raise RuntimeError(
-                    f"Domain '{domain_id}' must have a 'runtime_config_path' key"
-                )
             cfg_path = entry["runtime_config_path"]
-            full_path = self._repo_root / cfg_path
-            if not full_path.exists():
+            full_path = (self._repo_root / cfg_path).resolve()
+            if not full_path.is_relative_to(self._repo_root.resolve()):
+                raise RuntimeError(f"Runtime config escapes repository scope: {domain_id}")
+            if not full_path.is_file():
                 raise RuntimeError(
                     f"Runtime config for domain '{domain_id}' not found: {cfg_path}"
                 )
@@ -100,9 +93,7 @@ class DomainRegistry:
         self._unauthenticated_domain = unauthenticated_domain
 
         # Load optional role_defaults mapping
-        role_defaults_raw = data.get("role_defaults") or {}
-        if not isinstance(role_defaults_raw, dict):
-            raise RuntimeError("'role_defaults' must be a mapping of role → domain_id")
+        role_defaults_raw = data.get("role_defaults", {})
         for role, target in role_defaults_raw.items():
             if target not in self._domains:
                 raise RuntimeError(
@@ -162,8 +153,7 @@ class DomainRegistry:
             raise DomainNotFoundError(domain_id, list(self._domains.keys()))
 
         cfg_path = self._repo_root / entry["runtime_config_path"]
-        raw = load_yaml(str(cfg_path))
-        runtime_block = raw.get("runtime") or raw
+        runtime_block = load_runtime_config(cfg_path)["runtime"]
 
         modules: list[dict[str, Any]] = []
         seen_ids: set[str] = set()
@@ -320,8 +310,7 @@ class DomainRegistry:
             return None
 
         # Load runtime config (needed for both role and fallback paths)
-        runtime_raw = load_yaml(str(self._repo_root / cfg_path))
-        runtime_block = runtime_raw.get("runtime") or runtime_raw
+        runtime_block = load_runtime_config(self._repo_root / cfg_path)["runtime"]
         module_map = runtime_block.get("module_map") or {}
 
         # Step 1 — role-based routing
@@ -368,11 +357,7 @@ class DomainRegistry:
         runtime_path = (self._repo_root / entry["runtime_config_path"]).resolve()
         if not runtime_path.is_relative_to(self._repo_root.resolve()):
             raise RuntimeError(f"Runtime config escapes repository scope: {domain_id}")
-        config = load_yaml(str(runtime_path))
-        runtime = config.get("runtime") or config
-        physics_path = runtime.get("domain_physics_path")
-        if not isinstance(physics_path, str) or not physics_path:
-            raise RuntimeError(f"Domain {domain_id!r} has no default physics path")
+        physics_path = load_runtime_config(runtime_path)["runtime"]["domain_physics_path"]
         resolved = (self._repo_root / physics_path).resolve()
         if not resolved.is_relative_to(self._repo_root.resolve()) or not resolved.is_file():
             raise RuntimeError(f"Default physics is missing or outside repository scope: {domain_id}")

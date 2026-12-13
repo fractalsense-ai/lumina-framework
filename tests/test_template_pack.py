@@ -4,7 +4,7 @@ Validates that:
   1. The three required adapter callables are importable and have correct signatures.
   2. The domain-physics.json validates against the schema.
   3. The tool adapter YAML validates against the schema.
-  4. The runtime-config.yaml contains all required keys.
+  4. The runtime-config.json contains all required keys.
   5. All files referenced in pack.json exist on disk.
 """
 
@@ -16,7 +16,6 @@ import sys
 from pathlib import Path
 
 import pytest
-import yaml
 
 # ── Paths ────────────────────────────────────────────────────────────
 
@@ -36,11 +35,6 @@ def _import_module_from_path(name: str, path: Path):
     sys.modules[name] = mod
     spec.loader.exec_module(mod)
     return mod
-
-
-def _load_yaml(path: Path) -> dict:
-    with open(path) as f:
-        return yaml.safe_load(f)
 
 
 def _load_json(path: Path) -> dict:
@@ -213,11 +207,11 @@ class TestDomainPhysics:
 # ── Test: Runtime config required keys ───────────────────────────────
 
 class TestRuntimeConfig:
-    """runtime-config.yaml must have all 5 required keys + 3 adapters."""
+    """runtime-config.json must have all 5 required keys + 3 adapters."""
 
     @pytest.fixture(autouse=True)
     def _load_config(self):
-        self.config = _load_yaml(_PACK_ROOT / "cfg" / "runtime-config.yaml")
+        self.config = _load_json(_PACK_ROOT / "cfg" / "runtime-config.json")
 
     def test_has_runtime_block(self):
         assert "runtime" in self.config
@@ -247,13 +241,13 @@ class TestRuntimeConfig:
 # ── Test: All referenced files exist ─────────────────────────────────
 
 class TestFileExistence:
-    """Every file referenced in pack.json and runtime-config.yaml must exist."""
+    """Every file referenced in pack.json and runtime-config.json must exist."""
 
     def test_pack_manifest_exists(self):
         assert (_PACK_ROOT / "pack.json").exists()
 
     def test_runtime_config_exists(self):
-        assert (_PACK_ROOT / "cfg" / "runtime-config.yaml").exists()
+        assert (_PACK_ROOT / "cfg" / "runtime-config.json").exists()
 
     def test_domain_profile_extension_exists(self):
         assert (_PACK_ROOT / "cfg" / "domain-profile-extension.yaml").exists()

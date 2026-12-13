@@ -76,27 +76,21 @@ Each proposal contains:
 
 ### Configuration
 
-Daemon settings are in `cfg/runtime-config.yaml` under the `daemon:` block:
+Daemon settings are in the System pack's `cfg/runtime-config.json` under the
+`daemon` key. For example:
 
-```yaml
-daemon:
-  enabled: true
-  poll_interval_seconds: 30
-  idle_threshold: 0.20
-  busy_threshold: 0.40
-  idle_sustain_seconds: 60
-  grace_period_seconds: 60
-  task_priority:
-    - knowledge_graph_rebuild
-    - glossary_expansion
-    - glossary_pruning
-    - slm_hint_generation
-    - cross_module_consistency
-    - telemetry_summary_refresh
-    - context_crawler
-    - gated_staging
-    - verify_repo
-    - schema_integrity
+```json
+{
+  "daemon": {
+    "enabled": true,
+    "poll_interval_seconds": 30,
+    "idle_threshold": 0.20,
+    "busy_threshold": 0.40,
+    "idle_sustain_seconds": 60,
+    "grace_period_seconds": 60,
+    "task_priority": ["verify_repo", "schema_integrity", "log_integrity", "retrieval_reindex"]
+  }
+}
 ```
 
 ### Chat Commands
@@ -122,7 +116,7 @@ Key differences from scheduled/manual runs:
 | Trigger | Cron clock or API call | Load score below idle threshold |
 | Preemption | Runs to completion | Cooperative preemption if load spikes |
 | Frequency | Once per schedule | As often as idle windows allow |
-| Configuration | `daemon:` section in runtime-config.yaml | `daemon:` section in runtime-config.yaml |
+| Configuration | `daemon` section in runtime-config.json | `daemon` section in runtime-config.json |
 
 The daemon maintains its own priority-ordered task list (`daemon.task_priority`)
 which is a subset of the full task catalog.  See
@@ -138,4 +132,4 @@ for the complete daemon architecture.
 - `src/lumina/daemon/resource_monitor.py` — Resource Monitor Daemon (load-based dispatch)
 - `src/lumina/daemon/task_adapter.py` — Preemptible task execution bridge
 - `src/web/components/dashboard/DashboardPage.tsx` — Dashboard UI (daemon tab)
-- `model-packs/system/cfg/runtime-config.yaml` — Daemon configuration
+- `model-packs/system/cfg/runtime-config.json` — Daemon configuration

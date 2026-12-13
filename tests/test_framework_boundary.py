@@ -9,7 +9,7 @@ import os
 import re
 from pathlib import Path
 
-import yaml
+import json
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 _SRC_ROOT = _REPO_ROOT / "src"
@@ -57,8 +57,8 @@ def test_framework_source_has_no_learning_vocabulary() -> None:
 
 
 def test_shipped_registry_is_system_only() -> None:
-    registry = yaml.safe_load(
-        (_REPO_ROOT / "model-packs" / "system" / "cfg" / "domain-registry.yaml").read_text(encoding="utf-8")
+    registry = json.loads(
+        (_REPO_ROOT / "model-packs" / "system" / "cfg" / "domain-registry.json").read_text(encoding="utf-8")
     )
     assert set(registry["domains"]) == {"system"}
     assert registry["default_domain"] == "system"

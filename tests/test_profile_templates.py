@@ -9,6 +9,7 @@ Covers:
 """
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import tempfile
@@ -340,10 +341,10 @@ class TestEnsureUserProfile:
 class TestRealLayerFiles:
     """Verify the actual YAML files in model-packs/ compose correctly."""
 
-    RUNTIME_CONFIG = REPO_ROOT / "model-packs" / "template" / "cfg" / "runtime-config.yaml"
+    RUNTIME_CONFIG = REPO_ROOT / "model-packs" / "template" / "cfg" / "runtime-config.json"
 
     def test_template_default_profile_composition(self):
-        runtime = yaml.safe_load(self.RUNTIME_CONFIG.read_text(encoding="utf-8"))["runtime"]
+        runtime = json.loads(self.RUNTIME_CONFIG.read_text(encoding="utf-8"))["runtime"]
         base_path = REPO_ROOT / runtime["base_profile_path"]
         ext_path = REPO_ROOT / runtime["domain_profile_extension_path"]
         role_path = REPO_ROOT / runtime["profile_templates"]["default"]

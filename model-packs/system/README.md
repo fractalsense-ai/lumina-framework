@@ -13,7 +13,8 @@ The system domain pack (`model-packs/system/`) provides Lumina's internal admini
 ```
 model-packs/system/
   cfg/
-    runtime-config.yaml          — Full runtime config (replaces cfg/system-runtime-config.yaml stub)
+    runtime-config.json          — Full runtime config
+    domain-registry.json         — Shipped System-only domain registry
   modules/
     system-core/
       domain-physics.json        — System core domain physics (glossary, permissions, topics)
@@ -31,7 +32,7 @@ Session execution is restricted to principals with `root` or `super_admin` roles
 
 ## Role-Based Default Routing
 
-See `cfg/domain-registry.yaml` (`role_defaults`) and `src/lumina/core/domain_registry.py` (`resolve_default_for_user`).  The shipped registry is system-only (`default_domain: system`); deployments that register a vertical pack should point `default_domain` at it so domain-level users do not land in the system domain.
+See `cfg/domain-registry.json` (`role_defaults`) and `src/lumina/core/domain_registry.py` (`resolve_default_for_user`).  The shipped registry is system-only (`default_domain: system`); deployments that register a vertical pack should point `default_domain` at it so domain-level users do not land in the system domain.
 
 ## What system domain sessions support
 

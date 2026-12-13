@@ -34,12 +34,12 @@ def _load_api_module():
 
 @pytest.fixture
 def api_module(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/system/cfg/runtime-config.yaml")
+    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/system/cfg/runtime-config.json")
     monkeypatch.delenv("LUMINA_DOMAIN_REGISTRY_PATH", raising=False)
     mod = _load_api_module()
     mod.DOMAIN_REGISTRY = DomainRegistry(
         repo_root=_REPO_ROOT,
-        single_config_path="model-packs/system/cfg/runtime-config.yaml",
+        single_config_path="model-packs/system/cfg/runtime-config.json",
         load_runtime_context_fn=load_runtime_context,
     )
     mod.PERSISTENCE = NullPersistenceAdapter()
@@ -318,7 +318,7 @@ class TestUpdatePanelData:
 @pytest.fixture
 def multi_domain_module(monkeypatch: pytest.MonkeyPatch):
     """Fixture using multi-domain registry so list_domains() works for DA tests."""
-    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/system/cfg/runtime-config.yaml")
+    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/system/cfg/runtime-config.json")
     monkeypatch.delenv("LUMINA_DOMAIN_REGISTRY_PATH", raising=False)
     mod = _load_api_module()
     mod.PERSISTENCE = NullPersistenceAdapter()
@@ -331,7 +331,7 @@ def multi_domain_module(monkeypatch: pytest.MonkeyPatch):
     from lumina.api import config as _cfg
     registry = DomainRegistry(
         repo_root=_REPO_ROOT,
-        registry_path=str(_REPO_ROOT / "tests" / "fixtures" / "multi-domain-registry.yaml"),
+        registry_path=str(_REPO_ROOT / "tests" / "fixtures" / "multi-domain-registry.json"),
         load_runtime_context_fn=load_runtime_context,
     )
     # Unrestricted DAs resolve to their default domain; use the template

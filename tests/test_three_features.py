@@ -23,7 +23,7 @@ from lumina.core.domain_registry import DomainRegistry
 from lumina.core.runtime_loader import load_runtime_context
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
-_TEMPLATE_DEFAULT_REGISTRY = "tests/fixtures/template-default-registry.yaml"
+_TEMPLATE_DEFAULT_REGISTRY = "tests/fixtures/template-default-registry.json"
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -43,7 +43,7 @@ def _load_api_module(module_name: str = "lumina.api.server"):
 
 @pytest.fixture
 def api_module(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/template/cfg/runtime-config.yaml")
+    monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/template/cfg/runtime-config.json")
     monkeypatch.delenv("LUMINA_DOMAIN_REGISTRY_PATH", raising=False)
     mod = _load_api_module()
     mod.PERSISTENCE = NullPersistenceAdapter()

@@ -2,7 +2,7 @@
 
 Exposes ``state_transaction_info`` and ``state_transaction_advance``
 as system-domain tool adapters.  These are registered under
-``adapters.tools`` in the system domain's runtime-config.yaml and
+``adapters.tools`` in the system domain's runtime-config.json and
 invoked via the command-dispatch layer.
 
 Like all tool adapters, this module is self-contained — it imports only

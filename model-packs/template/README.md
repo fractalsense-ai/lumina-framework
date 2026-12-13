@@ -28,7 +28,7 @@ python -c "import yaml, json, sys; \
 
 # 4. Implement your adapters in controllers/runtime_adapters.py
 
-# 5. Register in the domain registry (see cfg/domain-registry.yaml)
+# 5. Register in a deployment registry (see model-packs/system/cfg/domain-registry.json)
 
 # 6. Run the smoke test
 python -m pytest tests/test_template_pack.py -v
@@ -44,7 +44,7 @@ template/
 ├── CHANGELOG.md                       # Version history
 ├── README.md                          # This file
 ├── cfg/
-│   ├── runtime-config.yaml            # Runtime configuration (START HERE)
+│   ├── runtime-config.json            # Runtime configuration (START HERE)
 │   └── domain-profile-extension.yaml  # Domain-wide profile fields (Layer 2)
 ├── controllers/
 │   ├── runtime_adapters.py            # 3 required callables
@@ -75,7 +75,7 @@ template/
 | File | Purpose | Required? |
 |------|---------|-----------|
 | `pack.json` | Pack identity, module list, routing glossary source, entry points. Validated against `standards/pack-manifest-schema-v1.json`. | Yes |
-| `cfg/runtime-config.yaml` | All runtime paths, adapters, module map, UI | Yes |
+| `cfg/runtime-config.json` | Runtime paths, adapter bindings, module map, inline UI settings. Validated against `standards/runtime-config-schema-v1.json`. | Yes |
 | `modules/*/domain-physics.json` | Invariants, standing orders, escalation rules | Yes |
 | `profiles/entity.yaml` | Default entity profile | Yes |
 | `controllers/runtime_adapters.py` | `build_initial_state`, `domain_step`, `interpret_turn_input` | Yes |
@@ -95,7 +95,7 @@ template/
 - [ ] Update `pack_id` in `pack.json` to match the new directory name
 - [ ] Set `modules` and `default_module` (must be one of `modules`) in `pack.json`
 - [ ] If the pack glossary lives in a module, set `routing.glossary_source` in `pack.json`
-- [ ] Update all paths in `cfg/runtime-config.yaml` (find-replace `template`)
+- [ ] Update all paths in `cfg/runtime-config.json` (find-replace `template`)
 - [ ] Define your invariants in `domain-physics.yaml`, regenerate `.json`
 - [ ] Implement `build_initial_state` with your profile → state mapping
 - [ ] Implement `domain_step` with your state transition logic

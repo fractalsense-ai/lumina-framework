@@ -141,8 +141,8 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 # Set the runtime config
-export LUMINA_RUNTIME_CONFIG_PATH="model-packs/system/cfg/runtime-config.yaml"
-# Windows: $env:LUMINA_RUNTIME_CONFIG_PATH="model-packs/system/cfg/runtime-config.yaml"
+export LUMINA_RUNTIME_CONFIG_PATH="model-packs/system/cfg/runtime-config.json"
+# Windows: $env:LUMINA_RUNTIME_CONFIG_PATH="model-packs/system/cfg/runtime-config.json"
 
 # Start the server
 python -m lumina.api.server

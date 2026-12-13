@@ -224,14 +224,14 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-20
-  sha256: cba0089557e630936e8ff8d1b8c2b1be47669b6d5c2e952c5c8690f6c873de36
+  sha256: f1d76bbf129b3bd4b8481b2112138af15236522906bc33a04370949f977cbb3f
 - path: docs/1-commands/list-modules.md
   type: doc
   section: 1
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-20
-  sha256: 406d2cee2dbdde8831ce9eca12d9c9396fbbbd6a550c546e8cb80b4671430815
+  sha256: ce8c0ce3593e7e83fc0d25fd9dd815aaba866d256293bbf7fb26f56927e98656
 - path: docs/1-commands/manifest-regenerate.md
   type: doc
   section: 1
@@ -287,7 +287,7 @@ artifacts:
   doc_version: 1.4.0
   status: active
   last_updated: 2026-06-15
-  sha256: 0fdd2fa5ff0500681acba01fc68a1bbdef65154df37521503f741b3d3b3cf443
+  sha256: ab28a8632851ef6b506f31609ad503b1345e0ceebdbd40d4b98b7b989f42c772
 - path: docs/3-functions/README.md
   type: doc
   section: 3
@@ -350,7 +350,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-20
-  sha256: 0d732c5cbc5edbc8d47a247980aa1d62d574821641cc44e4b3655a2792151bf7
+  sha256: 8bf17fe809725d75e2411e5840d5de6887f4e89991d368059007eb76c5d65663
 - path: docs/5-standards/document-versioning-policy.md
   type: doc
   section: 5
@@ -392,7 +392,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-18
-  sha256: 0019be6ca1deacdda5c8a1ed2ccf214868d279a9ac4e90b77e69f46149e73a6d
+  sha256: 4d942ab7bb796d0c1c89821e84b14cb83a419f30079dce0d8f2938d88967c5a0
 - path: docs/7-concepts/context-is-not-conversation.md
   type: doc
   section: 7
@@ -420,7 +420,7 @@ artifacts:
   doc_version: 1.1.0
   status: active
   last_updated: 2026-03-18
-  sha256: e81a7f781624ef337c2a1493a18da1c445d1ff6b65cdfaf1ae214d094732ba45
+  sha256: edb46ba42d4d3c049a216aabd5595ea18af14fadd5609322570b497ec974787c
 - path: docs/7-concepts/domain-evidence-extension.md
   type: doc
   section: 7
@@ -497,14 +497,14 @@ artifacts:
   doc_version: 2.0.0
   status: active
   last_updated: 2026-03-31
-  sha256: 6799804c9c43d9d99fc082db8c0491b01f50a0f4df9db13d375b4fc1912923ec
+  sha256: b997333f42cd415fb1c4f8768a4b4e4cc87c96acef1e8a5d41fa18f8a02a3f18
 - path: docs/7-concepts/multi-task-turn-interpretation.md
   type: doc
   section: 7
   doc_version: 1.0.0
   status: active
   last_updated: 2025-07-19
-  sha256: 8da52d19af4b296f6225e9ff4585afdbe70fbe46bcbd3ad846b6954761f8d49a
+  sha256: 565d1147e6c753b6088f1259140d5d65b59412bfb7dfe604fe474c153eaae749
 - path: docs/7-concepts/nlp-semantic-router.md
   type: doc
   section: 7
@@ -539,7 +539,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-06-15
-  sha256: 075ce6119881f0d3d019493ec4acdcdd93711a873a566c5be77d6b726d0c4bd2
+  sha256: 089cc05c4e621a01a585e4ea2fb5d216e523acca37515e772c0f39cc83f61443
 - path: docs/7-concepts/slm-compute-distribution.md
   type: doc
   section: 7
@@ -595,7 +595,7 @@ artifacts:
   doc_version: 1.0.1
   status: active
   last_updated: 2026-04-16
-  sha256: ee5e98e5f8e245a9d5887d58d686ecca1e6dd463ce5a4835491411de3f8a0185
+  sha256: 2f4f17f0649594094947e06eb22cca5a8c4b6bbe1767fd7c1c6510d6433e5452
 - path: docs/7-concepts/state-change-commit-policy.md
   type: doc
   section: 7
@@ -616,14 +616,14 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-21
-  sha256: 5db0c9ebb5cb64fcd964448f1feab096eedd6acdb8a4a75e8b9e208de86ceab7
+  sha256: de93f26917dbac83f3dfedec0f84ae2c1951a0008c82531fe071523164c1fe7b
 - path: docs/7-concepts/scoped-pack-layout.md
   type: doc
   section: 7
-  doc_version: 1.0.0
+  doc_version: 1.1.0
   status: active
   last_updated: 2026-12-12
-  sha256: 8c56f68234ab761b88b6a6121c75b69dfce364ed1ce966df9d6c39d47ae65fd9
+  sha256: 83cc0e75689fb7e536daa6df4aa6422391f85dfe4e38b41ef5b004fd4725f620
 - path: docs/7-concepts/hmvc-heritage.md
   type: doc
   section: 7
@@ -679,7 +679,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-17
-  sha256: eadd97d3cec9fdf517aa6b293fb7068cbbdd7922dbc407d0d9500b2c29884b57
+  sha256: 71fdaec2655efb2bfc186056c96ac75bdf885498e149ae780bc0dc3bb4d2eff4
 - path: docs/8-admin/README.md
   type: doc
   section: 8
@@ -718,17 +718,17 @@ artifacts:
 - path: docs/8-admin/secrets-and-runtime-config.md
   type: doc
   section: 8
-  doc_version: 1.1.0
+  doc_version: 1.3.0
   status: active
-  last_updated: 2026-03-15
-  sha256: b94486182986b841d77a277f65aee33016342646bcdffbdf67a4fae9da37d4f5
+  last_updated: 2026-12-12
+  sha256: 0a8ed4fc5bb15566941e3d8ad46614f78a5a69a222e50bc13b9a7500b1991d93
 - path: docs/8-admin/system-domain-operations.md
   type: doc
   section: 8
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-13
-  sha256: 9b7756af5676b15547e21b4ca4e99570a041606d68017d28847551c7dca56f43
+  sha256: e055679aa180acac71a80728e94e29b23bd8b8477d2e05a20c01ebbfac8fa64e
 - path: docs/README.md
   type: doc
   doc_version: 1.0.0
@@ -875,8 +875,14 @@ artifacts:
   type: schema
   doc_version: 1.0.0
   status: active
-  last_updated: 2026-03-08
-  sha256: d7c3159bd28f52816ef7a6881e7ba4710df8cc501b8d248ad9e9f6b734968aa2
+  last_updated: 2026-12-12
+  sha256: 099ac85e0ca37a251736ccf2020776ae1cbb715e50bfbb95067c6a0b4f0221d0
+- path: standards/runtime-config-schema-v1.json
+  type: schema
+  doc_version: 1.0.0
+  status: active
+  last_updated: 2026-12-12
+  sha256: a8ebd26972266a142f3c91a2ff61bee6825be0d7e705b55e64b993f5df91215d
 
 - path: standards/pack-manifest-schema-v1.json
   type: schema
@@ -1340,12 +1346,12 @@ artifacts:
   status: active
   last_updated: 2026-03-15
   sha256: 3e11e45c4eec279739af82580a033f7db657d7ac4a63fc45f1e391446cd1b236
-- path: model-packs/system/cfg/domain-registry.yaml
+- path: model-packs/system/cfg/domain-registry.json
   type: config
   doc_version: 1.0.0
   status: active
-  last_updated: 2026-03-20
-  sha256: 9021057e1dc662011c822eb326c7cfc2f49b7ff11fe83fcfbde18d38e8a0fbde
+  last_updated: 2026-12-12
+  sha256: 92b5339702dad4ee7929d444dfc2e54e9f9f4eea4bdf647f37387fd15fddff4a
 - path: model-packs/system/cfg/system-physics.json
   type: config
   doc_version: 1.0.0
@@ -1398,18 +1404,18 @@ artifacts:
   status: active
   last_updated: 2026-04-04
   sha256: e43cd9974335e5d5c780fd21b33ab269e991ea992f0dd90f7aa3cb8b01953a88
-- path: model-packs/system/cfg/runtime-config.yaml
+- path: model-packs/system/cfg/runtime-config.json
   type: config
   doc_version: 1.0.0
   status: active
-  last_updated: 2026-04-04
-  sha256: 4b08af58c451dce66dc3b2389bb3c0f32202c18f80f247544bcd6b09f8d100cc
+  last_updated: 2026-12-12
+  sha256: a436ff51a402903ce748e79a38751d82222a90c9a81545b4050d554bd69d750d
 - path: model-packs/system/cfg/ui-config.yaml
   type: config
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-19
-  sha256: 10d210a3a26c3a36114cfd71ad7ffd005a1e720273370813204f36d85abc6155
+  sha256: 3a4a3856de0a52f0789cdbd60310bfb85030ba60e254534fe6ecbfdd9bbeabb7
 - path: model-packs/system/modules/system-core/operator-profile.yaml
   type: config
   doc_version: 1.0.0
@@ -1421,7 +1427,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-12-12
-  sha256: 4b83cfdff823cc32e53ab901cc74af752d88deaf35fb842054614a8451df04e3
+  sha256: 6c0c44756293ff2b79eee89621b3255f7679cb17a56e5d74fd39ef56b4c57cd8
 - path: model-packs/system/domain-physics.json
   type: config
   doc_version: 1.0.0
@@ -1433,25 +1439,25 @@ artifacts:
   doc_version: 0.1.0
   status: active
   last_updated: 2026-12-12
-  sha256: 6fef29488b57c5607692c55dd7166782e31e28dab161a78a7e26773905840db2
+  sha256: c9ffa00ee9b9ca308397db1e442c8f768501c8ccb8f63773671905a0460fcef2
 - path: model-packs/template/domain-physics.json
   type: config
   doc_version: 0.1.0
   status: active
   last_updated: 2026-12-12
   sha256: b413005edd8184041f56a2f884e7853b5ffa95a5b76cb2f7b4661cc1de2ecf1b
-- path: model-packs/template/cfg/runtime-config.yaml
+- path: model-packs/template/cfg/runtime-config.json
   type: config
   doc_version: 0.1.0
   status: active
-  last_updated: 2026-04-19
-  sha256: 74ccd9840aa45c7cd94e0ca01acab3c4cfb856c6807571326683267e41b9e5a0
+  last_updated: 2026-12-12
+  sha256: 6b46398503dbfd0259bd45c5a7bc4c803280615879c9285d8179054902e77217
 - path: model-packs/template/cfg/ui-config.yaml
   type: config
   doc_version: 0.1.0
   status: active
   last_updated: 2026-04-19
-  sha256: e5c11010562b84ec23e1acee5019eb0e996408dcde2c69f6180f5df704f87c4b
+  sha256: 89a989a0aa083da524bf0104f57a8542ac5c70e0450b46aa8a7f81e830edde99
 - path: model-packs/template/cfg/domain-profile-extension.yaml
   type: config
   doc_version: 0.1.0
@@ -1539,10 +1545,10 @@ artifacts:
   sha256: dd516f4f918a29edd38b6f10e58380bb943ace1c1b3b8a82de3493a97f298a02
 - path: docs/roadmap/README.md
   type: doc
-  doc_version: 1.5.0
+  doc_version: 1.9.0
   status: active
-  last_updated: 2026-12-11
-  sha256: 112f56d524f24f274a053081858f2239b48c50ac3ae0aaea79c0a50bb0dfd786
+  last_updated: 2026-12-12
+  sha256: b3e55eac6e423a4e4a67341b2f989e4f5380a7c7f6e4bdcf904413ac435fc542
 - path: docs/roadmap/slices/01-framework-boundary.md
   type: doc
   doc_version: 1.0.0

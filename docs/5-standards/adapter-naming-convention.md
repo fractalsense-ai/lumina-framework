@@ -75,7 +75,7 @@ These are keyed in the router index as `<domain>/runtime_adapters` and
 
 ## Precedence
 
-Explicit adapter declarations in `runtime-config.yaml` **always take
+Explicit adapter declarations in `runtime-config.json` **always take
 precedence** over auto-discovered entries.  The indexer provides a
 supplementary discovery layer — it does not override manual configuration.
 

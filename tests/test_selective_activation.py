@@ -10,6 +10,7 @@ from starlette.requests import Request
 
 from lumina.api import server
 from lumina.core import runtime_loader
+from lumina.core.config_contracts import ConfigContractError, load_runtime_config
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE_MODULE = "domain/tmpl/example-module/v1"
@@ -25,7 +26,7 @@ def test_template_module_resources_are_deferred_until_activation(monkeypatch):
 
     monkeypatch.setattr(runtime_loader, "_load_callable", track_load)
     runtime = runtime_loader.load_runtime_context(
-        ROOT, "model-packs/template/cfg/runtime-config.yaml",
+        ROOT, "model-packs/template/cfg/runtime-config.json",
     )
     module = runtime["module_map"][TEMPLATE_MODULE]
     assert "domain_physics" not in module
@@ -45,7 +46,7 @@ def test_route_catalog_defers_import_until_handler_invocation(monkeypatch):
     import_handler = Mock(return_value=handler)
     monkeypatch.setattr(runtime_loader, "_load_callable", import_handler)
     routes = runtime_loader.load_api_route_catalog(
-        ROOT, "model-packs/system/cfg/runtime-config.yaml",
+        ROOT, "model-packs/system/cfg/runtime-config.json",
     )
     assert routes
     import_handler.assert_not_called()
@@ -53,6 +54,34 @@ def test_route_catalog_defers_import_until_handler_invocation(monkeypatch):
     result = asyncio.run(routes[0]["handler_fn"](value=1))
     assert result == {"value": 1}
     import_handler.assert_called_once()
+
+
+def test_json_runtime_rejects_invalid_route_policy_before_import(tmp_path, monkeypatch):
+    config = load_runtime_config(ROOT / "model-packs/system/cfg/runtime-config.json")
+    config["adapters"]["api_routes"]["list_escalations"]["roles"] = "root"
+    (tmp_path / "runtime.json").write_text(json.dumps(config), encoding="utf-8")
+    importer = Mock()
+    monkeypatch.setattr(runtime_loader, "_load_callable", importer)
+
+    for load in (runtime_loader.load_runtime_context, runtime_loader.load_api_route_catalog):
+        with pytest.raises(ConfigContractError, match="adapters/api_routes/list_escalations/roles"):
+            load(tmp_path, "runtime.json")
+    importer.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("name", "content", "message"),
+    [
+        ("runtime.yaml", "runtime: {}", "convert"),
+        ("runtime.json", '{"runtime":', "Could not read JSON configuration"),
+        ("runtime.json", '{"runtime": {"turn_input_defaults": {"score": NaN}}}', "NaN is not a valid JSON"),
+    ],
+)
+def test_runtime_config_reports_invalid_input(tmp_path, name, content, message):
+    path = tmp_path / name
+    path.write_text(content, encoding="utf-8")
+    with pytest.raises(ConfigContractError, match=message):
+        load_runtime_config(path)
 
 
 def _request(body: bytes) -> Request:

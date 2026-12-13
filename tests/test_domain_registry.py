@@ -8,23 +8,24 @@ anonymous landing from the authenticated fallback.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
 
+from lumina.core.config_contracts import ConfigContractError
 from lumina.core.domain_registry import DomainRegistry
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
-_SHIPPED_REGISTRY = "model-packs/system/cfg/domain-registry.yaml"
-_SYSTEM_CFG = "model-packs/system/cfg/runtime-config.yaml"
-_TEMPLATE_CFG = "model-packs/template/cfg/runtime-config.yaml"
+_SHIPPED_REGISTRY = "model-packs/system/cfg/domain-registry.json"
+_SYSTEM_CFG = "model-packs/system/cfg/runtime-config.json"
+_TEMPLATE_CFG = "model-packs/template/cfg/runtime-config.json"
 
 
 def _write_registry(tmp_path: Path, data: dict[str, Any]) -> str:
-    reg_file = tmp_path / "registry.yaml"
-    reg_file.write_text(yaml.safe_dump(data), encoding="utf-8")
+    reg_file = tmp_path / "registry.json"
+    reg_file.write_text(json.dumps(data), encoding="utf-8")
     return str(reg_file)
 
 
@@ -224,6 +225,13 @@ def test_unauthenticated_domain_invalid_raises(tmp_path: Path) -> None:
     reg_file = _write_registry(tmp_path, _two_domain_data(unauthenticated_domain="nonexistent"))
     with pytest.raises(RuntimeError, match="unauthenticated_domain"):
         DomainRegistry(repo_root=_REPO_ROOT, registry_path=reg_file)
+
+
+@pytest.mark.parametrize("config_path", ["cfg/runtime-config.yaml", "../runtime-config.json"])
+def test_registry_rejects_non_json_or_out_of_scope_runtime_path(tmp_path: Path, config_path: str) -> None:
+    data = {"domains": {"fixture": {"runtime_config_path": config_path}}}
+    with pytest.raises(ConfigContractError, match="domains/fixture/runtime_config_path"):
+        DomainRegistry(repo_root=tmp_path, registry_path=_write_registry(tmp_path, data))
 
 
 # -- Shipped registry ------------------------------------------

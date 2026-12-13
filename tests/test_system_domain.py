@@ -238,7 +238,7 @@ def fixture_registry(monkeypatch: pytest.MonkeyPatch) -> None:
     import tool_adapters as ta
     monkeypatch.setattr(
         ta, "_DOMAIN_REGISTRY_PATH",
-        Path(__file__).resolve().parent / "fixtures" / "multi-domain-registry.yaml",
+        Path(__file__).resolve().parent / "fixtures" / "multi-domain-registry.json",
     )
 
 

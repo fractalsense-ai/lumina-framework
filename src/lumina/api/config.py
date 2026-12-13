@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from lumina.core.config_contracts import SYSTEM_DOMAIN_REGISTRY
 from lumina.core.domain_registry import DomainRegistry
 from lumina.core.runtime_loader import load_runtime_context
 from lumina.persistence.adapter import PersistenceAdapter
@@ -53,7 +54,7 @@ _explicit_registry = os.environ.get("LUMINA_DOMAIN_REGISTRY_PATH")
 DOMAIN_REGISTRY_PATH: str | None = (
     _explicit_registry
     if _explicit_registry
-    else (None if RUNTIME_CONFIG_PATH else "model-packs/system/cfg/domain-registry.yaml")
+    else (None if RUNTIME_CONFIG_PATH else SYSTEM_DOMAIN_REGISTRY)
 )
 PERSISTENCE_BACKEND = os.environ.get("LUMINA_PERSISTENCE_BACKEND", "filesystem").strip().lower()
 DB_URL = os.environ.get("LUMINA_DB_URL")
@@ -128,7 +129,7 @@ def _resolve_user_profile_path(user_id: str, domain_key: str) -> Path:
 # Generic fallback used when the JWT has no explicit domain_roles claim
 # and the domain pack does not provide its own ``system_role_to_domain_role``
 # mapping in its manifest.  Domain packs should override this via their
-# pack.yaml or runtime-config.yaml ``system_role_to_domain_role`` key.
+# pack.yaml or runtime-config.json ``system_role_to_domain_role`` key.
 _SYSTEM_ROLE_TO_DOMAIN_ROLE: dict[str, str] = {
     "root": "admin",
     "admin": "admin",

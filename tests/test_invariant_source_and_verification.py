@@ -8,13 +8,13 @@ Bug 1: processing.py was loading invariants from runtime["domain"] (the default
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
-import yaml
 
 REPO = Path(__file__).resolve().parents[1]
-_PACK_RUNTIME_CONFIGS = sorted((REPO / "model-packs").glob("*/cfg/runtime-config.yaml"))
+_PACK_RUNTIME_CONFIGS = sorted((REPO / "model-packs").glob("*/cfg/runtime-config.json"))
 
 
 # ── Inspection gate must not block orchestrator-grade invariants ───────
@@ -129,7 +129,7 @@ class TestActionPromptTypeMapCompleteness:
         """Every standing-order action that maps to a prompt_type must have
         a deterministic template so the fallback path gives a meaningful
         instruction — not the generic 'Continue with {task_id}'."""
-        raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+        raw = json.loads(cfg_path.read_text(encoding="utf-8"))
         runtime = raw.get("runtime", raw)
         action_map = runtime.get("action_prompt_type_map", {})
         templates = runtime.get("deterministic_templates", {})

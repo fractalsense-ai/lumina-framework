@@ -23,19 +23,18 @@ provides an administration session interface for `root` and `super_admin` users.
 The **system domain** is a full named domain pack located at `model-packs/system/`.
 It is the default routing destination for `root` and `super_admin` users when no
 explicit `domain_id` is provided and NLP routing does not confidently match another
-domain (see `cfg/domain-registry.yaml` → `role_defaults`).
+domain (see `model-packs/system/cfg/domain-registry.json` → `role_defaults`).
 
 | Component | Path | Role |
 |-----------|------|------|
 | System physics source | `cfg/system-physics.yaml` | Human-editable global policy source |
 | System physics compiled | `cfg/system-physics.json` | Runtime-loaded, schema-validated |
 | System physics schema | `standards/system-physics-schema-v1.json` | JSON Schema for CI layer |
-| Domain registry entry | `cfg/domain-registry.yaml` → `system:` | Routing + live session config |
-| Domain pack runtime config | `model-packs/system/cfg/runtime-config.yaml` | Full live-session config |
+| Domain registry entry | `model-packs/system/cfg/domain-registry.json` → `domains.system` | Routing + live session config |
+| Domain pack runtime config | `model-packs/system/cfg/runtime-config.json` | Full live-session config |
 | Domain physics | `model-packs/system/modules/system-core/domain-physics.json` | Glossary, permissions, topics |
 | Domain prompts | `model-packs/system/prompts/` | LLM persona + turn interpretation |
 | Runtime adapters | `model-packs/system/controllers/runtime_adapters.py` | Minimal state/step/interpreter |
-| Deprecated stub | `cfg/system-runtime-config.yaml` | Superseded; retained for reference only |
 | System lib | `src/lumina/lib/system_health.py` | Passive state estimator (hw probes) |
 | Hardware probes | `src/lumina/systools/hw_disk.py` · `hw_temp.py` · `hw_memory.py` | Passive, lib-invoked only |
 
@@ -55,7 +54,7 @@ but they cannot execute sessions.
 `root` and `super_admin` users who send a chat message with no `domain_id` and whose
 message does not confidently match another domain via NLP are routed to the system
 domain automatically.  This is controlled by `role_defaults` in
-`cfg/domain-registry.yaml` and implemented in
+`model-packs/system/cfg/domain-registry.json` and implemented in
 `DomainRegistry.resolve_default_for_user()` in `src/lumina/core/domain_registry.py`.
 
 All other roles (including unauthenticated users) fall through to the global
@@ -219,7 +218,7 @@ domain.
 ### Routing surface
 
 `classify_domain()` uses the `keywords:` list from the `system:` entry in
-`cfg/domain-registry.yaml` to route admin and half_operator queries.  Example
+`model-packs/system/cfg/domain-registry.json` to route admin and half_operator queries. Example
 terms that trigger system-domain routing: `ctl`, `ledger`, `invariant`,
 `standing order`, `tool adapter`, `domain physics`, `rbac`, `orchestrator`.
 
@@ -229,7 +228,7 @@ terms that trigger system-domain routing: `ctl`, `ledger`, `invariant`,
 Incoming message
       │
       ▼
-classify_domain()   ← domain-registry.yaml keywords
+classify_domain()   ← domain-registry.json keywords
       │  (system domain)
       ▼
 glossary_intercept()  ← scans against system glossary terms + aliases

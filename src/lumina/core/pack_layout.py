@@ -6,9 +6,9 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-import yaml
 from jsonschema import Draft202012Validator
 
+from lumina.core.config_contracts import load_runtime_config
 from lumina.core.module_config import load_module_config
 from lumina.core.pack_manifest import load_pack_manifest
 
@@ -30,20 +30,6 @@ def _contained(base: Path, value: str, scope: Path) -> Path:
     if not path.is_relative_to(scope.resolve()) or not path.exists():
         raise ValueError(f"Missing or out-of-scope resource: {value}")
     return path
-
-
-def _load_runtime(path: Path) -> dict[str, Any]:
-    text = path.read_text(encoding="utf-8")
-    if path.suffix.lower() == ".json":
-        value = json.loads(text)
-    else:
-        value = yaml.safe_load(text)
-    if not isinstance(value, dict):
-        raise ValueError(f"Runtime config must be an object: {path}")
-    runtime = value.get("runtime") or value
-    if not isinstance(runtime, dict):
-        raise ValueError(f"Runtime config 'runtime' must be an object: {path}")
-    return runtime
 
 
 def _load_module_physics(path: Path, module_id: str | None) -> dict[str, Any]:
@@ -75,7 +61,7 @@ def _registry(repo_root: Path, pack_id: str) -> tuple[Path, dict[str, Any], dict
     modules = manifest["modules"]
     module_names = set(modules)
     runtime_path = _contained(pack, manifest["entry_points"]["runtime_config"], pack)
-    runtime = _load_runtime(runtime_path)
+    runtime = load_runtime_config(runtime_path)["runtime"]
     module_map = runtime.get("module_map") or {}
     if not isinstance(module_map, dict):
         raise ValueError(f"Runtime module_map must be an object: {runtime_path}")

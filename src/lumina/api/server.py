@@ -479,17 +479,10 @@ async def _start_background_tasks() -> None:
     from lumina.daemon import resource_monitor as _resource_monitor
     from lumina.daemon.load_estimator import LoadEstimator
     from lumina.daemon.task_adapter import run_task_preemptible
-    from lumina.core.yaml_loader import load_yaml as _load_yaml
+    from lumina.core.config_contracts import SYSTEM_RUNTIME_CONFIG, load_runtime_config
     import functools
 
-    daemon_cfg: dict = {}
-    try:
-        _cfg_path = _REPO_ROOT / "model-packs" / "system" / "cfg" / "runtime-config.yaml"
-        if _cfg_path.exists():
-            _raw = _load_yaml(_cfg_path)
-            daemon_cfg = _raw.get("daemon", {})
-    except Exception:
-        log.warning("Could not load daemon config from runtime-config.yaml")
+    daemon_cfg = load_runtime_config(_REPO_ROOT / SYSTEM_RUNTIME_CONFIG).get("daemon", {})
 
     if daemon_cfg.get("enabled", False):
         estimator = LoadEstimator(

@@ -34,16 +34,13 @@ def _patch_root(tmp_path: Path):
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 
-def _write_runtime_cfg(pack_dir: Path, content: str) -> None:
-    """Write runtime-config.yaml with the given content."""
+def _write_runtime_cfg(pack_dir: Path, config: dict) -> None:
     pack_dir.mkdir(parents=True, exist_ok=True)
-    (pack_dir / "runtime-config.yaml").write_text(content, encoding="utf-8")
+    (pack_dir / "runtime-config.json").write_text(json.dumps(config), encoding="utf-8")
 
 
-def _make_full_runtime_config(tmp_path: Path) -> None:
-    """Create a complete valid runtime-config.yaml plus all target files."""
+def _make_full_runtime_config(tmp_path: Path, **overrides) -> None:
     pack_dir = tmp_path / "model-packs" / "acme"
-    pack_dir.mkdir(parents=True, exist_ok=True)
 
     for rel in [
         "specs/domain-system-prompt.md",
@@ -55,14 +52,19 @@ def _make_full_runtime_config(tmp_path: Path) -> None:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text("content", encoding="utf-8")
 
-    _write_runtime_cfg(
-        pack_dir,
-        "runtime:\n"
-        "  domain_system_prompt_path: specs/domain-system-prompt.md\n"
-        "  turn_interpretation_prompt_path: specs/turn-interpretation-prompt.md\n"
-        "  domain_physics_path: model-packs/acme/domain-physics.json\n"
-        "  subject_profile_path: model-packs/acme/profiles/entity.yaml\n",
-    )
+    _write_runtime_cfg(pack_dir, {
+        "runtime": {
+            "domain_system_prompt_path": "specs/domain-system-prompt.md",
+            "turn_interpretation_prompt_path": "specs/turn-interpretation-prompt.md",
+            "domain_physics_path": "model-packs/acme/domain-physics.json",
+            "subject_profile_path": "model-packs/acme/profiles/entity.yaml",
+            **overrides,
+        },
+        "adapters": {
+            name: {"module_path": "adapter.py", "callable": name}
+            for name in ("state_builder", "domain_step", "turn_interpreter")
+        },
+    })
 
 
 # ── check_runtime_config_paths ────────────────────────────────────────────────
@@ -70,56 +72,31 @@ def _make_full_runtime_config(tmp_path: Path) -> None:
 
 @pytest.mark.unit
 def test_check_runtime_config_paths_value_not_str(tmp_path: Path) -> None:
-    """Required key present but value is not a string triggers errors.append + continue."""
-    pack_dir = tmp_path / "model-packs" / "acme"
-    # Write a runtime config where domain_system_prompt_path is missing (None in yaml)
-    _write_runtime_cfg(
-        pack_dir,
-        "runtime:\n"
-        "  turn_interpretation_prompt_path: specs/turn.md\n"
-        "  domain_physics_path: model-packs/acme/domain-physics.json\n"
-        "  subject_profile_path: model-packs/acme/profiles/entity.yaml\n",
-        # domain_system_prompt_path is absent → value is None → not isinstance(value, str)
-    )
+    _make_full_runtime_config(tmp_path, domain_system_prompt_path=None)
     errors: list[str] = []
     with _patch_root(tmp_path):
         check_runtime_config_paths(errors)
-    # Should have at least one "missing or invalid" error for the absent key
-    assert any("missing or invalid" in e for e in errors)
+    assert any("runtime/domain_system_prompt_path" in e and "not of type 'string'" in e for e in errors)
 
 
 @pytest.mark.unit
 def test_check_runtime_config_paths_additional_specs_not_a_list(tmp_path: Path) -> None:
     """additional_specs that is not a list (e.g. a scalar) triggers an error."""
-    _make_full_runtime_config(tmp_path)
-    pack_dir = tmp_path / "model-packs" / "acme"
-    content = (pack_dir / "runtime-config.yaml").read_text(encoding="utf-8")
-    # Append additional_specs as a scalar (invalid format)
-    content += "  additional_specs: not-a-list\n"
-    (pack_dir / "runtime-config.yaml").write_text(content, encoding="utf-8")
+    _make_full_runtime_config(tmp_path, additional_specs="not-a-list")
 
     errors: list[str] = []
     with _patch_root(tmp_path):
         check_runtime_config_paths(errors)
-    assert any("must be a list" in e for e in errors)
+    assert any("runtime/additional_specs" in e and "not of type 'array'" in e for e in errors)
 
 
 @pytest.mark.unit
 def test_check_runtime_config_paths_additional_specs_dict_item_valid(tmp_path: Path) -> None:
     """additional_specs dict item with valid 'path' key resolves correctly."""
-    _make_full_runtime_config(tmp_path)
-    pack_dir = tmp_path / "model-packs" / "acme"
-    # Create the target spec file
+    _make_full_runtime_config(tmp_path, additional_specs=[{"path": "specs/extra.md"}])
     spec_file = tmp_path / "specs" / "extra.md"
     spec_file.parent.mkdir(parents=True, exist_ok=True)
     spec_file.write_text("# Extra", encoding="utf-8")
-
-    # Write dict-style additional_spec using indented mapping format
-    # (The yaml_loader parses '  - path: specs/extra.md' correctly as separate entries)
-    content = (pack_dir / "runtime-config.yaml").read_text(encoding="utf-8")
-    # Use a pre-built YAML string that the lumina yaml_loader will parse as a dict item
-    content += "  additional_specs:\n    - specs/extra.md\n"
-    (pack_dir / "runtime-config.yaml").write_text(content, encoding="utf-8")
 
     errors: list[str] = []
     with _patch_root(tmp_path):
@@ -130,21 +107,12 @@ def test_check_runtime_config_paths_additional_specs_dict_item_valid(tmp_path: P
 @pytest.mark.unit
 def test_check_runtime_config_paths_additional_specs_invalid_item(tmp_path: Path) -> None:
     """additional_specs item that is neither string nor meaningful dict triggers error."""
-    _make_full_runtime_config(tmp_path)
-    pack_dir = tmp_path / "model-packs" / "acme"
-
-    # Write a runtime config manually where additional_specs has an empty/missing path
-    # We'll write a YAML where the spec entry is an empty string → not path_value
-    content = (pack_dir / "runtime-config.yaml").read_text(encoding="utf-8")
-    # An entry with just whitespace as the path string — will produce empty path_value = ""
-    content += "  additional_specs:\n    - ''\n"
-    (pack_dir / "runtime-config.yaml").write_text(content, encoding="utf-8")
+    _make_full_runtime_config(tmp_path, additional_specs=[{"path": " "}])
 
     errors: list[str] = []
     with _patch_root(tmp_path):
         check_runtime_config_paths(errors)
-    # The empty-string entry triggers "must be a string or mapping with 'path'" error
-    assert any("must be a string or mapping" in e or "missing file" in e for e in errors)
+    assert any("runtime/additional_specs/0" in e for e in errors)
 
 
 # ── check_frontend_essentials ─────────────────────────────────────────────────

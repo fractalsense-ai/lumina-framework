@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../standards/domain-registry-schema-v1.json",
+  "unauthenticated_domain": "system",
+  "default_domain": "system",
+  "role_defaults": {
+    "root": "system",
+    "super_admin": "system"
+  },
+  "domains": {
+    "system": {
+      "runtime_config_path": "model-packs/system/cfg/runtime-config.json",
+      "label": "System — Lumina Infrastructure",
+      "description": "System domain for Project Lumina infrastructure queries. Routes admin and operator questions about System Log records, domain physics, RBAC, policy gates, and Lumina operational concepts. Only root and super_admin roles may execute sessions in this domain.",
+      "module_prefix": "sys",
+      "keywords": [
+        "ctl",
+        "ledger",
+        "commitment",
+        "trace event",
+        "escalation",
+        "standing order",
+        "invariant",
+        "system physics",
+        "domain physics",
+        "domain pack",
+        "domain authority",
+        "meta authority",
+        "domain registry",
+        "pseudonymous",
+        "rbac",
+        "tool adapter",
+        "orchestrator",
+        "domain lib",
+        "policy gate",
+        "audit",
+        "hash chain",
+        "physics schema"
+      ]
+    }
+  }
+}

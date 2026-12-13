@@ -71,8 +71,8 @@ Domain packs are authors of four distinct types of components. These are often c
 
 **Active verifiers** that produce structured data on demand. There are two kinds:
 
-- **Policy-driven tool adapters** — declared in YAML under `modules/<module>/tool-adapters/` and registered in `cfg/runtime-config.yaml` under `tool_call_policies`. Called by the core engine's policy system (`apply_tool_call_policy`) on specific resolved actions.
-- **Direct tool adapters** — defined in `controllers/tool_adapters.py` and registered in `cfg/runtime-config.yaml` under `adapters.tools`. Called directly by the runtime adapter (or by operator tooling) rather than by the orchestrator's policy system. Used for read-only data retrieval where policy-level gating is unnecessary.
+- **Policy-driven tool adapters** — declared in YAML under `modules/<module>/tool-adapters/` and registered in `cfg/runtime-config.json` under `runtime.tool_call_policies`. Called by the core engine's policy system (`apply_tool_call_policy`) on specific resolved actions.
+- **Direct tool adapters** — defined in `controllers/tool_adapters.py` and registered in `cfg/runtime-config.json` under `adapters.tools`. Called directly by the runtime adapter (or by operator tooling) rather than by the orchestrator's policy system. Used for read-only data retrieval where policy-level gating is unnecessary.
 
 In both cases:
 - Should be **pure and deterministic**: same inputs → same outputs
@@ -111,13 +111,22 @@ For the complete reference on declaration format, resolution pipeline, and the a
 
 Phase A runs on the raw user message **before** the LLM prompt is assembled. Its job is to extract deterministic structured signals from unstructured text and inject them as grounding anchors into the LLM prompt context — making turn interpretation more reliable and reducing LLM hallucination of factual fields.
 
-The NLP pre-interpreter is registered at startup via `cfg/runtime-config.yaml`:
+Register the optional NLP pre-interpreter under `adapters` in
+`cfg/runtime-config.json`:
 
-```yaml
-nlp_pre_interpreter_fn: nlp_preprocess   # function in controllers/nlp_pre_interpreter.py
+```json
+{
+  "adapters": {
+    "nlp_pre_interpreter": {
+      "module_path": "model-packs/example/controllers/nlp_pre_interpreter.py",
+      "callable": "nlp_preprocess"
+    }
+  }
+}
 ```
 
-And called from the main server via `runtime.get("nlp_pre_interpreter_fn")` before passing control to `interpreter(**kwargs)` in `runtime_adapters.interpret_turn_input`.
+The main server calls it via `runtime.get("nlp_pre_interpreter_fn")` before
+passing control to `interpreter(**kwargs)` in `runtime_adapters.interpret_turn_input`.
 
 ### What the education pre-interpreter extracts
 
@@ -144,7 +153,7 @@ The LLM may override them, but having deterministic anchors as a prior makes ove
 
 1. Write a pure function in your domain's `controllers/nlp_pre_interpreter.py` that takes `input_text: str` and returns a `dict`.
 2. Call it inside `nlp_preprocess()` and add the result to `evidence` and `anchors`.
-3. Register the output field in `cfg/runtime-config.yaml` under `turn_input_defaults` and `turn_input_schema`.
+3. Register the output field in `cfg/runtime-config.json` under `runtime.turn_input_defaults` and `runtime.turn_input_schema`.
 4. Nothing in `src/lumina/` needs to change.
 
 ---
@@ -155,18 +164,19 @@ Phase B runs at the **end of `interpret_turn_input()`**, after the LLM has produ
 
 ### Template for adding a new computed gate signal
 
-**Step 1 — Define the field in `cfg/runtime-config.yaml`**
+**Step 1 — Define the field in `cfg/runtime-config.json`**
 
 Add a default and a schema entry:
 
-```yaml
-turn_input_defaults:
-  my_signal: false           # or "" for string fields
-
-turn_input_schema:
-  my_signal:
-    type: bool
-    default: false
+```json
+{
+  "runtime": {
+    "turn_input_defaults": {"my_signal": false},
+    "turn_input_schema": {
+      "my_signal": {"type": "bool", "default": false}
+    }
+  }
+}
 ```
 
 **Step 2 — Compute it at the end of `interpret_turn_input()` in `controllers/runtime_adapters.py`**
@@ -265,7 +275,7 @@ The system domain (`domain/sys/system-core/v1`) serves the special `system` role
 ```
 model-packs/system/
 ├── cfg/
-│   └── runtime-config.yaml          ← local_only: true; slm_weight_overrides;
+│   └── runtime-config.json          ← local_only: true; slm_weight_overrides;
 │                                       adapters.tools; deterministic_templates
 └── controllers/
     ├── runtime_adapters.py           ← Phase A + Phase B; populates command_dispatch
@@ -274,19 +284,21 @@ model-packs/system/
 
 ### `local_only: true`
 
-The system domain sets `local_only: true` in its `runtime-config.yaml`. This flag is propagated by `load_runtime_context()` and causes `process_message()` to route the turn through the SLM rather than the LLM. **An external LLM is never called for system-domain turns** — this enforces a security boundary that prevents operational metadata (session IDs, physics hashes, escalation records) from being sent to third-party inference services.
+The system domain sets `runtime.local_only` to `true` in its `runtime-config.json`. This flag is propagated by `load_runtime_context()` and causes `process_message()` to route the turn through the SLM rather than the LLM. **An external LLM is never called for system-domain turns** — this enforces a security boundary that prevents operational metadata (session IDs, physics hashes, escalation records) from being sent to third-party inference services.
 
 If the SLM is unavailable, the turn resolves through the domain's `deterministic_templates` in the runtime config. The LLM is not used as a fallback.
 
-```yaml
-# model-packs/system/cfg/runtime-config.yaml (excerpt)
-local_only: true
+Excerpt from `model-packs/system/cfg/runtime-config.json`:
 
-deterministic_templates:
-  system_command:    "Command received. Processing via system tools."
-  system_status:     "System status: all subsystems nominal."
-  system_diagnostic: "Diagnostic check complete. No anomalies detected."
-  system_general:    "System acknowledged."
+```json
+{
+  "runtime": {
+    "local_only": true,
+    "deterministic_templates": {
+      "system_general": "Message received. SLM unavailable - general responses cannot be generated at this time."
+    }
+  }
+}
 ```
 
 ### No `modules/` layer

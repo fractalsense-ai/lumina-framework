@@ -47,7 +47,7 @@ Your job is to output ONLY valid JSON with exactly these fields:
 
 ## TODO: Customise for your domain
 
-1. **Replace field names** — use the same keys as your `turn_input_schema` in runtime-config.yaml.
+1. **Replace field names** — use the same keys as your `turn_input_schema` in runtime-config.json.
 2. **Add domain-specific fields** — e.g. `correctness`, `measurement_valid`, `step_count`.
 3. **Add grounding rules** — domain-specific interpretation guidance (e.g. how to evaluate measurements against expected values).
-4. **Update defaults** to match your `turn_input_defaults` in runtime-config.yaml.
+4. **Update defaults** to match your `turn_input_defaults` in runtime-config.json.

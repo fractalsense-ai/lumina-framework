@@ -1,5 +1,5 @@
 ---
-version: 1.0.0
+version: 1.1.0
 last_updated: 2026-12-12
 ---
 
@@ -8,8 +8,8 @@ last_updated: 2026-12-12
 The system pack provides framework administration and introspection. The
 template pack is an authoring scaffold, not an operational business domain.
 Pack manifests use `pack.json`; module sidecars use `module-config.json`.
-Runtime and UI configuration and user profiles are part of the planned JSON
-migration in WS8, so existing YAML files in those areas are transitional.
+Runtime configuration and the domain registry are also schema-validated JSON.
+UI sidecars, profiles, and tool-adapter configuration still use YAML in this slice.
 
 ## Ownership and discovery
 
@@ -17,7 +17,7 @@ migration in WS8, so existing YAML files in those areas are transitional.
 |---|---|---|
 | Pack identity and module membership | `model-packs/<pack>/pack.json` | Schema-validated pack contract |
 | Pack navigation vocabulary | `model-packs/<pack>/domain-physics.json` | Terms used to choose a pack; no operational authority |
-| Runtime module map | Pack runtime configuration | Maps module IDs to module directories and overrides |
+| Runtime module map | `cfg/runtime-config.json` | Maps module IDs to module directories and overrides |
 | Module configuration | `modules/<module>/module-config.json` | Schema-validated module defaults and configuration |
 | Module physics | `modules/<module>/domain-physics.json` | Operational contracts, permissions and module glossary |
 | Shared library | `domain-lib/` | Pack-scoped reference material |
@@ -25,9 +25,12 @@ migration in WS8, so existing YAML files in those areas are transitional.
 | Controllers | `controllers/` and module adapter declarations | Pack/module-owned deterministic behavior |
 | Views | `prompts/`, `web/` and UI configuration | Human and model presentation |
 
-Pack-manifest entry points are relative to the pack. Current runtime paths are
-repository-relative; WS8 will publish their JSON schemas and move the
-remaining runtime, UI and profile configuration from YAML to JSON.
+Pack-manifest entry points are relative to the pack. Paths inside runtime
+configuration and the domain registry are relative to the repository root,
+not to the file that declares them. See the
+[runtime schema](../../standards/runtime-config-schema-v1.json),
+[registry schema](../../standards/domain-registry-schema-v1.json), and
+[deployment guide](../8-admin/secrets-and-runtime-config.md#migrate-custom-yaml-configurations).
 
 ## Progressive access
 
@@ -47,8 +50,9 @@ read another pack's files directly.
 
 ## Validation
 
-The layout check validates the manifest, module membership, path containment,
-pack-physics schema and module glossary identity without importing adapters:
+The layout check validates the manifest, runtime configuration, module
+membership, path containment, pack-physics schema and module glossary
+identity without importing adapters:
 
 ```powershell
 $env:PYTHONPATH = "$PWD\src"

@@ -2,7 +2,7 @@
 
 Each function accepts a ``payload`` dict and returns a dict result.
 These are registered under ``adapters.tools`` in the system domain's
-runtime-config.yaml and invoked via ``invoke_runtime_tool()`` in the
+runtime-config.json and invoked via ``invoke_runtime_tool()`` in the
 server when the command-dispatch layer resolves to a tool call.
 
 Includes both read-only query tools and deterministic verification tools.
@@ -23,6 +23,13 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from lumina.core.config_contracts import (
+    SYSTEM_DOMAIN_REGISTRY,
+    ConfigContractError,
+    load_domain_registry_config,
+    load_runtime_config,
+)
+
 # ---------------------------------------------------------------------------
 # Path resolution
 # ---------------------------------------------------------------------------
@@ -33,7 +40,7 @@ _REPO_ROOT: Path = Path(__file__).resolve().parents[3]
 _DEFAULT_LOG_DIR = Path(tempfile.gettempdir()) / "lumina-log"
 _LOG_DIR: Path = Path(os.environ.get("LUMINA_LOG_DIR", os.environ.get("LUMINA_CTL_DIR", str(_DEFAULT_LOG_DIR))))
 
-_DOMAIN_REGISTRY_PATH: Path = _REPO_ROOT / "model-packs" / "system" / "cfg" / "domain-registry.yaml"
+_DOMAIN_REGISTRY_PATH: Path = _REPO_ROOT / SYSTEM_DOMAIN_REGISTRY
 _ADMIN_OPS_PATH: Path = _REPO_ROOT / "model-packs" / "system" / "cfg" / "admin-operations.yaml"
 
 # Patterns that indicate internal state leakage when found in CI output.
@@ -95,7 +102,7 @@ def _scan_all_log_records(log_dir: Path) -> list[dict[str, Any]]:
 
 
 def list_domains(payload: dict[str, Any]) -> dict[str, Any]:
-    """Return a summary of every domain registered in domain-registry.yaml.
+    """Return a summary of every domain registered in domain-registry.json.
 
     Payload keys (all optional):
         include_keywords (bool): include the keyword list for each domain (default False)
@@ -114,9 +121,10 @@ def list_domains(payload: dict[str, Any]) -> dict[str, Any]:
     """
     include_keywords: bool = bool(payload.get("include_keywords", False))
 
-    registry = _load_yaml(_DOMAIN_REGISTRY_PATH)
-    if not isinstance(registry, dict):
-        return {"error": "domain-registry.yaml did not parse to a mapping", "domains": []}
+    try:
+        registry = load_domain_registry_config(_DOMAIN_REGISTRY_PATH)
+    except ConfigContractError as exc:
+        return {"error": str(exc), "domains": []}
 
     domains_cfg: dict[str, Any] = registry.get("domains") or {}
     out: list[dict[str, Any]] = []
@@ -158,9 +166,10 @@ def list_modules(payload: dict[str, Any]) -> dict[str, Any]:
     if not domain_id:
         return {"error": "domain_id is required", "modules": []}
 
-    registry = _load_yaml(_DOMAIN_REGISTRY_PATH)
-    if not isinstance(registry, dict):
-        return {"error": "domain-registry.yaml did not parse to a mapping", "modules": []}
+    try:
+        registry = load_domain_registry_config(_DOMAIN_REGISTRY_PATH)
+    except ConfigContractError as exc:
+        return {"error": str(exc), "modules": []}
 
     domains_cfg: dict[str, Any] = registry.get("domains") or {}
     domain_cfg = domains_cfg.get(domain_id)
@@ -169,11 +178,10 @@ def list_modules(payload: dict[str, Any]) -> dict[str, Any]:
 
     runtime_cfg_path = _REPO_ROOT / domain_cfg["runtime_config_path"]
     try:
-        runtime_raw = _load_yaml(runtime_cfg_path)
-    except Exception:
-        return {"error": f"Could not load runtime config for {domain_id}", "modules": []}
+        runtime = load_runtime_config(runtime_cfg_path)["runtime"]
+    except ConfigContractError as exc:
+        return {"error": str(exc), "modules": []}
 
-    runtime = runtime_raw.get("runtime") or runtime_raw
     modules: list[dict[str, Any]] = []
     seen: set[str] = set()
 
@@ -232,26 +240,20 @@ def show_domain_physics(payload: dict[str, Any]) -> dict[str, Any]:
     include_glossary: bool = bool(payload.get("include_glossary", False))
     include_topics: bool = bool(payload.get("include_topics", True))
 
-    registry = _load_yaml(_DOMAIN_REGISTRY_PATH)
-    if not isinstance(registry, dict):
-        return {"error": "domain-registry.yaml did not parse to a mapping"}
+    try:
+        registry = load_domain_registry_config(_DOMAIN_REGISTRY_PATH)
+    except ConfigContractError as exc:
+        return {"error": str(exc)}
 
     domain_cfg = (registry.get("domains") or {}).get(domain_id)
     if not isinstance(domain_cfg, dict):
         return {"error": f"Unknown domain_id: {domain_id!r}"}
 
     runtime_config_path = _REPO_ROOT / str(domain_cfg.get("runtime_config_path", ""))
-    if not runtime_config_path.exists():
-        return {"error": f"runtime-config.yaml not found for domain {domain_id!r}"}
-
-    runtime_cfg = _load_yaml(runtime_config_path)
-    if not isinstance(runtime_cfg, dict):
-        return {"error": "runtime-config.yaml did not parse to a mapping"}
-
-    runtime_section = runtime_cfg.get("runtime") or runtime_cfg
-    physics_rel: str = str(runtime_section.get("domain_physics_path", ""))
-    if not physics_rel:
-        return {"error": f"No domain_physics_path in runtime config for {domain_id!r}"}
+    try:
+        physics_rel: str = load_runtime_config(runtime_config_path)["runtime"]["domain_physics_path"]
+    except ConfigContractError as exc:
+        return {"error": str(exc)}
 
     physics_path = _REPO_ROOT / physics_rel
     if not physics_path.exists():
@@ -302,24 +304,20 @@ def module_status(payload: dict[str, Any]) -> dict[str, Any]:
     if not domain_id:
         return {"error": "payload.domain_id is required"}
 
-    registry = _load_yaml(_DOMAIN_REGISTRY_PATH)
-    if not isinstance(registry, dict):
-        return {"error": "domain-registry.yaml did not parse to a mapping"}
+    try:
+        registry = load_domain_registry_config(_DOMAIN_REGISTRY_PATH)
+    except ConfigContractError as exc:
+        return {"error": str(exc)}
 
     domain_cfg = (registry.get("domains") or {}).get(domain_id)
     if not isinstance(domain_cfg, dict):
         return {"error": f"Unknown domain_id: {domain_id!r}"}
 
     runtime_config_path = _REPO_ROOT / str(domain_cfg.get("runtime_config_path", ""))
-    if not runtime_config_path.exists():
-        return {"error": f"runtime-config.yaml not found for domain {domain_id!r}"}
-
-    runtime_cfg = _load_yaml(runtime_config_path)
-    if not isinstance(runtime_cfg, dict):
-        return {"error": "runtime-config.yaml did not parse to a mapping"}
-
-    runtime_section = runtime_cfg.get("runtime") or runtime_cfg
-    physics_rel: str = str(runtime_section.get("domain_physics_path", ""))
+    try:
+        physics_rel: str = load_runtime_config(runtime_config_path)["runtime"]["domain_physics_path"]
+    except ConfigContractError as exc:
+        return {"error": str(exc)}
     physics_path = _REPO_ROOT / physics_rel if physics_rel else None
 
     physics_hash: str = ""

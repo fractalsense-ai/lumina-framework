@@ -1,6 +1,7 @@
 """Extended tests for lumina.systools.verify_repo: runtime config and markdown links."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from unittest.mock import patch
 
@@ -40,8 +41,7 @@ def test_load_yaml_valid_dict(tmp_path: Path) -> None:
 # ── check_runtime_config_paths ────────────────────────────────────────────────
 
 
-def _make_runtime_config(tmp_path: Path, extra_fields: dict | None = None) -> None:
-    """Create a model-packs/acme/runtime-config.yaml with required fields."""
+def _make_runtime_config(tmp_path: Path, **overrides) -> None:
     pack_dir = tmp_path / "model-packs" / "acme"
     pack_dir.mkdir(parents=True, exist_ok=True)
 
@@ -63,25 +63,14 @@ def _make_runtime_config(tmp_path: Path, extra_fields: dict | None = None) -> No
             "turn_interpretation_prompt_path": "specs/turn-interpretation-prompt.md",
             "domain_physics_path": "model-packs/acme/domain-physics.json",
             "subject_profile_path": "model-packs/acme/profiles/entity.yaml",
-        }
+            **overrides,
+        },
+        "adapters": {
+            name: {"module_path": "adapter.py", "callable": name}
+            for name in ("state_builder", "domain_step", "turn_interpreter")
+        },
     }
-    if extra_fields:
-        runtime_cfg["runtime"].update(extra_fields)
-
-    import yaml as _yaml_module
-    try:
-        import yaml
-        content = yaml.dump(runtime_cfg)
-    except ImportError:
-        # Write minimal YAML manually
-        content = (
-            "runtime:\n"
-            "  domain_system_prompt_path: specs/domain-system-prompt.md\n"
-            "  turn_interpretation_prompt_path: specs/turn-interpretation-prompt.md\n"
-            "  domain_physics_path: model-packs/acme/domain-physics.json\n"
-            "  subject_profile_path: model-packs/acme/profiles/entity.yaml\n"
-        )
-    (pack_dir / "runtime-config.yaml").write_text(content, encoding="utf-8")
+    (pack_dir / "runtime-config.json").write_text(json.dumps(runtime_cfg), encoding="utf-8")
 
 
 @pytest.mark.unit
@@ -97,26 +86,17 @@ def test_check_runtime_config_paths_all_ok(tmp_path: Path) -> None:
 def test_check_runtime_config_paths_missing_runtime_key(tmp_path: Path) -> None:
     pack_dir = tmp_path / "model-packs" / "acme"
     pack_dir.mkdir(parents=True, exist_ok=True)
-    (pack_dir / "runtime-config.yaml").write_text("other: value\n", encoding="utf-8")
+    (pack_dir / "runtime-config.json").write_text("{}", encoding="utf-8")
 
     errors: list[str] = []
     with _patch_root(tmp_path):
         check_runtime_config_paths(errors)
-    assert any("missing or invalid" in e for e in errors)
+    assert any("'runtime' is a required property" in e for e in errors)
 
 
 @pytest.mark.unit
 def test_check_runtime_config_paths_missing_target_file(tmp_path: Path) -> None:
-    pack_dir = tmp_path / "model-packs" / "acme"
-    pack_dir.mkdir(parents=True, exist_ok=True)
-    (pack_dir / "runtime-config.yaml").write_text(
-        "runtime:\n"
-        "  domain_system_prompt_path: specs/missing-file.md\n"
-        "  turn_interpretation_prompt_path: specs/missing-turn.md\n"
-        "  domain_physics_path: model-packs/acme/missing-physics.json\n"
-        "  subject_profile_path: model-packs/acme/profiles/missing.yaml\n",
-        encoding="utf-8",
-    )
+    _make_runtime_config(tmp_path, domain_system_prompt_path="specs/missing-file.md")
     errors: list[str] = []
     with _patch_root(tmp_path):
         check_runtime_config_paths(errors)
@@ -125,18 +105,10 @@ def test_check_runtime_config_paths_missing_target_file(tmp_path: Path) -> None:
 
 @pytest.mark.unit
 def test_check_runtime_config_paths_with_additional_specs(tmp_path: Path) -> None:
-    _make_runtime_config(tmp_path)
-    # Write an additional_specs entry that exists
-    pack_dir = tmp_path / "model-packs" / "acme"
+    _make_runtime_config(tmp_path, additional_specs=["specs/extra-spec.md"])
     spec_file = tmp_path / "specs" / "extra-spec.md"
     spec_file.parent.mkdir(parents=True, exist_ok=True)
     spec_file.write_text("# extra", encoding="utf-8")
-
-    runtime_cfg_path = pack_dir / "runtime-config.yaml"
-    content = runtime_cfg_path.read_text(encoding="utf-8")
-    # Append additional_specs
-    content += "  additional_specs:\n    - specs/extra-spec.md\n"
-    runtime_cfg_path.write_text(content, encoding="utf-8")
 
     errors: list[str] = []
     with _patch_root(tmp_path):
@@ -146,37 +118,12 @@ def test_check_runtime_config_paths_with_additional_specs(tmp_path: Path) -> Non
 
 @pytest.mark.unit
 def test_check_runtime_config_paths_additional_specs_missing(tmp_path: Path) -> None:
-    _make_runtime_config(tmp_path)
-    pack_dir = tmp_path / "model-packs" / "acme"
-    runtime_cfg_path = pack_dir / "runtime-config.yaml"
-    content = runtime_cfg_path.read_text(encoding="utf-8")
-    content += "  additional_specs:\n    - specs/nonexistent-spec.md\n"
-    runtime_cfg_path.write_text(content, encoding="utf-8")
+    _make_runtime_config(tmp_path, additional_specs=["specs/nonexistent-spec.md"])
 
     errors: list[str] = []
     with _patch_root(tmp_path):
         check_runtime_config_paths(errors)
     assert any("missing file" in e for e in errors)
-
-
-@pytest.mark.unit
-def test_check_runtime_config_paths_additional_specs_plain_string(tmp_path: Path) -> None:
-    """Test additional_specs with a plain string path entry."""
-    _make_runtime_config(tmp_path)
-    pack_dir = tmp_path / "model-packs" / "acme"
-    spec_file = tmp_path / "specs" / "extra-spec-2.md"
-    spec_file.parent.mkdir(parents=True, exist_ok=True)
-    spec_file.write_text("# extra 2", encoding="utf-8")
-
-    runtime_cfg_path = pack_dir / "runtime-config.yaml"
-    content = runtime_cfg_path.read_text(encoding="utf-8")
-    content += "  additional_specs:\n    - specs/extra-spec-2.md\n"
-    runtime_cfg_path.write_text(content, encoding="utf-8")
-
-    errors: list[str] = []
-    with _patch_root(tmp_path):
-        check_runtime_config_paths(errors)
-    assert errors == []
 
 
 # ── check_markdown_relative_links with absolute-from-repo link ───────────────

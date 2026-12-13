@@ -33,7 +33,7 @@ Or via the system domain chat interface:
 Queries the domain registry and runtime configuration for a given domain,
 returning all module IDs and their `domain-physics.json` paths.
 
-Modules are discovered from the domain's `runtime-config.yaml`:
+Modules are discovered from the domain's `runtime-config.json`:
 
 1. All entries under `module_map` are enumerated.
 2. The default module is read from the domain-physics.json `id` field.

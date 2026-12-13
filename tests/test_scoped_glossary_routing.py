@@ -92,7 +92,7 @@ def test_pack_manifest_declares_scoped_glossary_source(tmp_path):
         "entry_points": {"runtime_config": "cfg/runtime-config.yaml", "runtime_adapter": "controllers/runtime_adapters.py"},
     }
     (root / "pack.json").write_text(json.dumps(manifest))
-    domains = [{"domain_id": "system", "runtime_config_path": "model-packs/system/cfg/runtime-config.yaml"}]
+    domains = [{"domain_id": "system", "runtime_config_path": "model-packs/system/cfg/runtime-config.json"}]
 
     assert load_pack_glossaries(tmp_path, domains) == {"system": {"domain": {"glossary": [{"term": "ledger"}]}}}
 
@@ -104,7 +104,7 @@ def test_pack_manifest_declares_scoped_glossary_source(tmp_path):
 
 def test_repository_system_pack_keeps_glossary_routing():
     root = Path(__file__).resolve().parents[1]
-    domains = [{"domain_id": "system", "runtime_config_path": "model-packs/system/cfg/runtime-config.yaml"}]
+    domains = [{"domain_id": "system", "runtime_config_path": "model-packs/system/cfg/runtime-config.json"}]
 
     glossary = load_pack_glossaries(root, domains)["system"]["domain"]["glossary"]
 

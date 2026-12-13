@@ -53,13 +53,13 @@ def parse_latest_changelog_version(changelog_path: Path) -> str:
 
 
 def _pack_runtime_configs() -> list[Path]:
-    """Return each pack's runtime-config.yaml (``cfg/`` preferred, pack root as legacy fallback)."""
+    """Return each pack's runtime-config.json (``cfg/`` preferred, then pack root)."""
     packs_root = REPO_ROOT / "model-packs"
     found: list[Path] = []
     if not packs_root.is_dir():
         return found
     for pack_dir in sorted(d for d in packs_root.iterdir() if d.is_dir()):
-        for candidate in (pack_dir / "cfg" / "runtime-config.yaml", pack_dir / "runtime-config.yaml"):
+        for candidate in (pack_dir / "cfg" / "runtime-config.json", pack_dir / "runtime-config.json"):
             if candidate.exists():
                 found.append(candidate)
                 break
@@ -69,19 +69,20 @@ def _pack_runtime_configs() -> list[Path]:
 def check_runtime_config_paths(errors: list[str]) -> None:
     configs = _pack_runtime_configs()
     if not configs:
-        errors.append("no runtime-config.yaml found under model-packs/*/cfg/")
+        errors.append("no runtime-config.json found under model-packs/*/cfg/")
         return
     for runtime_cfg_path in configs:
         _check_one_runtime_config(runtime_cfg_path, errors)
 
 
 def _check_one_runtime_config(runtime_cfg_path: Path, errors: list[str]) -> None:
-    label = runtime_cfg_path.relative_to(REPO_ROOT).as_posix()
-    cfg = load_yaml(runtime_cfg_path)
+    from lumina.core.config_contracts import ConfigContractError, load_runtime_config
 
-    runtime_cfg = cfg.get("runtime")
-    if not isinstance(runtime_cfg, dict):
-        errors.append(f"{label}: missing or invalid root.runtime mapping")
+    label = runtime_cfg_path.relative_to(REPO_ROOT).as_posix()
+    try:
+        runtime_cfg = load_runtime_config(runtime_cfg_path)["runtime"]
+    except ConfigContractError as exc:
+        errors.append(str(exc))
         return
 
     required_paths = [
@@ -93,37 +94,14 @@ def _check_one_runtime_config(runtime_cfg_path: Path, errors: list[str]) -> None
 
     for key in required_paths:
         value = runtime_cfg.get(key)
-        if not isinstance(value, str) or not value.strip():
-            errors.append(f"{label}: runtime.{key} missing or invalid")
-            continue
         target = REPO_ROOT / value
         if not target.exists():
             errors.append(f"{label}: runtime.{key} points to missing file: {value}")
 
-    additional_specs = runtime_cfg.get("additional_specs", [])
-    if additional_specs is not None and not isinstance(additional_specs, list):
-        errors.append(f"{label}: runtime.additional_specs must be a list")
-    elif isinstance(additional_specs, list):
-        for idx, value in enumerate(additional_specs):
-            path_value: str | None = None
-            if isinstance(value, str):
-                path_value = value
-            elif isinstance(value, dict):
-                raw = value.get("path")
-                if isinstance(raw, str) and raw.strip():
-                    path_value = raw.strip()
-
-            if not path_value:
-                errors.append(
-                    f"{label}: runtime.additional_specs[{idx}] must be a string or mapping with 'path'"
-                )
-                continue
-
-            target = REPO_ROOT / path_value
-            if not target.exists():
-                errors.append(
-                    f"{label}: runtime.additional_specs[{idx}] missing file: {path_value}"
-                )
+    for idx, value in enumerate(runtime_cfg.get("additional_specs", [])):
+        path_value = value if isinstance(value, str) else value["path"]
+        if not (REPO_ROOT / path_value).exists():
+            errors.append(f"{label}: runtime.additional_specs[{idx}] missing file: {path_value}")
 
 
 def _extract_md_links(text: str) -> list[str]:

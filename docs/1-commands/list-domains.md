@@ -30,7 +30,8 @@ Or via the system domain chat interface:
 
 ## DESCRIPTION
 
-Queries the domain registry (`cfg/domain-registry.yaml`) and returns all
+Queries the domain registry (`model-packs/system/cfg/domain-registry.json` by
+default) and returns all
 registered domains with their metadata (domain_id, label, module_prefix,
 runtime config path).
 
@@ -54,7 +55,7 @@ Requires one of: `root`, `admin`, `super_admin`.
         "domain_id": "system",
         "label": "System",
         "module_prefix": "sys",
-        "runtime_config_path": "model-packs/system/cfg/runtime-config.yaml"
+        "runtime_config_path": "model-packs/system/cfg/runtime-config.json"
       }
     ],
     "count": 1

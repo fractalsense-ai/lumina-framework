@@ -5,7 +5,7 @@ YAML adapter definitions, building an index keyed by adapter ID.  Also
 discovers ``controllers/runtime_adapters.py`` and ``controllers/tool_adapters.py``
 by naming convention.
 
-Explicit adapter declarations in ``runtime-config.yaml`` always take
+Explicit adapter declarations in ``runtime-config.json`` always take
 precedence over auto-discovered entries.
 
 Public API
