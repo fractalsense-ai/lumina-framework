@@ -351,6 +351,33 @@ class DomainRegistry:
 
         return None
 
+    def list_api_routes(self, domain_id: str) -> list[dict[str, Any]]:
+        """Read route declarations without loading the domain runtime."""
+        from lumina.core.runtime_loader import load_api_route_catalog
+
+        entry = self._domains.get(domain_id)
+        if entry is None:
+            raise DomainNotFoundError(domain_id, list(self._domains))
+        return load_api_route_catalog(self._repo_root, entry["runtime_config_path"])
+
+    def get_default_physics_path(self, domain_id: str) -> Path:
+        """Resolve default physics without importing domain adapters."""
+        entry = self._domains.get(domain_id)
+        if entry is None:
+            raise DomainNotFoundError(domain_id, list(self._domains))
+        runtime_path = (self._repo_root / entry["runtime_config_path"]).resolve()
+        if not runtime_path.is_relative_to(self._repo_root.resolve()):
+            raise RuntimeError(f"Runtime config escapes repository scope: {domain_id}")
+        config = load_yaml(str(runtime_path))
+        runtime = config.get("runtime") or config
+        physics_path = runtime.get("domain_physics_path")
+        if not isinstance(physics_path, str) or not physics_path:
+            raise RuntimeError(f"Domain {domain_id!r} has no default physics path")
+        resolved = (self._repo_root / physics_path).resolve()
+        if not resolved.is_relative_to(self._repo_root.resolve()) or not resolved.is_file():
+            raise RuntimeError(f"Default physics is missing or outside repository scope: {domain_id}")
+        return resolved
+
     def get_runtime_context(self, domain_id: str) -> dict[str, Any]:
         """Return (cached) runtime context for a domain. Thread-safe."""
         with self._lock:

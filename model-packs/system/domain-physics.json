@@ -1,0 +1,32 @@
+{
+  "$schema": "../../standards/pack-physics-schema-v1.json",
+  "pack_id": "system",
+  "version": "0.1.0",
+  "description": "Framework administration and runtime introspection vocabulary. Operational invariants remain in system-core module physics and system physics.",
+  "glossary": [
+    {
+      "term": "model pack",
+      "definition": "A bounded collection of configuration, modules, policies, knowledge, and interfaces for one operational domain."
+    },
+    {
+      "term": "module",
+      "definition": "A scoped unit within a model pack with its own operational physics, workflows, and optional capabilities."
+    },
+    {
+      "term": "domain physics",
+      "definition": "Structured operational constraints and definitions declared by a module."
+    },
+    {
+      "term": "system log",
+      "definition": "A structured record of system actions and state changes, maintained separately from conversation content."
+    },
+    {
+      "term": "invariant",
+      "definition": "A condition that must remain true for an operation or workflow to be accepted."
+    }
+  ],
+  "operating_principles": [
+    "Expose framework administration only through the configured authentication and authorization boundaries.",
+    "Keep pack discovery separate from activating module code or granting operational authority."
+  ]
+}

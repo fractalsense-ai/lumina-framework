@@ -266,7 +266,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-12
-  sha256: 0ec1b930fefe53255199521a3a1b6b0affc6beeea8b7f2ec31523239dbe82563
+  sha256: 49cb272bd1253c2c49c1735ef23256f1deaf6f5f786f2fb40cfa6f63c4c700e3
 - path: docs/2-syscalls/README.md
   type: doc
   section: 2
@@ -616,7 +616,14 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-21
-  sha256: ada11678ac22332e40922c3f2b6e0c109a38984ab871713953093a666fda6ed4
+  sha256: 5db0c9ebb5cb64fcd964448f1feab096eedd6acdb8a4a75e8b9e208de86ceab7
+- path: docs/7-concepts/scoped-pack-layout.md
+  type: doc
+  section: 7
+  doc_version: 1.0.0
+  status: active
+  last_updated: 2026-12-12
+  sha256: 8c56f68234ab761b88b6a6121c75b69dfce364ed1ce966df9d6c39d47ae65fd9
 - path: docs/7-concepts/hmvc-heritage.md
   type: doc
   section: 7
@@ -858,6 +865,12 @@ artifacts:
   status: active
   last_updated: 2026-03-15
   sha256: 53ccfe30bead0d1e93073c424df3f81ebae371ea235da75b3fa49517ad997284
+- path: standards/module-config-schema-v1.json
+  type: schema
+  doc_version: 1.0.0
+  status: active
+  last_updated: 2026-12-12
+  sha256: ae79b5f929c82b88e7f110ae766494b617ab7c270fd6e2cfb12423965463d1c5
 - path: standards/domain-registry-schema-v1.json
   type: schema
   doc_version: 1.0.0
@@ -871,6 +884,12 @@ artifacts:
   status: active
   last_updated: 2026-12-12
   sha256: 61f57e70417e0be2e12f82f60ea28c21a9238346515a825d0612d8fd6e6f743f
+- path: standards/pack-physics-schema-v1.json
+  type: schema
+  doc_version: 1.0.0
+  status: active
+  last_updated: 2026-12-12
+  sha256: e6084ec68685a91ea5a1a485e3cc277ace2c1d71e061906bc624a9c013672e89
 - path: standards/domain-role-schema-v1.json
   type: schema
   doc_version: 1.0.0
@@ -1403,18 +1422,30 @@ artifacts:
   status: active
   last_updated: 2026-12-12
   sha256: 4b83cfdff823cc32e53ab901cc74af752d88deaf35fb842054614a8451df04e3
+- path: model-packs/system/domain-physics.json
+  type: config
+  doc_version: 1.0.0
+  status: active
+  last_updated: 2026-12-12
+  sha256: 14b9ad8393f3cc4f3bd9a20ca544e96197f7a4d66f01f41f442275aa2a793a18
 - path: model-packs/template/pack.json
   type: config
   doc_version: 0.1.0
   status: active
   last_updated: 2026-12-12
   sha256: 6fef29488b57c5607692c55dd7166782e31e28dab161a78a7e26773905840db2
+- path: model-packs/template/domain-physics.json
+  type: config
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-12
+  sha256: b413005edd8184041f56a2f884e7853b5ffa95a5b76cb2f7b4661cc1de2ecf1b
 - path: model-packs/template/cfg/runtime-config.yaml
   type: config
   doc_version: 0.1.0
   status: active
   last_updated: 2026-04-19
-  sha256: a4886892ae0674d0916a94f7d56d569d418bd4fbcb24f7805589f53bfc592279
+  sha256: 74ccd9840aa45c7cd94e0ca01acab3c4cfb856c6807571326683267e41b9e5a0
 - path: model-packs/template/cfg/ui-config.yaml
   type: config
   doc_version: 0.1.0
@@ -1427,18 +1458,18 @@ artifacts:
   status: active
   last_updated: 2026-04-17
   sha256: d0ab4de89cc9ce325d37987726c9596827effd5e749e77308344624dcf926992
-- path: model-packs/template/modules/example-module/module-config.yaml
+- path: model-packs/template/modules/example-module/module-config.json
   type: config
   doc_version: 0.1.0
   status: active
-  last_updated: 2026-04-19
-  sha256: a3b95cb504c14cc9f8cb9f756dd313c686b118f6670be29920384975deef9003
-- path: model-packs/template/modules/example-module/domain-physics.yaml
+  last_updated: 2026-12-12
+  sha256: 4581d4fc71485154b4dea0419a953237d47fe0f956f82656226cba58de8aaedf
+- path: model-packs/template/modules/example-module/domain-physics.json
   type: config
   doc_version: 0.1.0
   status: active
-  last_updated: 2026-04-17
-  sha256: 9a7bb72afbb2a0df8834279da34b76a935ab09d52038568884c2de8b47133249
+  last_updated: 2026-12-12
+  sha256: 39ceae4529ac31fcf2461c59aeafb829c94560e0e38138fc798fe1020e278c5f
 - path: model-packs/template/modules/example-module/tool-adapters/example-tool-adapter-v1.yaml
   type: config
   doc_version: 0.1.0
@@ -1511,7 +1542,7 @@ artifacts:
   doc_version: 1.5.0
   status: active
   last_updated: 2026-12-11
-  sha256: f2bfd5dce773694dccc976144488d1e37aed92fcf647f9b3663a21eb9c994353
+  sha256: 112f56d524f24f274a053081858f2239b48c50ac3ae0aaea79c0a50bb0dfd786
 - path: docs/roadmap/slices/01-framework-boundary.md
   type: doc
   doc_version: 1.0.0

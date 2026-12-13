@@ -53,9 +53,8 @@ model-packs/<pack>/
 │   ├── runtime-config.yaml
 │   └── domain-registry.yaml
 ├── modules/<module>/
-│   ├── domain-physics.yaml
 │   ├── domain-physics.json
-│   └── module-config.yaml
+│   └── module-config.json
 ├── controllers/              # Optional pack-owned hooks
 ├── domain-lib/reference/     # Pack contracts and local references
 ├── prompts/                  # Pack-specific prompt assets

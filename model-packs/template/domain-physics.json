@@ -1,0 +1,15 @@
+{
+  "$schema": "../../standards/pack-physics-schema-v1.json",
+  "pack_id": "template",
+  "version": "0.1.0",
+  "description": "A neutral scaffold for creating domain-specific model packs.",
+  "glossary": [
+    {
+      "term": "example operation",
+      "definition": "A placeholder operation to replace with terminology from the target domain."
+    }
+  ],
+  "operating_principles": [
+    "Replace placeholder vocabulary and operating principles before registering this pack."
+  ]
+}

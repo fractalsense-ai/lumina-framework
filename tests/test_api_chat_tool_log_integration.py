@@ -33,6 +33,20 @@ def api_module(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/template/cfg/runtime-config.yaml")
     monkeypatch.delenv("LUMINA_DOMAIN_REGISTRY_PATH", raising=False)
 
+    from lumina.api import config
+    from lumina.core.domain_registry import DomainRegistry
+    from lumina.core.runtime_loader import load_runtime_context
+
+    monkeypatch.setattr(
+        config,
+        "DOMAIN_REGISTRY",
+        DomainRegistry(
+            repo_root=_REPO_ROOT,
+            single_config_path="model-packs/template/cfg/runtime-config.yaml",
+            load_runtime_context_fn=load_runtime_context,
+        ),
+    )
+
     mod = _load_api_module()
     mod.PERSISTENCE = NullPersistenceAdapter()
     mod.BOOTSTRAP_MODE = False
@@ -150,22 +164,13 @@ def test_system_log_validate_role_gating(client: TestClient) -> None:
 
 
 @pytest.mark.integration
-def test_chat_glossary_lookup_returns_definition(
-    client: TestClient, api_module, monkeypatch: pytest.MonkeyPatch,
+def test_chat_glossary_lookup_returns_module_definition(
+    client: TestClient, api_module,
 ) -> None:
     from lumina.api.utils.glossary import invalidate_glossary_cache
 
     token = _register_and_login(client, "glossary_user", "user")
 
-    runtime = api_module.DOMAIN_REGISTRY.get_runtime_context("_default")
-    monkeypatch.setitem(runtime["domain"], "glossary", [
-        {
-            "term": "widget",
-            "definition": "A unit of work tracked by the example module.",
-            "example_in_context": "Each widget is logged when it is completed.",
-            "aliases": ["widgets"],
-        },
-    ])
     invalidate_glossary_cache()
     # Bypass magic-circle consent gate for this test.
     api_module.PERSISTENCE.get_user_consent = lambda _uid: {"accepted": True}
@@ -174,18 +179,19 @@ def test_chat_glossary_lookup_returns_definition(
             "/api/chat",
             headers={"Authorization": f"Bearer {token}"},
             json={
-                "message": "what is a widget?",
+                "message": "what is observe?",
                 "deterministic_response": True,
             },
         )
     finally:
         invalidate_glossary_cache()
 
-    assert resp.status_code == 200
+    assert resp.status_code == 200, resp.text
     body = resp.json()
     assert body["prompt_type"] == "definition_lookup"
     assert body["action"] == "definition_lookup"
-    assert "widget" in body["response"].lower()
+    assert "observe" in body["response"].lower()
+    assert "observing input" in body["response"].lower()
     assert not body["escalated"]
 
 

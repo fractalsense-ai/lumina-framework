@@ -82,13 +82,13 @@ model-packs/
     ├── cfg/                    ← runtime-config, ui-config, domain-profile-extension
     ├── controllers/            ← runtime adapter + NLP pre-interpreter scaffolds
     ├── domain-lib/reference/   ← turn-interpretation spec scaffold
-    ├── profiles/entity.yaml    ← entity profile template
+    ├── domain-physics.json     ← pack navigation vocabulary
+    ├── profiles/entity.yaml    ← transitional profile template; WS8 moves profiles to JSON
     ├── prompts/domain-persona-v1.md
     └── modules/
         └── example-module/     ← worked example module
-            ├── domain-physics.yaml   (source — human-authored)
-            ├── domain-physics.json   (derived — machine-authoritative)
-            ├── module-config.yaml
+            ├── domain-physics.json  (module contract and glossary)
+            ├── module-config.json  (schema-validated module settings)
             └── tool-adapters/
                 └── example-tool-adapter-v1.yaml
 ```
@@ -101,7 +101,7 @@ Model-packs use three distinct component types. They are different in how the co
 |---|---|---|---|
 | **Tool adapters** | `modules/<module>/tool-adapters/` | Core engine (via `tool_call_policies`) | Active verifiers — deterministically check LLM proposals on specific actions |
 | **Domain library** | `domain-lib/` specs + `controllers/` implementations | Runtime adapter (`runtime_adapters.py`) | Passive state estimators (e.g. progress, drift, fatigue) — never called directly by the engine |
-| **Runtime adapter** | `controllers/runtime_adapters.py` | Core engine (`interpret_turn_input`) | Synthesis layer — runs NLP pre-processing (Phase A) and signal synthesis (Phase B), calls domain-lib internally, writes engine contract fields |
+| **Runtime adapter** | `controllers/runtime_adapters.py` | Core engine (`interpret_turn_input`) | Pack-owned deterministic processing and interpretation hooks |
 
 See [`docs/7-concepts/domain-adapter-pattern.md`](../docs/7-concepts/domain-adapter-pattern.md) for the full authoring guide including the engine contract field reference and the `problem_solved` / `problem_status` pattern.
 
@@ -115,17 +115,26 @@ See [`docs/7-concepts/domain-adapter-pattern.md`](../docs/7-concepts/domain-adap
 mkdir -p model-packs/{org}/{subject-level}
 ```
 
-### 2. Write domain-physics.yaml
+### 2. Configure the pack and module
 
-Use `template/modules/example-module/domain-physics.yaml` as a starting point. Your YAML must conform to [`../standards/domain-physics-schema-v1.json`](../standards/domain-physics-schema-v1.json).
+Start from `template/pack.json` and `template/domain-physics.json`, then
+configure the module using `template/modules/example-module/module-config.json`
+and its `domain-physics.json`. Validate the pack manifest against
+[`../standards/pack-manifest-schema-v1.json`](../standards/pack-manifest-schema-v1.json),
+pack physics against
+[`../standards/pack-physics-schema-v1.json`](../standards/pack-physics-schema-v1.json),
+and module configuration against
+[`../standards/module-config-schema-v1.json`](../standards/module-config-schema-v1.json).
 
-### 3. Validate and convert to JSON
+### 3. Validate the pack layout
 
 ```bash
-python ../reference-implementations/yaml-to-json-converter.py \
-  model-packs/{org}/{subject-level}/domain-physics.yaml \
-  --schema ../standards/domain-physics-schema-v1.json
+PYTHONPATH=src python -c "from pathlib import Path; from lumina.core.pack_layout import validate_pack_layout; validate_pack_layout(Path.cwd(), '{pack}')"
 ```
+
+Runtime configuration, UI configuration and user profiles are still YAML in
+existing packs; WS8 migrates those files and their consumers to schema-validated
+JSON. Do not add new YAML module sidecars.
 
 ### 4. Write the entity profile template
 

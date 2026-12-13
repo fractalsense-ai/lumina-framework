@@ -117,3 +117,12 @@ template/
 - [HMVC Heritage](../../docs/7-concepts/hmvc-heritage.md)
 - [Baseline Before Escalation](../../docs/7-concepts/baseline-before-escalation.md)
 - [Command Execution Pipeline](../../docs/7-concepts/command-execution-pipeline.md)
+
+## Scoped HMVC authoring baseline
+
+See [Scoped HMVC pack layout](../../docs/7-concepts/scoped-pack-layout.md).
+The pack-root `domain-physics.json` provides navigation vocabulary. The
+module's `domain-physics.json` contains operational rules and its local
+glossary; `module-config.json` declares the module's runtime defaults. Runtime
+and UI config remain transitional YAML until WS8. The example tool manual is
+reference material, not an executable endpoint.

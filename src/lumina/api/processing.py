@@ -233,9 +233,12 @@ def process_message(
     system_prompt = runtime["system_prompt"]
 
     # ── Per-module prompt overrides (governance persona) ──────
-    _module_map = runtime.get("module_map") or {}
-    _module_key = session.get("module_key") or resolved_domain_id
-    _active_mod = _module_map.get(_module_key) or {}
+    _module_key = session.get("module_key")
+    if _module_key:
+        from lumina.core.runtime_loader import activate_module
+        _active_mod = activate_module(runtime, _module_key)
+    else:
+        _active_mod = {}
     if _active_mod.get("system_prompt"):
         system_prompt = _active_mod["system_prompt"]
     if _active_mod.get("turn_interpretation_prompt") or _active_mod.get("turn_interpreter_fn"):

@@ -70,5 +70,15 @@
       "sla_minutes": 5
     }
   ],
-  "artifacts": []
+  "artifacts": [],
+  "glossary": [
+    {
+      "term": "observe",
+      "definition": "Example skill for observing input."
+    },
+    {
+      "term": "report",
+      "definition": "Example skill for reporting observations."
+    }
+  ]
 }

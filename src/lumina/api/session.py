@@ -195,6 +195,7 @@ def _build_domain_context(
     runtime = _cfg.DOMAIN_REGISTRY.get_runtime_context(resolved_domain_id)
     _assert_policy_commitment(runtime)
     domain_physics_path = Path(runtime["domain_physics_path"])
+    _domain_role: str | None = None
 
     if user is not None:
         domain_key = resolved_domain_id.split("/")[0] if "/" in resolved_domain_id else resolved_domain_id
@@ -245,14 +246,56 @@ def _build_domain_context(
             domain_physics_path = Path(_module_map[_role_mod]["domain_physics_path"])
             _resolved_module_key = _role_mod
 
+    if _resolved_module_key is None and _module_map:
+        _default_module = _cfg.DOMAIN_REGISTRY.get_default_module_id(
+            resolved_domain_id, _domain_role,
+        )
+        if _default_module in _module_map:
+            _resolved_module_key = _default_module
+            domain_physics_path = Path(_module_map[_default_module]["domain_physics_path"])
+
     domain = _cfg.PERSISTENCE.load_domain_physics(str(domain_physics_path))
+    if user is not None and domain.get("permissions"):
+        from fastapi import HTTPException
+        from lumina.core.permissions import Operation, check_permission
+
+        user_domain_roles = user.get("domain_roles") or {}
+        physics_id = domain.get("id", _resolved_module_key or resolved_domain_id)
+        user_domain_role = (
+            user_domain_roles.get(physics_id)
+            or user_domain_roles.get(_resolved_module_key or "")
+            or user_domain_roles.get(resolved_domain_id)
+        )
+        if not user_domain_role:
+            user_domain_role = next(
+                (
+                    role for module_key, role in user_domain_roles.items()
+                    if physics_id in module_key
+                ),
+                None,
+            )
+        if not check_permission(
+            user_id=user["sub"],
+            user_role=user["role"],
+            module_permissions=domain["permissions"],
+            operation=Operation.EXECUTE,
+            domain_role=user_domain_role,
+            domain_roles_config=domain.get("domain_roles"),
+            groups_config=domain.get("groups"),
+        ):
+            raise HTTPException(status_code=403, detail="Module access denied")
+
+    if _resolved_module_key:
+        from lumina.core.runtime_loader import activate_module
+        _mod_entry = activate_module(runtime, _resolved_module_key)
+    else:
+        _mod_entry = {}
     ledger_path = _cfg.PERSISTENCE.get_domain_ledger_path(resolved_domain_id)
     ps = persisted_state or {}
 
     # ── Per-module adapter overrides ──────────────────────────
     # If the resolved module declares its own adapters, use those instead
     # of the pack-wide adapters.
-    _mod_entry = _module_map.get(_resolved_module_key or "") or {}
     state_builder = _mod_entry.get("state_builder_fn") or runtime["state_builder_fn"]
     domain_step = _mod_entry.get("domain_step_fn") or runtime["domain_step_fn"]
     domain_params = dict(_mod_entry.get("domain_step_params") or runtime.get("domain_step_params") or {})
@@ -480,8 +523,11 @@ def _close_session(session_id: str, actor_id: str, actor_role: str, close_type: 
             if container.user is not None and ctx.orchestrator.state is not None and ctx.subject_profile_path:
                 try:
                     _runtime = _cfg.DOMAIN_REGISTRY.get_runtime_context(did)
-                    _mm = _runtime.get("module_map") or {}
-                    _mod = _mm.get(ctx.module_key) or {}
+                    if ctx.module_key:
+                        from lumina.core.runtime_loader import activate_module
+                        _mod = activate_module(_runtime, ctx.module_key)
+                    else:
+                        _mod = {}
                     _ps_fn = (
                         _mod.get("profile_serializer_fn")
                         or _runtime.get("profile_serializer_fn")

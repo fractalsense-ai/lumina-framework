@@ -45,3 +45,10 @@ The system domain does **not** support:
 - World-sim / persona themes (explicitly disabled in persona rules)
 - Progress-state tracking (no entity progress model)
 - Tool adapters beyond what core Lumina provides
+
+## Scoped HMVC foundation
+
+See [Scoped HMVC pack layout](../../docs/7-concepts/scoped-pack-layout.md).
+The root `domain-physics.json` contains system-pack navigation vocabulary;
+operational rules and permissions remain in system-core module physics and
+system physics. Pack discovery does not activate module code or grant access.

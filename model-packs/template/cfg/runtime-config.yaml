@@ -80,7 +80,7 @@ runtime:
   # TODO: Replace "tmpl" with your domain short code.
   module_map:
     domain/tmpl/example-module/v1:
-      # Thin stub — full config lives in modules/example-module/module-config.yaml.
+      # Thin stub — full config lives in modules/example-module/module-config.json.
       # Any keys set inline here take precedence over the sidecar file.
       module_path: model-packs/template/modules/example-module
 
@@ -102,7 +102,7 @@ runtime:
 
   # ── Default Task Spec (OPTIONAL — prefer per-module) ─────────────────
   # Fallback task spec when a module doesn't declare its own.
-  # Prefer adding default_task_spec to each module-config.yaml instead.
+  # Prefer adding default_task_spec to each module-config.json instead.
   # TODO: Replace with a meaningful task for your domain.
   # default_task_spec:
   #   task_id: example-task-001
@@ -113,7 +113,7 @@ runtime:
 
   # ── Domain Step Parameters (OPTIONAL — prefer per-module) ─────────────
   # Passed to your domain_step callable in the `params` dict.
-  # Prefer adding domain_step_params to each module-config.yaml instead.
+  # Prefer adding domain_step_params to each module-config.json instead.
   # TODO: Adjust to your domain's needs.
   # domain_step_params:
   #   window_turns: 5

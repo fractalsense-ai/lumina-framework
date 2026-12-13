@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../standards/module-config-schema-v1.json",
+  "domain_physics_path": "model-packs/template/modules/example-module/domain-physics.json",
+  "initial_module_state": {
+    "score": 0.0,
+    "uncertainty": 0.5,
+    "turn_count": 0
+  },
+  "default_task_spec": {
+    "task_id": "example-task-001",
+    "nominal_difficulty": 0.4,
+    "skills_required": [
+      "observe",
+      "report"
+    ]
+  },
+  "domain_step_params": {
+    "window_turns": 5,
+    "drift_threshold": 0.4
+  },
+  "turn_input_defaults": {
+    "on_track": true,
+    "response_latency_sec": 5.0,
+    "off_task_ratio": 0.0
+  },
+  "ui_overrides": {
+    "subtitle": "Example Module"
+  }
+}

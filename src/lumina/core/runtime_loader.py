@@ -6,9 +6,11 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import inspect
 import json
 import logging
 import sys
+import threading
 from pathlib import Path
 from typing import Any, Callable
 
@@ -359,34 +361,8 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
             tool_cfg["callable"],
         )
 
-    # ── Optional domain-owned API routes ─────────────────────────
-    # Each entry declares {path, method, module_path, callable, roles, ...}.
-    # The loaded callable is stored alongside the route metadata so the
-    # server can mount it dynamically at startup.
-    api_route_defs: list[dict[str, Any]] = []
-    api_routes_cfg = adapters_cfg.get("api_routes") or {}
-    for route_id, route_cfg in api_routes_cfg.items():
-        if not isinstance(route_cfg, dict):
-            continue
-        _rmod = route_cfg.get("module_path")
-        _rcall = route_cfg.get("callable")
-        if not _rmod or not _rcall:
-            log.warning("api_routes.%s: missing module_path or callable — skipped", route_id)
-            continue
-        try:
-            _rfn = _load_callable(repo_root, _rmod, _rcall)
-        except Exception as _e:
-            log.warning("api_routes.%s: failed to load callable — %s", route_id, _e)
-            continue
-        api_route_defs.append({
-            "id": str(route_id),
-            "path": route_cfg.get("path", ""),
-            "method": (route_cfg.get("method") or "GET").upper(),
-            "handler_fn": _rfn,
-            "roles": route_cfg.get("roles") or [],
-            "request_body": route_cfg.get("request_body") or {},
-            "commit_guard": bool(route_cfg.get("commit_guard", False)),
-        })
+    # Route handlers are imported only after endpoint authentication.
+    api_route_defs = _route_definitions(repo_root, adapters_cfg)
 
     deterministic_templates = runtime_cfg.get("deterministic_templates") or {}
     tool_call_policies = runtime_cfg.get("tool_call_policies") or {}
@@ -486,119 +462,33 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
     # Module routing map (optional) — used by session.py for profile→physics
     _module_map = runtime_cfg.get("module_map")
     if isinstance(_module_map, dict) and _module_map:
-        # ── Auto-discover module-config.yaml sidecars ──────────────────
+        # ── Auto-discover schema-validated JSON module configs ─────────
         # Convention: if an entry has `module_path`, look for a
-        # module-config.yaml in that directory and merge its keys.
-        # Inline keys in runtime-config.yaml always win (same semantics
+        # module-config.json in that directory and merge its keys.
+        # Inline keys in runtime config always win (same semantics
         # as ui-config.yaml auto-discovery).
         for _mod_id, _mod_cfg in _module_map.items():
             _mod_dir = _mod_cfg.get("module_path")
             if _mod_dir:
-                _mc_path = repo_root / _mod_dir / "module-config.yaml"
+                _module_path = (repo_root / _mod_dir).resolve()
+                if not _module_path.is_relative_to(repo_root.resolve()):
+                    raise RuntimeError(f"Module path escapes repository scope: {_mod_id}")
+                _mc_path = _module_path / "module-config.json"
                 if _mc_path.is_file():
-                    _mc = load_yaml(str(_mc_path))
-                    if isinstance(_mc, dict):
-                        for _k, _v in _mc.items():
-                            if _k not in _mod_cfg:
-                                _mod_cfg[_k] = _v
-            # Pre-load module domain physics so the enrichment pipeline can
-            # access module-specific glossaries without a runtime disk read.
+                    from lumina.core.module_config import load_module_config
+                    _mc = load_module_config(_mc_path)
+                    for _k, _v in _mc.items():
+                        if _k != "$schema" and _k not in _mod_cfg:
+                            _mod_cfg[_k] = _v
+            # Resolve the selected module's physics path without reading it.
             _mod_dp = _mod_cfg.get("domain_physics_path")
             if _mod_dp:
-                _mod_dp_file = repo_root / _mod_dp
-                if _mod_dp_file.is_file():
-                    # Resolve to absolute path so session.py can open it
-                    # regardless of the server's working directory.
-                    _mod_cfg["domain_physics_path"] = str(_mod_dp_file)
-                    try:
-                        _mod_cfg["domain_physics"] = json.loads(
-                            _mod_dp_file.read_text(encoding="utf-8")
-                        )
-                    except Exception as _e:
-                        log.warning(
-                            "Failed to pre-load module physics for %s: %s", _mod_id, _e
-                        )
+                _mod_dp_file = (repo_root / _mod_dp).resolve()
+                if not _mod_dp_file.is_relative_to(repo_root.resolve()) or not _mod_dp_file.is_file():
+                    raise RuntimeError(f"Module physics is missing or outside repository scope: {_mod_id}")
+                _mod_cfg["domain_physics_path"] = str(_mod_dp_file)
 
-        # Pre-compile per-module adapter overrides so session.py can swap
-        # state_builder_fn / domain_step_fn for governance modules.
-        for _mod_id, _mod_cfg in _module_map.items():
-            _mod_adapters = _mod_cfg.get("adapters")
-            if isinstance(_mod_adapters, dict):
-                for _ak in ("state_builder", "domain_step", "turn_interpreter"):
-                    _acfg = _mod_adapters.get(_ak)
-                    if isinstance(_acfg, dict) and _acfg.get("module_path") and _acfg.get("callable"):
-                        try:
-                            _mod_cfg[f"{_ak}_fn"] = _load_callable(
-                                repo_root, _acfg["module_path"], _acfg["callable"],
-                            )
-                        except Exception as _e:
-                            log.warning("Failed to load module adapter %s.%s: %s", _mod_id, _ak, _e)
-                # Per-module NLP pre-interpreter override
-                _mod_nlp_cfg = _mod_adapters.get("nlp_pre_interpreter")
-                if isinstance(_mod_nlp_cfg, dict) and _mod_nlp_cfg.get("module_path") and _mod_nlp_cfg.get("callable"):
-                    try:
-                        _mod_cfg["nlp_pre_interpreter_fn"] = _load_callable(
-                            repo_root, _mod_nlp_cfg["module_path"], _mod_nlp_cfg["callable"],
-                        )
-                    except Exception as _e:
-                        log.warning("Failed to load module NLP adapter %s: %s", _mod_id, _e)
-                # Per-module optional hook overrides (post_turn_processor, etc.)
-                for _hk in ("post_turn_processor", "post_turn_timer", "profile_serializer", "turn_0_presenter", "escalation_context", "task_initializer"):
-                    _hcfg = _mod_adapters.get(_hk)
-                    if isinstance(_hcfg, dict) and _hcfg.get("module_path") and _hcfg.get("callable"):
-                        try:
-                            _mod_cfg[f"{_hk}_fn"] = _load_callable(
-                                repo_root, _hcfg["module_path"], _hcfg["callable"],
-                            )
-                        except Exception as _e:
-                            log.warning("Failed to load module hook %s.%s: %s", _mod_id, _hk, _e)
-                # Per-module tool overrides (merged with domain-wide tools)
-                _mod_tools_cfg = _mod_adapters.get("tools")
-                if isinstance(_mod_tools_cfg, dict) and _mod_tools_cfg:
-                    _mod_tool_fns: dict[str, Callable[..., Any]] = {}
-                    for _tid, _tcfg in _mod_tools_cfg.items():
-                        if isinstance(_tcfg, dict) and _tcfg.get("module_path") and _tcfg.get("callable"):
-                            try:
-                                _mod_tool_fns[str(_tid)] = _load_callable(
-                                    repo_root, _tcfg["module_path"], _tcfg["callable"],
-                                )
-                            except Exception as _e:
-                                log.warning("Failed to load module tool %s.%s: %s", _mod_id, _tid, _e)
-                    if _mod_tool_fns:
-                        _mod_cfg["tool_fns"] = _mod_tool_fns
-            # Pre-compile per-module system prompt and turn interpretation prompt
-            # so governance modules get a governance-specific persona instead of
-            # inheriting the domain-wide (learning) persona.
-            _mod_sys_prompt_path = _mod_cfg.get("domain_system_prompt_path")
-            if _mod_sys_prompt_path:
-                try:
-                    _mod_persona_text = _read_text(repo_root, _mod_sys_prompt_path)
-                    from lumina.core.persona_builder import build_system_prompt as _bsp, PersonaContext as _PC
-                    _mod_cfg["system_prompt"] = _bsp(_PC.CONVERSATIONAL, domain_override=_mod_persona_text.strip())
-                except Exception as _e:
-                    log.warning("Failed to load module system prompt %s: %s", _mod_id, _e)
-            _mod_ti_path = _mod_cfg.get("turn_interpretation_prompt_path")
-            if _mod_ti_path:
-                try:
-                    _mod_cfg["turn_interpretation_prompt"] = _read_text(repo_root, _mod_ti_path)
-                except Exception as _e:
-                    log.warning("Failed to load module turn-interp prompt %s: %s", _mod_id, _e)
-            _mod_mti_path = _mod_cfg.get("multi_task_interpretation_prompt_path")
-            if _mod_mti_path:
-                try:
-                    _mod_cfg["multi_task_interpretation_prompt"] = _read_text(repo_root, _mod_mti_path)
-                except Exception as _e:
-                    log.warning("Failed to load module multi-task-interp prompt %s: %s", _mod_id, _e)
-            # Per-module turn_input_defaults / turn_input_schema override
-            # so governance modules get governance-shaped evidence instead
-            # of inheriting the domain-wide (learning) defaults.
-            # See: docs/8-admin/llm-assisted-governance-adapters.md
-            _mod_tid = _mod_cfg.get("turn_input_defaults")
-            if isinstance(_mod_tid, dict) and _mod_tid:
-                _mod_cfg["turn_input_defaults"] = dict(_mod_tid)
-            _mod_tis = _mod_cfg.get("turn_input_schema")
-            if isinstance(_mod_tis, dict) and _mod_tis:
-                _mod_cfg["turn_input_schema"] = dict(_mod_tis)
+        ctx["_module_repo_root"] = str(repo_root.resolve())
         ctx["module_map"] = _module_map
 
     # Role-to-default-module routing (optional)
@@ -648,3 +538,175 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
         ctx["compiled_routes"] = None
 
     return ctx
+
+
+_module_activation_lock = threading.RLock()
+
+
+def _resolve_module_resource(
+    repo_root: Path,
+    module: dict[str, Any],
+    value: str,
+    *,
+    physics: bool = False,
+) -> Path:
+    if not isinstance(value, str) or not value:
+        raise RuntimeError(f"Expected a module resource path: {value!r}")
+    raw_path = Path(value)
+    path = (raw_path if raw_path.is_absolute() else repo_root / raw_path).resolve()
+    module_path = module.get("module_path")
+    if module_path:
+        module_dir = (repo_root / module_path).resolve()
+        if not module_dir.is_relative_to(repo_root.resolve()):
+            raise RuntimeError("Module directory escapes repository scope")
+        pack_root = module_dir.parent.parent
+        scope = module_dir if physics else pack_root
+    else:
+        scope = repo_root.resolve()
+    if not path.is_relative_to(scope.resolve()) or not path.is_file():
+        raise RuntimeError(f"Module resource is missing or outside its scope: {value}")
+    return path
+
+
+def activate_module(runtime: dict[str, Any], module_id: str) -> dict[str, Any]:
+    """Load executable resources for one selected module after authorization."""
+    module_map = runtime.get("module_map") or {}
+    if not module_map:
+        return {}
+    with _module_activation_lock:
+        entry = module_map.get(module_id)
+        if entry is None:
+            raise KeyError(f"Module {module_id!r} is not registered in this pack")
+        if entry.get("_activated") or "_module_repo_root" not in runtime:
+            return entry
+
+        repo_root = Path(runtime["_module_repo_root"])
+        activated = dict(entry)
+        physics_path = activated.get("domain_physics_path")
+        if not physics_path:
+            raise RuntimeError(f"Module {module_id!r} has no domain_physics_path")
+        physics_file = _resolve_module_resource(repo_root, activated, physics_path, physics=True)
+        physics = json.loads(physics_file.read_text(encoding="utf-8"))
+        if not isinstance(physics, dict) or physics.get("id") != module_id:
+            raise RuntimeError(f"Module physics identity mismatch: {module_id}")
+        activated["domain_physics"] = physics
+
+        adapters = activated.get("adapters")
+        if isinstance(adapters, dict):
+            adapter_names = (
+                "state_builder", "domain_step", "turn_interpreter", "nlp_pre_interpreter",
+                "post_turn_processor", "post_turn_timer", "profile_serializer",
+                "turn_0_presenter", "escalation_context", "task_initializer",
+            )
+            for name in adapter_names:
+                config = adapters.get(name)
+                if config is not None:
+                    if not isinstance(config, dict) or not config.get("module_path") or not config.get("callable"):
+                        raise RuntimeError(f"Invalid module adapter declaration: {module_id}.{name}")
+                    module_file = _resolve_module_resource(repo_root, activated, config["module_path"])
+                    try:
+                        activated[f"{name}_fn"] = _load_callable(
+                            repo_root, str(module_file.relative_to(repo_root)), config["callable"],
+                        )
+                    except Exception as exc:
+                        raise RuntimeError(f"Failed to activate module adapter {module_id}.{name}") from exc
+
+            tools = adapters.get("tools")
+            if isinstance(tools, dict):
+                activated_tools: dict[str, Callable[..., Any]] = {}
+                for tool_id, config in tools.items():
+                    if not isinstance(config, dict) or not config.get("module_path") or not config.get("callable"):
+                        raise RuntimeError(f"Invalid module tool declaration: {module_id}.{tool_id}")
+                    module_file = _resolve_module_resource(repo_root, activated, config["module_path"])
+                    try:
+                        activated_tools[str(tool_id)] = _load_callable(
+                            repo_root, str(module_file.relative_to(repo_root)), config["callable"],
+                        )
+                    except Exception as exc:
+                        raise RuntimeError(f"Failed to activate module tool {module_id}.{tool_id}") from exc
+                if activated_tools:
+                    activated["tool_fns"] = activated_tools
+
+        prompt_path = activated.get("domain_system_prompt_path")
+        if prompt_path:
+            try:
+                from lumina.core.persona_builder import build_system_prompt, PersonaContext
+                prompt = _resolve_module_resource(repo_root, activated, prompt_path).read_text(encoding="utf-8")
+                activated["system_prompt"] = build_system_prompt(
+                    PersonaContext.CONVERSATIONAL, domain_override=prompt.strip(),
+                )
+            except Exception as exc:
+                raise RuntimeError(f"Failed to activate module system prompt {module_id}") from exc
+
+        for config_key, content_key in (
+            ("turn_interpretation_prompt_path", "turn_interpretation_prompt"),
+            ("multi_task_interpretation_prompt_path", "multi_task_interpretation_prompt"),
+        ):
+            prompt_path = activated.get(config_key)
+            if prompt_path:
+                try:
+                    activated[content_key] = _resolve_module_resource(
+                        repo_root, activated, prompt_path,
+                    ).read_text(encoding="utf-8")
+                except Exception as exc:
+                    raise RuntimeError(f"Failed to activate module prompt {module_id}.{config_key}") from exc
+
+        if isinstance(activated.get("turn_input_defaults"), dict):
+            activated["turn_input_defaults"] = dict(activated["turn_input_defaults"])
+        if isinstance(activated.get("turn_input_schema"), dict):
+            activated["turn_input_schema"] = dict(activated["turn_input_schema"])
+        activated["_activated"] = True
+        module_map[module_id] = activated
+        return activated
+
+
+def _deferred_route_handler(
+    repo_root: Path, module_path: str, callable_name: str,
+) -> Callable[..., Any]:
+    handler: Callable[..., Any] | None = None
+    lock = threading.Lock()
+
+    async def invoke(**kwargs: Any) -> Any:
+        nonlocal handler
+        with lock:
+            if handler is None:
+                handler = _load_callable(repo_root, module_path, callable_name)
+        result = handler(**kwargs)
+        return await result if inspect.isawaitable(result) else result
+
+    return invoke
+
+
+def _route_definitions(
+    repo_root: Path, adapters_cfg: dict[str, Any],
+) -> list[dict[str, Any]]:
+    definitions = []
+    routes = adapters_cfg.get("api_routes") or {}
+    if not isinstance(routes, dict):
+        raise RuntimeError("adapters.api_routes must be an object")
+    for route_id, config in routes.items():
+        if not isinstance(config, dict) or not config.get("module_path") or not config.get("callable"):
+            raise RuntimeError(f"api_routes.{route_id} requires module_path and callable")
+        roles = config.get("roles") or []
+        if not isinstance(roles, list) or any(not isinstance(role, str) for role in roles):
+            raise RuntimeError(f"api_routes.{route_id}.roles must be a list of strings")
+        definitions.append({
+            "id": str(route_id),
+            "path": config.get("path", ""),
+            "method": (config.get("method") or "GET").upper(),
+            "handler_fn": _deferred_route_handler(repo_root, config["module_path"], config["callable"]),
+            "roles": roles,
+            "request_body": config.get("request_body") or {},
+            "commit_guard": bool(config.get("commit_guard", False)),
+        })
+    return definitions
+
+
+def load_api_route_catalog(repo_root: Path, runtime_config_path: str) -> list[dict[str, Any]]:
+    config = load_yaml(str(repo_root / runtime_config_path))
+    if not isinstance(config, dict):
+        raise RuntimeError(f"Runtime config must parse as an object: {runtime_config_path}")
+    adapters = config.get("adapters") or {}
+    if not isinstance(adapters, dict):
+        raise RuntimeError(f"Adapters must parse as an object: {runtime_config_path}")
+    return _route_definitions(repo_root, adapters)

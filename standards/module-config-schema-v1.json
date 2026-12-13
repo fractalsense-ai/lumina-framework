@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://projectlumina.org/standards/module-config-schema-v1.json",
+  "schema_version": "1.0.0",
+  "last_updated": "2026-12-12",
+  "title": "Lumina Module Configuration Schema",
+  "description": "Configuration for a module within a model pack. Runtime values may be overridden inline by the pack runtime configuration.",
+  "type": "object",
+  "required": ["domain_physics_path"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "domain_physics_path": {
+      "$ref": "#/$defs/repository_path"
+    },
+    "domain_system_prompt_path": {
+      "$ref": "#/$defs/repository_path"
+    },
+    "turn_interpretation_prompt_path": {
+      "$ref": "#/$defs/repository_path"
+    },
+    "multi_task_interpretation_prompt_path": {
+      "$ref": "#/$defs/repository_path"
+    },
+    "initial_module_state": {
+      "type": "object"
+    },
+    "default_task_spec": {
+      "type": "object",
+      "required": ["task_id"],
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nominal_difficulty": {
+          "type": "number"
+        },
+        "skills_required": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "domain_step_params": {
+      "type": "object"
+    },
+    "turn_input_defaults": {
+      "type": "object"
+    },
+    "turn_input_schema": {
+      "type": "object"
+    },
+    "adapters": {
+      "type": "object",
+      "properties": {
+        "state_builder": { "$ref": "#/$defs/adapter" },
+        "domain_step": { "$ref": "#/$defs/adapter" },
+        "turn_interpreter": { "$ref": "#/$defs/adapter" },
+        "nlp_pre_interpreter": { "$ref": "#/$defs/adapter" },
+        "post_turn_processor": { "$ref": "#/$defs/adapter" },
+        "post_turn_timer": { "$ref": "#/$defs/adapter" },
+        "profile_serializer": { "$ref": "#/$defs/adapter" },
+        "turn_0_presenter": { "$ref": "#/$defs/adapter" },
+        "escalation_context": { "$ref": "#/$defs/adapter" },
+        "task_initializer": { "$ref": "#/$defs/adapter" },
+        "tools": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/adapter"
+          }
+        }
+      }
+    },
+    "local_only": {
+      "type": "boolean"
+    },
+    "ui_overrides": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "repository_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(^|[/\\\\])\\.\\.([/\\\\]|$)).+$"
+    },
+    "adapter": {
+      "type": "object",
+      "required": ["module_path", "callable"],
+      "additionalProperties": false,
+      "properties": {
+        "module_path": {
+          "$ref": "#/$defs/repository_path"
+        },
+        "callable": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
