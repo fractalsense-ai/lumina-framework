@@ -37,15 +37,14 @@ def _get_accessible_domain_ids(
     user_domain_roles = user.get("domain_roles") or {}
     for domain_id in routing_map:
         try:
-            runtime = _cfg.DOMAIN_REGISTRY.get_runtime_context(domain_id)
-            domain_physics_path = runtime["domain_physics_path"]
+            domain_physics_path = _cfg.DOMAIN_REGISTRY.get_default_physics_path(domain_id)
             domain = _cfg.PERSISTENCE.load_domain_physics(str(domain_physics_path))
             module_perms = domain.get("permissions")
             if module_perms is None:
                 accessible.append(domain_id)
                 continue
             # Resolve the user's domain role for this module
-            mod_id = runtime.get("module_id", domain_id)
+            mod_id = domain.get("id", domain_id)
             user_dr = user_domain_roles.get(mod_id) or user_domain_roles.get(domain_id)
             if check_permission(
                 user_id=user["sub"],
@@ -58,6 +57,7 @@ def _get_accessible_domain_ids(
             ):
                 accessible.append(domain_id)
         except Exception:
+            log.warning("Could not check routing access for domain %s", domain_id, exc_info=True)
             continue
     return accessible
 
@@ -137,13 +137,12 @@ async def chat(
 
     # ── RBAC gate ──
     if user is not None:
-        runtime = _cfg.DOMAIN_REGISTRY.get_runtime_context(resolved_domain_id)
-        domain_physics_path = runtime["domain_physics_path"]
+        domain_physics_path = _cfg.DOMAIN_REGISTRY.get_default_physics_path(resolved_domain_id)
         domain = await run_in_threadpool(_cfg.PERSISTENCE.load_domain_physics, str(domain_physics_path))
         module_perms = domain.get("permissions")
         if module_perms:
             user_domain_roles = user.get("domain_roles") or {}
-            mod_id = runtime.get("module_id", resolved_domain_id)
+            mod_id = domain.get("id", resolved_domain_id)
             user_dr = user_domain_roles.get(mod_id) or user_domain_roles.get(resolved_domain_id)
             # Fallback: domain_roles are keyed by full module path
             # (e.g. "domain/tmpl/example-module/v1") but mod_id may be

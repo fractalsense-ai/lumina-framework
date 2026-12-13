@@ -13,6 +13,7 @@ All business logic lives in dedicated modules under lumina.api.*.
 from __future__ import annotations
 
 import asyncio
+from json import JSONDecodeError
 import logging
 import os
 import time
@@ -22,7 +23,7 @@ import types
 from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials
 from starlette.requests import Request
@@ -233,12 +234,73 @@ app.include_router(panels_router)
 _domain_routes_mounted = False
 
 
-def _mount_domain_api_routes() -> int:
-    """Iterate all domains, discover api_route_defs, and mount them on *app*.
+async def _read_json_object(request: Request) -> dict[str, Any]:
+    try:
+        body = await request.json()
+    except (JSONDecodeError, UnicodeDecodeError) as exc:
+        raise HTTPException(status_code=400, detail="Request body must be valid JSON") from exc
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="Request body must be a JSON object")
+    return body
 
-    Each domain's ``runtime-config.yaml`` may declare ``adapters.api_routes``
-    entries.  The runtime loader resolves them into ``api_route_defs`` (list of
-    dicts with ``path``, ``method``, ``handler_fn``, ``roles``, etc.).
+
+def _make_domain_endpoint(path: str, method: str, handler: Any, roles: list[str]):
+    from lumina.api.middleware import _bearer_scheme, get_current_user, require_auth, require_role
+
+    allowed_roles = tuple(roles)
+    if method == "POST" and "{user_id}" in path and "{" not in path.replace("{user_id}", ""):
+        async def endpoint(
+            user_id: str,
+            request: Request,
+            credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
+        ) -> dict:
+            user_data = require_auth(await get_current_user(credentials))
+            if allowed_roles:
+                require_role(user_data, *allowed_roles)
+            result = await handler(
+                user_id=user_id,
+                body=await _read_json_object(request),
+                user_data=user_data,
+                persistence=_config_module.PERSISTENCE,
+                resolve_profile_path=_resolve_user_profile_path,
+                profiles_dir=_config_module._PROFILES_DIR,
+            )
+            if isinstance(result, dict) and "__status" in result:
+                raise HTTPException(status_code=result["__status"], detail=result.get("detail", ""))
+            return result
+    else:
+        wants_body = method in ("POST", "PUT", "PATCH")
+
+        async def endpoint(
+            request: Request,
+            credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
+        ) -> dict | list:
+            user_data = require_auth(await get_current_user(credentials))
+            if allowed_roles:
+                require_role(user_data, *allowed_roles)
+            body = await _read_json_object(request) if wants_body else None
+            result = await handler(
+                user_data=user_data,
+                persistence=_config_module.PERSISTENCE,
+                resolve_profile_path=_resolve_user_profile_path,
+                profiles_dir=_config_module._PROFILES_DIR,
+                domain_registry=_config_module.DOMAIN_REGISTRY,
+                session_containers=_session_containers,
+                path_params=dict(request.path_params),
+                query_params=dict(request.query_params),
+                body=body,
+            )
+            if isinstance(result, dict) and "__status" in result:
+                raise HTTPException(status_code=result["__status"], detail=result.get("detail", ""))
+            return result
+    return endpoint
+
+
+def _mount_domain_api_routes() -> int:
+    """Mount declared API routes without loading pack runtime contexts.
+
+    The route catalog contains metadata and deferred handlers. Handler code
+    is imported only after endpoint authentication and role checks.
 
     The core server wraps each handler with auth + role enforcement so the
     domain handler stays free of FastAPI / middleware imports.
@@ -252,9 +314,6 @@ def _mount_domain_api_routes() -> int:
         return 0
     _domain_routes_mounted = True
 
-    from fastapi import HTTPException
-    from lumina.api.middleware import _bearer_scheme, get_current_user, require_auth, require_role
-
     mounted = 0
     domains = DOMAIN_REGISTRY.list_domains()
     # In single-domain mode list_domains() returns [] because the
@@ -265,90 +324,22 @@ def _mount_domain_api_routes() -> int:
     for domain_info in domains:
         domain_id = domain_info["domain_id"]
         try:
-            ctx = DOMAIN_REGISTRY.get_runtime_context(domain_id)
+            route_defs = DOMAIN_REGISTRY.list_api_routes(domain_id)
         except Exception:
-            log.warning("domain_api_routes: could not load context for %s", domain_id)
+            log.warning("domain_api_routes: could not read declarations for %s", domain_id, exc_info=True)
             continue
 
-        route_defs: list = ctx.get("api_route_defs") or []
         for rdef in route_defs:
             _path: str = rdef.get("path", "")
             _method: str = rdef.get("method", "GET")
             _handler_fn = rdef.get("handler_fn")
             _roles: list = rdef.get("roles") or []
-            _body_schema: dict = rdef.get("request_body") or {}
             _commit_guard: bool = rdef.get("commit_guard", False)
 
             if not _path or not _handler_fn:
                 continue
 
-            # Capture in closure
-            _fn = _handler_fn
-            _r = list(_roles)
-
-            # Legacy pattern: POST with {user_id} path param (old-style signature)
-            if _method == "POST" and "{user_id}" in _path and "{" not in _path.replace("{user_id}", ""):
-                async def _endpoint(
-                    user_id: str,
-                    request: Request,
-                    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
-                    *,
-                    _handler=_fn,
-                    _allowed_roles=_r,
-                ) -> dict:
-                    current = await get_current_user(credentials)
-                    user_data = require_auth(current)
-                    if _allowed_roles:
-                        require_role(user_data, *_allowed_roles)
-                    body = await request.json()
-                    result = await _handler(
-                        user_id=user_id,
-                        body=body,
-                        user_data=user_data,
-                        persistence=_config_module.PERSISTENCE,
-                        resolve_profile_path=_resolve_user_profile_path,
-                        profiles_dir=_config_module._PROFILES_DIR,
-                    )
-                    if isinstance(result, dict) and "__status" in result:
-                        raise HTTPException(status_code=result["__status"], detail=result.get("detail", ""))
-                    return result
-
-            # Generic pattern: any method, any path params, full kwargs
-            else:
-                _wants_body = _method in ("POST", "PUT", "PATCH")
-
-                async def _endpoint(
-                    request: Request,
-                    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
-                    *,
-                    _handler=_fn,
-                    _allowed_roles=_r,
-                    _has_body=_wants_body,
-                ) -> dict | list:
-                    current = await get_current_user(credentials)
-                    user_data = require_auth(current)
-                    if _allowed_roles:
-                        require_role(user_data, *_allowed_roles)
-                    body = None
-                    if _has_body:
-                        try:
-                            body = await request.json()
-                        except Exception:
-                            body = {}
-                    result = await _handler(
-                        user_data=user_data,
-                        persistence=_config_module.PERSISTENCE,
-                        resolve_profile_path=_resolve_user_profile_path,
-                        profiles_dir=_config_module._PROFILES_DIR,
-                        domain_registry=_config_module.DOMAIN_REGISTRY,
-                        session_containers=_session_containers,
-                        path_params=dict(request.path_params),
-                        query_params=dict(request.query_params),
-                        body=body,
-                    )
-                    if isinstance(result, dict) and "__status" in result:
-                        raise HTTPException(status_code=result["__status"], detail=result.get("detail", ""))
-                    return result
+            _endpoint = _make_domain_endpoint(_path, _method, _handler_fn, _roles)
 
             # Apply commit guard if requested
             if _commit_guard:

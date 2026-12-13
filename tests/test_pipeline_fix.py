@@ -163,8 +163,8 @@ class TestProcessingModuleKeyLookup:
         # NOT the default interpret_turn_input (which calls OpenAI).
         gov_interpreter.assert_called_once()
 
-    def test_module_key_empty_falls_back_to_domain_id(self) -> None:
-        """When module_key is empty, falls back to domain_id for module_map lookup."""
+    def test_empty_module_key_does_not_activate_domain_id_as_module(self) -> None:
+        """An empty module key keeps pack-level behavior instead of activating a module."""
         from lumina.api import processing as proc
 
         session = self._make_session(module_key="")
@@ -191,9 +191,8 @@ class TestProcessingModuleKeyLookup:
         ):
             result = proc.process_message("sess-2", "hello", deterministic_response=False)
 
-        # With empty module_key and domain_id="acme", module_map lookup
-        # for "acme" finds nothing, so no governance overrides applied.
-        # Falls through to interpret_turn_input (the else branch).
+        # An empty module key does not identify a module, even when domain_id is
+        # present; no governance overrides apply.
         interpret_mock.assert_called_once()
 
 
