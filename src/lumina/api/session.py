@@ -350,7 +350,7 @@ def _build_domain_context(
     )
 
     default_task_spec = dict(runtime.get("default_task_spec") or {})
-    # Prefer module-level default_task_spec declared in runtime-config.yaml.
+    # Prefer module-level default_task_spec declared in runtime-config.json.
     _mod_task = _mod_entry.get("default_task_spec")
     if isinstance(_mod_task, dict) and _mod_task.get("task_id"):
         default_task_spec = dict(_mod_task)

@@ -1,7 +1,7 @@
 # ── System Domain — UI Configuration ──────────────────────────────────
-# Extracted from runtime-config.yaml.  The runtime loader auto-discovers
+# Extracted from runtime-config.json.  The runtime loader auto-discovers
 # this file (same directory, conventional name) and merges its keys into
-# the runtime config.  Inline definitions in runtime-config.yaml take
+# the runtime config.  Inline definitions in runtime-config.json take
 # precedence if both files define the same top-level key.
 #
 # version: 1.0.0

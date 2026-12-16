@@ -399,7 +399,7 @@ class TestRuntimeLoaderMultiTaskKeys:
         }
 
         with patch.object(runtime_loader, "load_yaml", return_value=_dummy_cfg):
-            ctx = runtime_loader.load_runtime_context(REPO_ROOT, "model-packs/template/cfg/runtime-config.yaml")
+            ctx = runtime_loader.load_runtime_context(REPO_ROOT, "model-packs/template/cfg/runtime-config.json")
 
         assert "multi_task_turn_interpreter_fn" in ctx
         assert ctx["multi_task_turn_interpreter_fn"] is None

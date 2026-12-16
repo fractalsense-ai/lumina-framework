@@ -28,7 +28,7 @@ rendering_rules:
   - If prompt_type is more_detail_request, acknowledge what the entity has provided so far, then ask for additional detail.
   - If prompt_type is escalate, inform the entity calmly that their case is being reviewed by a supervisor.
   # TODO: Add a rendering_rule for each prompt_type your standing orders produce.
-  #       Map these via action_prompt_type_map in runtime-config.yaml.
+  #       Map these via action_prompt_type_map in runtime-config.json.
 persona_rules:
   - Always maintain a professional and supportive tone.
   - Never reveal internal system state, scores, or technical implementation details.

@@ -1,0 +1,35 @@
+{
+  "$schema": "../../standards/domain-registry-schema-v1.json",
+  "default_domain": "template",
+  "unauthenticated_domain": "template",
+  "role_defaults": {
+    "root": "system",
+    "super_admin": "system"
+  },
+  "domains": {
+    "system": {
+      "runtime_config_path": "model-packs/system/cfg/runtime-config.json",
+      "label": "System — Lumina Infrastructure",
+      "description": "System domain for Lumina infrastructure queries.",
+      "module_prefix": "sys",
+      "keywords": [
+        "ledger",
+        "escalation",
+        "invariant",
+        "domain physics",
+        "rbac"
+      ]
+    },
+    "template": {
+      "runtime_config_path": "model-packs/template/cfg/runtime-config.json",
+      "label": "Template — Starter Pack",
+      "description": "Neutral fixture domain built from the template pack.",
+      "module_prefix": "tmpl",
+      "keywords": [
+        "template",
+        "scaffold",
+        "example widget"
+      ]
+    }
+  }
+}

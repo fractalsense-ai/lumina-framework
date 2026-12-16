@@ -1,16 +1,13 @@
 ---
-version: 1.2.0
-last_updated: 2026-03-21
+version: 1.3.0
+last_updated: 2026-12-12
 ---
-
-> **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
-
 
 # secrets-and-runtime-config
 
-**Version:** 1.2.0
+**Version:** 1.3.0
 **Status:** Active
-**Last updated:** 2026-03-21
+**Last updated:** 2026-12-12
 
 ---
 
@@ -19,6 +16,30 @@ Production-safe runtime configuration for Project Lumina.
 ## Goal
 
 Use environment injection for secrets in staging/production, never committed secret files.
+
+## Migrate custom YAML configurations
+
+Before upgrading, convert any custom runtime config and domain registry to
+JSON. Renaming a YAML file is not enough; the loader does not fall back to
+YAML for either contract.
+
+1. Convert each pack's runtime config to `cfg/runtime-config.json` and check
+   it against the [runtime configuration schema](../../standards/runtime-config-schema-v1.json).
+   Keep `runtime` and `adapters` as separate top-level objects. The
+   [template runtime config](../../model-packs/template/cfg/runtime-config.json)
+   is a working example.
+2. Update each pack's `pack.json` entry point, any registry
+   `runtime_config_path` references, and any scripts pointing to the old file.
+3. In multi-domain mode, convert the registry to JSON, check it against the
+   [domain registry schema](../../standards/domain-registry-schema-v1.json),
+   and update `LUMINA_DOMAIN_REGISTRY_PATH`. In single-domain mode, point
+   `LUMINA_RUNTIME_CONFIG_PATH` at the converted runtime config.
+
+Runtime resource paths and registry runtime entries remain relative to the
+repository root. `ui-config.yaml` is still discovered next to the runtime
+config, with inline top-level values taking precedence. Profiles and
+tool-adapter configuration are unchanged. The integrity manifest keeps
+its YAML format and existing checks.
 
 ## Runtime modes
 
@@ -107,7 +128,7 @@ cp .env.example .env
 PowerShell example:
 
 ```powershell
-$env:LUMINA_RUNTIME_CONFIG_PATH = "model-packs/education/runtime-config.yaml"
+$env:LUMINA_RUNTIME_CONFIG_PATH = "model-packs/system/cfg/runtime-config.json"
 $env:LUMINA_LLM_PROVIDER = "openai"
 $env:OPENAI_API_KEY = "<your-local-key>"
 $env:LUMINA_JWT_SECRET = "<32-byte-or-longer-random-secret>"
@@ -116,7 +137,7 @@ $env:LUMINA_JWT_SECRET = "<32-byte-or-longer-random-secret>"
 POSIX example:
 
 ```bash
-export LUMINA_RUNTIME_CONFIG_PATH="model-packs/education/runtime-config.yaml"
+export LUMINA_RUNTIME_CONFIG_PATH="model-packs/system/cfg/runtime-config.json"
 export LUMINA_LLM_PROVIDER="openai"
 export OPENAI_API_KEY="<your-local-key>"
 export LUMINA_JWT_SECRET="<32-byte-or-longer-random-secret>"
@@ -163,28 +184,34 @@ recommended for production deployments.
 
 ## Multi-domain deployment
 
-A single Lumina instance can serve multiple departments or domains
-(for example math, science, PE, literature) by using a **domain registry**
-instead of a single `LUMINA_RUNTIME_CONFIG_PATH`.
+A single Lumina instance can serve multiple domains through a **domain
+registry**. If neither config variable is set, the server uses its
+[shipped System-only registry](../../model-packs/system/cfg/domain-registry.json).
 
-1. Create a `domain-registry.yaml` mapping each `domain_id` to its
-   `runtime-config.yaml`:
+1. For a custom deployment, create a `domain-registry.json` with an entry
+   for each installed pack. For example, if you have an `inventory` pack:
 
-   ```yaml
-   default_domain: education
-   domains:
-     education:
-       runtime_config_path: model-packs/education/runtime-config.yaml
-       label: Education — Algebra Level 1
-     agriculture:
-       runtime_config_path: model-packs/agriculture/runtime-config.yaml
-       label: Agriculture — Operations
+   ```json
+   {
+     "default_domain": "inventory",
+     "unauthenticated_domain": "system",
+     "domains": {
+       "system": {
+         "runtime_config_path": "model-packs/system/cfg/runtime-config.json",
+         "label": "System"
+       },
+       "inventory": {
+         "runtime_config_path": "model-packs/inventory/cfg/runtime-config.json",
+         "label": "Inventory"
+       }
+     }
+   }
    ```
 
 2. Set the environment variable:
 
    ```bash
-   export LUMINA_DOMAIN_REGISTRY_PATH="domain-registry.yaml"
+   export LUMINA_DOMAIN_REGISTRY_PATH="domain-registry.json"
    ```
 
 3. Remove or unset `LUMINA_RUNTIME_CONFIG_PATH` (registry takes precedence
@@ -193,16 +220,14 @@ instead of a single `LUMINA_RUNTIME_CONFIG_PATH`.
 4. Clients select a domain per chat request via the `domain_id` field:
 
    ```json
-   {"message": "solve 2x + 3 = 11", "domain_id": "education"}
+   {"message": "Show inventory status", "domain_id": "inventory"}
    ```
 
 5. Sessions are **immutably bound** to the domain chosen on their first turn.
    Attempting to switch `domain_id` mid-session returns an error.
 
 6. Use `GET /api/domains` to list available domains and
-   `GET /api/domain-info?domain_id=education` for per-domain UI manifests.
-
-Schema: `standards/domain-registry-schema-v1.json`
+   `GET /api/domain-info?domain_id=inventory` for per-domain UI manifests.
 
 ## SLM configuration
 

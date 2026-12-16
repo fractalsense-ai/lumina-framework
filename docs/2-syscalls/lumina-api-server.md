@@ -65,7 +65,7 @@ Generic runtime host for D.S.A. orchestration with built-in JWT authentication. 
 ### Domain-declared routes
 
 In addition to the core route modules listed above, domain packs may declare their own
-API endpoints via `adapters.api_routes` in `cfg/runtime-config.yaml`. These routes are
+API endpoints via `adapters.api_routes` in `cfg/runtime-config.json`. These routes are
 loaded by `runtime_loader.py` and dynamically mounted by `_mount_domain_api_routes()` at
 startup. Each domain handler is wrapped with the same JWT + RBAC middleware as core routes.
 
@@ -94,8 +94,8 @@ loading pipeline and handler contract.
 | `GOOGLE_API_KEY` | — | Required when `LUMINA_LLM_PROVIDER=google` |
 | `AZURE_OPENAI_API_KEY` | — | Required when `LUMINA_LLM_PROVIDER=azure` |
 | `MISTRAL_API_KEY` | — | Required when `LUMINA_LLM_PROVIDER=mistral` |
-| `LUMINA_RUNTIME_CONFIG_PATH` | — | Override path to runtime-config.yaml (single-domain mode) |
-| `LUMINA_DOMAIN_REGISTRY_PATH` | — | Path to domain-registry.yaml (multi-domain mode) |
+| `LUMINA_RUNTIME_CONFIG_PATH` | — | Path to runtime-config.json (single-domain mode) |
+| `LUMINA_DOMAIN_REGISTRY_PATH` | — | Path to domain-registry.json (multi-domain mode; takes precedence over the single-domain setting) |
 | `LUMINA_PERSISTENCE_BACKEND` | `filesystem` | `filesystem` or `sqlite` |
 | `LUMINA_DB_URL` | `sqlite+aiosqlite:///lumina.db` | SQLAlchemy database URL |
 | `LUMINA_PORT` | `8000` | HTTP listen port |

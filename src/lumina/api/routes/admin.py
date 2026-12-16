@@ -1,7 +1,7 @@
 """Admin endpoints: audit log, manifest, HITL admin command staging.
 
 Pack-owned API routes are mounted dynamically at startup via
-api_routes in runtime-config.yaml.
+api_routes in runtime-config.json.
 """
 
 from __future__ import annotations
@@ -39,8 +39,8 @@ from lumina.system_log.admin_operations import (
     can_govern_domain,
     map_role_to_actor_role,
 )
+from lumina.core.config_contracts import SYSTEM_RUNTIME_CONFIG, load_runtime_config
 from lumina.core.state_machine import StateTransaction, TransactionState
-from lumina.core.yaml_loader import load_yaml
 from lumina.middleware.command_schema_registry import get_schema as _get_cmd_schema, validate_command
 from lumina.systools.manifest_integrity import check_manifest_report, regen_manifest_report
 from lumina.system_log.commit_guard import requires_log_commit
@@ -81,12 +81,7 @@ def _get_daemon_scheduler() -> Any:
     if _DAEMON_SCHEDULER is None:
         from lumina.daemon.scheduler import DaemonScheduler
 
-        nc_cfg: dict[str, Any] = {}
-        try:
-            rt = load_yaml(Path("model-packs/system/cfg/runtime-config.yaml"))
-            nc_cfg = rt.get("daemon", {})
-        except Exception:
-            pass
+        nc_cfg = load_runtime_config(_cfg._REPO_ROOT / SYSTEM_RUNTIME_CONFIG).get("daemon", {})
         _DAEMON_SCHEDULER = DaemonScheduler(config=nc_cfg, persistence=_cfg.PERSISTENCE)
     return _DAEMON_SCHEDULER
 
@@ -131,7 +126,7 @@ def _has_domain_capability(user_data: dict[str, Any], module_id: str, capability
     return False
 
 
-# Mounted dynamically at startup via api_routes in runtime-config.yaml.
+# Mounted dynamically at startup via api_routes in runtime-config.json.
 
 
 # ─────────────────────────────────────────────────────────────
@@ -514,7 +509,7 @@ async def _execute_admin_operation(
     result: dict[str, Any]
 
     # ── Domain-pack handler dispatch ──────────────────────────
-    # Domain packs register operation_handlers in runtime-config.yaml.
+    # Domain packs register operation_handlers in runtime-config.json.
     # If a domain handler claims this operation, delegate and skip the
     # system elif chain entirely.
     domain_handlers = _load_domain_operation_handlers()

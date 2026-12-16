@@ -41,7 +41,7 @@ Then do a global find-and-replace:
 | `template` | `my-domain` | Directory names, `pack_id`, all file paths |
 | `tmpl` | `mydom` | Module ID short codes (`domain/tmpl/...` → `domain/mydom/...`) |
 | `example-module` | Your first module name | Everywhere |
-| `example-task-001` | Your first task ID | `runtime-config.yaml` |
+| `example-task-001` | Your first task ID | `runtime-config.json` |
 
 ---
 
@@ -199,7 +199,10 @@ SLM estimates with ground-truth values.
 
 ## Step 4: Configure the Runtime
 
-Edit `cfg/runtime-config.yaml`.  The critical sections:
+Edit `cfg/runtime-config.json` using the
+[runtime configuration schema](../../standards/runtime-config-schema-v1.json).
+Keep `adapters` at the root and place resource paths, module settings, and
+evidence defaults under `runtime`. The critical sections:
 
 | Section | Purpose |
 |---------|---------|
@@ -218,17 +221,23 @@ Edit `cfg/runtime-config.yaml`.  The critical sections:
 
 Each module gets an entry in `module_map` with a fully-qualified ID:
 
-```yaml
-module_map:
-  domain/mydom/my-module/v1:
-    domain_physics_path: model-packs/my-domain/modules/my-module/domain-physics.json
-    initial_module_state:
-      score: 0.0
-    adapters:
-      # Override the default adapters for this specific module:
-      domain_step:
-        module_path: model-packs/my-domain/controllers/custom_adapters.py
-        callable: custom_domain_step
+```json
+{
+  "runtime": {
+    "module_map": {
+      "domain/mydom/my-module/v1": {
+        "domain_physics_path": "model-packs/my-domain/modules/my-module/domain-physics.json",
+        "initial_module_state": {"score": 0.0},
+        "adapters": {
+          "domain_step": {
+            "module_path": "model-packs/my-domain/controllers/custom_adapters.py",
+            "callable": "custom_domain_step"
+          }
+        }
+      }
+    }
+  }
+}
 ```
 
 ---
@@ -291,7 +300,9 @@ same field.
 ## Step 9: Register the Domain
 
 Add your domain to the domain registry so the runtime can discover it.
-See `cfg/domain-registry.yaml` for the format.
+See the [System registry](../../model-packs/system/cfg/domain-registry.json)
+for the format and the [deployment guide](../8-admin/secrets-and-runtime-config.md#multi-domain-deployment)
+for configuring a custom registry.
 
 ---
 
@@ -319,7 +330,7 @@ ops dispatcher pattern from `controllers/template_operations.py`:
 
 1. Create handler functions in `controllers/ops/` submodules
 2. Import them in the dispatcher and add to `_HANDLERS`
-3. Wire the dispatcher in `runtime-config.yaml` as `operation_handlers`
+3. Wire the dispatcher in `runtime-config.json` under `operation_handlers`
 
 ### Baseline Before Escalation
 
@@ -357,7 +368,7 @@ reference the themes in your persona prompt's `persona_rules`.
 
 | Problem | Likely Cause | Fix |
 |---------|-------------|-----|
-| Runtime loader rejects the pack | Missing required config key or adapter | Check the 5 required keys and 3 required adapters in runtime-config.yaml |
+| Runtime loader rejects the pack | Invalid configuration or missing file | Check the path and field in the loader error against the runtime schema |
 | Domain physics validation fails | JSON doesn't match schema | Regenerate JSON from YAML; check against `standards/domain-physics-schema-v1.json` |
 | SLM returns garbage evidence | Turn interpretation spec unclear | Add explicit examples and constraints to the spec |
 | Escalation fires too early | No baseline priming | Add `escalation_eligible: False` during warmup |

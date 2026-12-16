@@ -184,20 +184,27 @@ The existing `pending_tool_call` / `pending_tool_intent` singular state keys rem
 
 A domain pack opts into multi-task interpretation by:
 
-1. Registering a `multi_task_turn_interpreter` adapter in `runtime-config.yaml`:
+1. Registering a `multi_task_turn_interpreter` adapter in `runtime-config.json`:
 
-   ```yaml
-   adapters:
-     multi_task_turn_interpreter:
-       module_path: model-packs/assistant/controllers/runtime_adapters.py
-       callable: interpret_multi_task_input
+   ```json
+   {
+     "adapters": {
+       "multi_task_turn_interpreter": {
+         "module_path": "model-packs/example/controllers/runtime_adapters.py",
+         "callable": "interpret_multi_task_input"
+       }
+     }
+   }
    ```
 
-2. Providing a `multi_task_interpretation_prompt_path` in the `runtime:` section:
+2. Providing a `multi_task_interpretation_prompt_path` under `runtime`:
 
-   ```yaml
-   runtime:
-     multi_task_interpretation_prompt_path: model-packs/assistant/domain-lib/reference/multi-task-turn-interpreter-spec-v1.md
+   ```json
+   {
+     "runtime": {
+       "multi_task_interpretation_prompt_path": "model-packs/example/domain-lib/reference/multi-task-turn-interpreter-spec-v1.md"
+     }
+   }
    ```
 
 When neither is present, the single-task path runs unchanged. The framework never assumes multi-task capability.

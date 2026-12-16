@@ -14,6 +14,7 @@ import threading
 from pathlib import Path
 from typing import Any, Callable
 
+from lumina.core.config_contracts import SYSTEM_RUNTIME_CONFIG, load_runtime_config
 from lumina.core.yaml_loader import load_yaml
 
 import types
@@ -91,105 +92,18 @@ def _canonical_json_hash(path: Path) -> str:
     return hashlib.sha256(canonical).hexdigest()
 
 
-def _require_dict(value: Any, key_name: str) -> dict[str, Any]:
-    if not isinstance(value, dict):
-        raise RuntimeError(f"'{key_name}' must be a mapping/dict")
-    return value
-
-
-def _require_str(value: Any, key_name: str) -> str:
-    if not isinstance(value, str) or not value.strip():
-        raise RuntimeError(f"'{key_name}' must be a non-empty string")
-    return value
-
-
-def _require_key(mapping: dict[str, Any], key: str, section: str) -> Any:
-    if key not in mapping:
-        raise RuntimeError(f"Missing required key '{section}.{key}' in runtime config")
-    return mapping[key]
-
-
-def _require_file(repo_root: Path, rel_path: str, key_name: str) -> Path:
-    path = repo_root / rel_path
-    if not path.exists():
-        raise RuntimeError(f"Configured file for '{key_name}' not found: {rel_path}")
-    return path
-
-
-def _validate_adapter_cfg(adapters_cfg: dict[str, Any], adapter_key: str) -> dict[str, Any]:
-    raw = _require_key(adapters_cfg, adapter_key, "adapters")
-    cfg = _require_dict(raw, f"adapters.{adapter_key}")
-    _require_str(_require_key(cfg, "module_path", f"adapters.{adapter_key}"), f"adapters.{adapter_key}.module_path")
-    _require_str(_require_key(cfg, "callable", f"adapters.{adapter_key}"), f"adapters.{adapter_key}.callable")
-    return cfg
-
-
-def _validate_runtime_config(repo_root: Path, cfg: dict[str, Any], cfg_path: str) -> tuple[dict[str, Any], dict[str, Any]]:
-    runtime_cfg = _require_dict(_require_key(cfg, "runtime", "root"), "runtime")
-    adapters_cfg = _require_dict(_require_key(cfg, "adapters", "root"), "adapters")
-
-    required_runtime_keys = [
-        "domain_system_prompt_path",
-        "turn_interpretation_prompt_path",
-        "domain_physics_path",
-        "subject_profile_path",
-    ]
-    for key in required_runtime_keys:
-        _require_key(runtime_cfg, key, "runtime")
-
-    # Validate referenced files exist.
-    global_prompt_path = runtime_cfg.get("global_system_prompt_path", "docs/5-standards/global-system-prompt.md")
-    _require_file(repo_root, _require_str(global_prompt_path, "runtime.global_system_prompt_path"), "runtime.global_system_prompt_path")
-    _require_file(repo_root, _require_str(runtime_cfg["domain_system_prompt_path"], "runtime.domain_system_prompt_path"), "runtime.domain_system_prompt_path")
-    _require_file(repo_root, _require_str(runtime_cfg["turn_interpretation_prompt_path"], "runtime.turn_interpretation_prompt_path"), "runtime.turn_interpretation_prompt_path")
-    _require_file(repo_root, _require_str(runtime_cfg["domain_physics_path"], "runtime.domain_physics_path"), "runtime.domain_physics_path")
-    _require_file(repo_root, _require_str(runtime_cfg["subject_profile_path"], "runtime.subject_profile_path"), "runtime.subject_profile_path")
-
-    deterministic_templates = runtime_cfg.get("deterministic_templates", {})
-    if deterministic_templates is not None and not isinstance(deterministic_templates, dict):
-        raise RuntimeError("'runtime.deterministic_templates' must be a mapping/dict")
-
-    turn_input_schema = runtime_cfg.get("turn_input_schema", {})
-    if turn_input_schema is not None and not isinstance(turn_input_schema, dict):
-        raise RuntimeError("'runtime.turn_input_schema' must be a mapping/dict when provided")
-
-    action_prompt_type_map = runtime_cfg.get("action_prompt_type_map", {})
-    if action_prompt_type_map is not None and not isinstance(action_prompt_type_map, dict):
-        raise RuntimeError("'runtime.action_prompt_type_map' must be a mapping/dict when provided")
-    for action, prompt_type in (action_prompt_type_map or {}).items():
-        _require_str(action, "runtime.action_prompt_type_map.<action>")
-        _require_str(prompt_type, f"runtime.action_prompt_type_map.{action}")
-
-    _validate_adapter_cfg(adapters_cfg, "state_builder")
-    _validate_adapter_cfg(adapters_cfg, "domain_step")
-    _validate_adapter_cfg(adapters_cfg, "turn_interpreter")
-
-    tools_cfg = adapters_cfg.get("tools", {})
-    if tools_cfg is not None and not isinstance(tools_cfg, dict):
-        raise RuntimeError("'adapters.tools' must be a mapping/dict when provided")
-
-    for tool_id, tool_cfg_raw in (tools_cfg or {}).items():
-        tool_cfg = _require_dict(tool_cfg_raw, f"adapters.tools.{tool_id}")
-        _require_str(_require_key(tool_cfg, "module_path", f"adapters.tools.{tool_id}"), f"adapters.tools.{tool_id}.module_path")
-        _require_str(_require_key(tool_cfg, "callable", f"adapters.tools.{tool_id}"), f"adapters.tools.{tool_id}.callable")
-
-    return runtime_cfg, adapters_cfg
-
-
 def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None) -> dict[str, Any]:
     if not runtime_config_path:
         raise RuntimeError(
             "No runtime config specified. Set LUMINA_RUNTIME_CONFIG_PATH "
-            "(e.g. 'model-packs/system/cfg/runtime-config.yaml')."
+            f"(e.g. '{SYSTEM_RUNTIME_CONFIG}')."
         )
     cfg_path = runtime_config_path
-    cfg = load_yaml(str(repo_root / cfg_path))
-    if not isinstance(cfg, dict):
-        raise RuntimeError(f"Runtime config must parse as a mapping/dict: {cfg_path}")
+    cfg = load_runtime_config(repo_root / cfg_path)
 
-    # ── Auto-discover ui-config.yaml alongside runtime-config.yaml ──
+    # ── Auto-discover ui-config.yaml alongside runtime-config.json ──
     # Convention: if a ui-config.yaml exists in the same directory, merge
-    # its top-level keys into cfg.  Inline definitions in runtime-config.yaml
+    # its top-level keys into cfg. Inline definitions in runtime-config.json
     # always take precedence (only missing keys are filled in).
     _ui_cfg_path = (repo_root / cfg_path).parent / "ui-config.yaml"
     if _ui_cfg_path.is_file():
@@ -199,12 +113,15 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
                 if _k not in cfg:
                     cfg[_k] = _v
 
-    runtime_cfg, adapters_cfg = _validate_runtime_config(repo_root, cfg, cfg_path)
+    runtime_cfg, adapters_cfg = cfg["runtime"], cfg["adapters"]
 
     global_prompt_path = repo_root / runtime_cfg.get("global_system_prompt_path", "docs/5-standards/global-system-prompt.md")
     domain_prompt_path = repo_root / runtime_cfg["domain_system_prompt_path"]
     turn_prompt_path = repo_root / runtime_cfg["turn_interpretation_prompt_path"]
     domain_physics_path = repo_root / runtime_cfg["domain_physics_path"]
+    subject_profile_path = repo_root / runtime_cfg["subject_profile_path"]
+    if not subject_profile_path.is_file():
+        raise RuntimeError(f"Configured runtime.subject_profile_path not found: {subject_profile_path}")
 
     global_prompt = global_prompt_path.read_text(encoding="utf-8")
     domain_prompt = domain_prompt_path.read_text(encoding="utf-8")
@@ -366,8 +283,6 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
 
     deterministic_templates = runtime_cfg.get("deterministic_templates") or {}
     tool_call_policies = runtime_cfg.get("tool_call_policies") or {}
-    if tool_call_policies is not None and not isinstance(tool_call_policies, dict):
-        raise RuntimeError("'runtime.tool_call_policies' must be a mapping/dict when provided")
 
     ui_manifest = cfg.get("ui_manifest")
     if ui_manifest is None:
@@ -381,13 +296,11 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
         raise RuntimeError("'ui' must be a mapping/dict when provided")
 
     slm_weight_overrides = runtime_cfg.get("slm_weight_overrides") or {}
-    if slm_weight_overrides and not isinstance(slm_weight_overrides, dict):
-        raise RuntimeError("'runtime.slm_weight_overrides' must be a mapping/dict when provided")
 
     ctx = {
         "domain_physics_path": str(domain_physics_path),
         "module_id": domain_physics.get("id", ""),
-        "subject_profile_path": str(repo_root / runtime_cfg["subject_profile_path"]),
+        "subject_profile_path": str(subject_profile_path),
         "default_task_spec": runtime_cfg.get("default_task_spec") or {},
         "domain_step_params": runtime_cfg.get("domain_step_params") or {},
         "turn_input_defaults": runtime_cfg.get("turn_input_defaults") or {},
@@ -703,10 +616,4 @@ def _route_definitions(
 
 
 def load_api_route_catalog(repo_root: Path, runtime_config_path: str) -> list[dict[str, Any]]:
-    config = load_yaml(str(repo_root / runtime_config_path))
-    if not isinstance(config, dict):
-        raise RuntimeError(f"Runtime config must parse as an object: {runtime_config_path}")
-    adapters = config.get("adapters") or {}
-    if not isinstance(adapters, dict):
-        raise RuntimeError(f"Adapters must parse as an object: {runtime_config_path}")
-    return _route_definitions(repo_root, adapters)
+    return _route_definitions(repo_root, load_runtime_config(repo_root / runtime_config_path)["adapters"])

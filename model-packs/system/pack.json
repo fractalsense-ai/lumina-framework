@@ -43,7 +43,7 @@
     "glossary_source": "modules/system-core/domain-physics.json"
   },
   "entry_points": {
-    "runtime_config": "cfg/runtime-config.yaml",
+    "runtime_config": "cfg/runtime-config.json",
     "ui_config": "cfg/ui-config.yaml",
     "runtime_adapter": "controllers/runtime_adapters.py"
   }

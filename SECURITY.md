@@ -33,7 +33,7 @@ We are highly interested in vulnerabilities that compromise the **Fractal Author
 
 #### 1. Contract Bypasses & Prompt Injection
 
-* Techniques that allow the LLM to ignore the `orchestrator-system-prompt-v1.md` or execute actions not explicitly mapped in the `runtime-config.yaml`.
+* Techniques that allow the LLM to ignore the `orchestrator-system-prompt-v1.md` or execute actions not explicitly mapped in the `runtime-config.json`.
 * "Jailbreaks" that successfully force the engine to execute unauthorized tool adapters.
 
 #### 2. System Logs Compromise

@@ -8,7 +8,7 @@ expects every domain pack to export:
     interpret_turn_input(call_llm, input_text, task_context, prompt_text,
                          default_fields, tool_fns) → evidence dict
 
-All three are referenced in cfg/runtime-config.yaml under the `adapters:`
+All three are referenced in cfg/runtime-config.json under the `adapters:`
 block.  Module-level overrides in `module_map.*.adapters` can replace any
 of them per module.
 

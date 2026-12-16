@@ -16,8 +16,8 @@ from lumina.core.domain_registry import DomainRegistry
 from lumina.core.runtime_loader import load_runtime_context
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
-_FIXTURE_REGISTRY = "tests/fixtures/multi-domain-registry.yaml"
-_TEMPLATE_DEFAULT_REGISTRY = "tests/fixtures/template-default-registry.yaml"
+_FIXTURE_REGISTRY = "tests/fixtures/multi-domain-registry.json"
+_TEMPLATE_DEFAULT_REGISTRY = "tests/fixtures/template-default-registry.json"
 
 
 def _load_api_module(module_name: str = "lumina.api.server"):

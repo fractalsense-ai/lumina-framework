@@ -152,49 +152,45 @@ self-containment contract (see [`hmvc-heritage(7)`](hmvc-heritage.md)).
 
 ### Declaration
 
-Each route is declared in the domain's `cfg/runtime-config.yaml` under
+Each route is declared in the domain's `cfg/runtime-config.json` under
 `adapters.api_routes`:
 
-```yaml
-adapters:
-  api_routes:
-    post_vocabulary_metric:
-      path: /api/user/{user_id}/vocabulary-metric
-      method: POST
-      module_path: model-packs/education/controllers/api_handlers.py
-      callable: post_vocabulary_metric
-      roles: []
-      request_body:
-        vocabulary_complexity_score: {type: float, ge: 0.0, le: 1.0, required: true}
-    dashboard_vocabulary_growth:
-      path: /api/dashboard/education/vocabulary-growth
-      method: GET
-      module_path: model-packs/education/controllers/api_handlers.py
-      callable: dashboard_vocabulary_growth
-      roles: [root, admin, teacher]
+```json
+{
+  "adapters": {
+    "api_routes": {
+      "post_inventory_metric": {
+        "path": "/api/inventory/{item_id}/metric",
+        "method": "POST",
+        "module_path": "model-packs/inventory/controllers/api_handlers.py",
+        "callable": "post_inventory_metric",
+        "roles": ["admin"],
+        "request_body": {
+          "quantity": {"type": "int", "ge": 0, "required": true}
+        }
+      }
+    }
+  }
+}
 ```
 
 ### Loading pipeline
 
-1. **`runtime_loader.py`** — During domain load, the loader iterates
-   `adapters_cfg.get("api_routes")`, resolves each `module_path` + `callable` via
-   `_load_callable()`, and appends the resulting dict (path, method, handler function,
-   roles, request_body schema) to `api_route_defs` in the runtime context.
-
-2. **`server.py` → `_mount_domain_api_routes()`** — At startup (after all domains are
-   registered), this function iterates every domain's `api_route_defs` and calls
-   `app.add_api_route()` for each entry. The core server wraps every handler with JWT
-   authentication and RBAC role enforcement so that domain handlers remain free of any
-   `lumina.api.*` imports.
+1. **`runtime_loader.py`** — Route catalog loading validates the runtime JSON
+   and reads handler declarations without importing handler modules.
+2. **`server.py` → `_mount_domain_api_routes()`** — The server mounts the
+   declarations and wraps the handlers with JWT authentication and role checks.
+   The handler is resolved only after the gates pass; it does not need to
+   import `lumina.api.*`.
 
 ### Handler contract
 
 Domain handlers receive keyword-injected dependencies and return plain dicts:
 
 ```python
-async def post_vocabulary_metric(
+async def post_inventory_metric(
     *,
-    user_id: str,
+    path_params: dict[str, str],
     body: dict[str, Any],
     user_data: dict[str, Any],
     persistence: Any,
@@ -211,7 +207,7 @@ converts this to an `HTTPException` automatically.
 
 Domain-declared routes go through the same auth/role middleware as core routes.  A domain
 pack cannot bypass `require_auth` or `require_role` — the wrapper enforces the `roles`
-list declared in `runtime-config.yaml`.
+list declared in `runtime-config.json`.
 
 ---
 

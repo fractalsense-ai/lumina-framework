@@ -1,6 +1,6 @@
 """Framework escalation REST handlers owned by the system pack.
 
-Declared in ``cfg/runtime-config.yaml`` under ``adapters.api_routes`` and
+Declared in ``cfg/runtime-config.json`` under ``adapters.api_routes`` and
 mounted by the core server at startup.  Each handler receives auth-verified
 ``user_data`` plus injected dependencies so it stays free of direct imports
 into ``lumina.api.middleware``.

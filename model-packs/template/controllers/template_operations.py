@@ -5,13 +5,13 @@ Each handler follows the domain-pack handler signature:
     async def handler(operation, params, user_data, ctx) -> dict
 
 This module is loaded dynamically by the admin operation handler registry
-via ``runtime-config.yaml → operation_handlers``.  Individual handlers
+via ``runtime-config.json → operation_handlers``.  Individual handlers
 live in the ``ops/`` sub-package; this file is the slim dispatcher.
 
 HOW TO USE:
   1. Create handler functions in ops/ submodules (e.g. ops/roster.py).
   2. Import them here and add entries to _HANDLERS.
-  3. Wire this file in runtime-config.yaml:
+  3. Wire this file in runtime-config.json:
        adapters:
          operation_handlers:
            module_path: model-packs/template/controllers/template_operations.py

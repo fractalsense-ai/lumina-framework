@@ -1,0 +1,90 @@
+{
+  "$schema": "../../../standards/runtime-config-schema-v1.json",
+  "runtime": {
+    "global_system_prompt_path": "docs/5-standards/global-system-prompt.md",
+    "domain_system_prompt_path": "model-packs/template/prompts/domain-persona-v1.md",
+    "turn_interpretation_prompt_path": "model-packs/template/domain-lib/reference/turn-interpretation-spec-v1.md",
+    "domain_physics_path": "model-packs/template/modules/example-module/domain-physics.json",
+    "subject_profile_path": "model-packs/template/profiles/entity.yaml",
+    "base_profile_path": "model-packs/system/cfg/base-entity-profile.yaml",
+    "domain_profile_extension_path": "model-packs/template/cfg/domain-profile-extension.yaml",
+    "profile_templates": {
+      "default": "model-packs/template/profiles/entity.yaml"
+    },
+    "slm_weight_overrides": {
+      "turn_interpretation": "low"
+    },
+    "module_map": {
+      "domain/tmpl/example-module/v1": {
+        "module_path": "model-packs/template/modules/example-module"
+      }
+    },
+    "domain_roles": {
+      "domain_authority": {
+        "tier": "admin",
+        "label": "Domain Authority"
+      },
+      "supervisor": {
+        "tier": "operator",
+        "label": "Supervisor",
+        "may_assign": [
+          "member"
+        ]
+      },
+      "member": {
+        "tier": "user",
+        "label": "Member"
+      },
+      "observer": {
+        "tier": "guest",
+        "label": "Observer"
+      }
+    },
+    "access_control": {
+      "required_role": "user",
+      "min_tier": "user"
+    },
+    "turn_input_schema": {
+      "on_track": {
+        "type": "bool",
+        "default": true,
+        "description": "Whether the entity's response is on-task."
+      },
+      "response_latency_sec": {
+        "type": "float",
+        "minimum": 0.0,
+        "default": 5.0,
+        "description": "Seconds between prompt display and entity response."
+      },
+      "off_task_ratio": {
+        "type": "float",
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "default": 0.0,
+        "description": "Fraction of message content that is off-topic."
+      }
+    },
+    "action_prompt_type_map": {
+      "request_more_detail": "more_detail_request"
+    },
+    "deterministic_templates": {
+      "task_presentation": "Proceed with {task_id}.",
+      "more_detail_request": "Please provide more detail for {task_id}.",
+      "default": "Continue with {task_id}."
+    }
+  },
+  "adapters": {
+    "state_builder": {
+      "module_path": "model-packs/template/controllers/runtime_adapters.py",
+      "callable": "build_initial_state"
+    },
+    "domain_step": {
+      "module_path": "model-packs/template/controllers/runtime_adapters.py",
+      "callable": "domain_step"
+    },
+    "turn_interpreter": {
+      "module_path": "model-packs/template/controllers/runtime_adapters.py",
+      "callable": "interpret_turn_input"
+    }
+  }
+}

@@ -59,7 +59,7 @@ Each probe returns a `dict | None`.  When a probe returns `None` (unavailable
 or errored), its configured weight is **redistributed** proportionally among
 the remaining probes so that the total weight stays at 1.0.
 
-Default weights (configurable in `cfg/system-runtime-config.yaml`):
+Default weights (configurable in `model-packs/system/cfg/runtime-config.json`):
 
 ```yaml
 probe_weights:
@@ -133,8 +133,8 @@ tasks are skipped with a warning.
 
 ## CONFIGURATION
 
-All daemon settings live in `cfg/system-runtime-config.yaml` under the
-`daemon:` key.  Set `enabled: false` to disable the daemon entirely (the poll
+All daemon settings live in `model-packs/system/cfg/runtime-config.json` under
+the `daemon` key. Set `"enabled": false` to disable the daemon entirely (the poll
 loop is never created).
 
 | Key | Type | Default | Description |
@@ -183,7 +183,7 @@ loop is never created).
 - `src/lumina/systools/hw_loop_latency.py` — Event-loop latency probe
 - `src/lumina/systools/hw_http_queue.py` — In-flight HTTP counter
 - `src/lumina/systools/hw_gpu.py` — GPU VRAM probe (stub)
-- `cfg/system-runtime-config.yaml` — Daemon configuration
+- `model-packs/system/cfg/runtime-config.json` — Daemon configuration
 
 ---
 

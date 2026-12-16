@@ -8,8 +8,9 @@ from pathlib import Path
 from typing import Any, Callable
 
 from lumina.api.admin_context import AdminOperationContext
+from lumina.api import config as _cfg
+from lumina.core.config_contracts import SYSTEM_RUNTIME_CONFIG, load_runtime_config
 from lumina.core.domain_registry import DomainNotFoundError
-from lumina.core.yaml_loader import load_yaml
 
 
 async def execute(
@@ -115,9 +116,7 @@ async def execute(
         try:
             entry = ctx.domain_registry._domains.get(resolved, {})
             cfg_path = Path(ctx.domain_registry._repo_root) / entry.get("runtime_config_path", "")
-            raw = load_yaml(str(cfg_path))
-            runtime_block = raw.get("runtime") or raw
-            domain_dp_path = runtime_block.get("domain_physics_path", "")
+            domain_dp_path = load_runtime_config(cfg_path)["runtime"]["domain_physics_path"]
             if domain_dp_path:
                 dp_full = Path(ctx.domain_registry._repo_root) / domain_dp_path
                 domain_pack_physics = dp_full.parent.parent.parent / "domain-physics.json"
@@ -126,7 +125,7 @@ async def execute(
                     if roles:
                         domain_roles["_domain"] = {"roles": roles}
         except Exception:
-            ctx.log.debug("Could not read domain-level physics for %s", resolved)
+            ctx.log.warning("Could not read domain-level physics for %s", resolved, exc_info=True)
 
         # Then: collect from per-module physics files
         modules = ctx.domain_registry.list_modules_for_domain(resolved)
@@ -302,11 +301,8 @@ async def execute(
         if _daemon_mod._daemon is not None and _daemon_mod._daemon._task_priority:
             task_list = list(_daemon_mod._daemon._task_priority)
         else:
-            try:
-                rt = load_yaml(Path("model-packs/system/cfg/runtime-config.yaml"))
-                task_list = rt.get("daemon", {}).get("task_priority", [])
-            except Exception:
-                pass
+            rt = load_runtime_config(_cfg._REPO_ROOT / SYSTEM_RUNTIME_CONFIG)
+            task_list = rt.get("daemon", {}).get("task_priority", [])
         return {
             "operation": operation,
             "tasks": task_list,

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "domain-registry-schema-v1.json",
   "schema_version": "1.0.0",
-  "last_updated": "2026-03-20",
+  "last_updated": "2026-12-12",
   "title": "Lumina Domain Registry",
   "description": "Maps domain identifiers to their runtime configuration paths for multi-domain deployments.",
   "type": "object",
@@ -10,25 +10,30 @@
     "domains"
   ],
   "properties": {
+    "$schema": { "type": "string" },
     "unauthenticated_domain": {
       "type": "string",
+      "minLength": 1,
       "description": "Domain ID for unauthenticated (anonymous) sessions. When absent, falls back to default_domain. Must reference a key in 'domains'. Set to a welcome or landing domain pack to give guests a distinct entry point."
     },
     "default_domain": {
       "type": "string",
+      "minLength": 1,
       "description": "Domain ID used as fallback for authenticated users when no role_default matches and NLP routing finds no confident match. Must reference a key in 'domains'."
     },
     "role_defaults": {
       "type": "object",
       "description": "Optional mapping of role name to domain_id. When NLP routing finds no confident match, authenticated users whose role appears here are routed to the specified domain instead of default_domain. Values must reference keys in 'domains'.",
       "additionalProperties": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1
       }
     },
     "domains": {
       "type": "object",
       "description": "Mapping of domain_id to domain entry.",
       "minProperties": 1,
+      "propertyNames": { "minLength": 1 },
       "additionalProperties": {
         "type": "object",
         "required": [
@@ -37,7 +42,8 @@
         "properties": {
           "runtime_config_path": {
             "type": "string",
-            "description": "Repo-relative path to the domain's runtime-config.yaml."
+            "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+\\.json$",
+            "description": "Repository-relative path to the domain's JSON runtime configuration."
           },
           "label": {
             "type": "string",
@@ -49,7 +55,8 @@
           },
           "module_prefix": {
             "type": "string",
-            "description": "Short identifier that appears as the second path segment in module IDs (e.g. 'edu' in 'domain/edu/algebra-level-1/v1'). Used to infer the domain for admin users from their governed_modules JWT claim."
+            "minLength": 1,
+            "description": "Second segment of a module ID (for example, 'tmpl' in 'domain/tmpl/example-module/v1'). Used to resolve governed_modules claims."
           },
           "keywords": {
             "type": "array",

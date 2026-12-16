@@ -49,9 +49,7 @@ extend it with structures such as:
 ```text
 model-packs/<pack>/
 ├── pack.json   (validated by standards/pack-manifest-schema-v1.json)
-├── cfg/
-│   ├── runtime-config.yaml
-│   └── domain-registry.yaml
+├── cfg/runtime-config.json  (validated by standards/runtime-config-schema-v1.json)
 ├── modules/<module>/
 │   ├── domain-physics.json
 │   └── module-config.json
@@ -63,7 +61,9 @@ model-packs/<pack>/
 
 This is a guide, not a requirement that every pack contain every directory.
 The framework discovers supported hooks and configuration through declared
-contracts rather than assuming a fixed vertical's file names.
+contracts rather than assuming a fixed vertical's file names. The deployment's
+domain registry, not each pack, lists the runtime configuration for each
+registered domain.
 
 ## Capability boundary
 

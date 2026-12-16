@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://projectlumina.org/standards/runtime-config-schema-v1.json",
+  "schema_version": "1.0.0",
+  "last_updated": "2026-12-12",
+  "title": "Lumina Runtime Configuration",
+  "description": "Pack runtime resources and adapter bindings. Pack-owned evidence, task and UI payloads retain their own contracts.",
+  "type": "object",
+  "required": ["runtime", "adapters"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "domain_system_prompt_path", "turn_interpretation_prompt_path",
+        "domain_physics_path", "subject_profile_path"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "global_system_prompt_path": { "$ref": "#/$defs/repository_path" },
+        "domain_system_prompt_path": { "$ref": "#/$defs/repository_path" },
+        "turn_interpretation_prompt_path": { "$ref": "#/$defs/repository_path" },
+        "multi_task_interpretation_prompt_path": { "$ref": "#/$defs/repository_path" },
+        "domain_physics_path": { "$ref": "#/$defs/repository_path" },
+        "subject_profile_path": { "$ref": "#/$defs/repository_path" },
+        "command_translator_prompt_path": { "$ref": "#/$defs/repository_path" },
+        "admin_operations_schema_path": { "$ref": "#/$defs/repository_path" },
+        "base_profile_path": { "$ref": "#/$defs/repository_path" },
+        "domain_profile_extension_path": { "$ref": "#/$defs/repository_path" },
+        "profile_templates": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/repository_path" }
+        },
+        "additional_specs": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/repository_path" },
+              {
+                "type": "object",
+                "required": ["path"],
+                "properties": { "path": { "$ref": "#/$defs/repository_path" } }
+              }
+            ]
+          }
+        },
+        "domain_roles": { "type": "object" },
+        "access_control": { "type": "object" },
+        "default_task_spec": { "type": "object" },
+        "domain_step_params": { "type": "object" },
+        "turn_input_defaults": { "type": "object" },
+        "turn_input_schema": { "type": "object" },
+        "local_only": { "type": "boolean" },
+        "deterministic_templates": { "$ref": "#/$defs/string_map" },
+        "action_prompt_type_map": { "$ref": "#/$defs/string_map" },
+        "slm_weight_overrides": { "$ref": "#/$defs/string_map" },
+        "role_to_default_module": { "$ref": "#/$defs/string_map" },
+        "module_map": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/module_override" }
+        },
+        "tool_call_policies": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["tool_id"],
+              "properties": {
+                "tool_id": { "$ref": "#/$defs/nonblank" },
+                "payload": { "type": "object" }
+              }
+            }
+          }
+        },
+        "pre_turn_checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": { "$ref": "#/$defs/nonblank" },
+              "enabled": { "type": "boolean" }
+            }
+          }
+        },
+        "ui_manifest": { "type": "object" }
+      }
+    },
+    "adapters": {
+      "$ref": "#/$defs/adapter_bindings",
+      "required": ["state_builder", "domain_step", "turn_interpreter"]
+    },
+    "operation_handlers": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/binding",
+        "properties": {
+          "min_role": { "$ref": "#/$defs/nonblank" },
+          "hitl_exempt": { "type": "boolean" }
+        },
+        "unevaluatedProperties": false
+      }
+    },
+    "daemon": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "poll_interval_sec": { "type": "number", "exclusiveMinimum": 0 },
+        "poll_interval_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "idle_threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+        "busy_threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+        "idle_sustain_seconds": { "type": "number", "minimum": 0 },
+        "grace_period_seconds": { "type": "number", "minimum": 0 },
+        "telemetry_window_depth": { "type": "integer", "minimum": 1 },
+        "probe_weights": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
+        "task_priority": { "type": "array", "items": { "$ref": "#/$defs/nonblank" } },
+        "tasks": { "type": "array", "items": { "$ref": "#/$defs/nonblank" } },
+        "max_duration_minutes": { "type": "integer", "minimum": 1 },
+        "schedule": { "$ref": "#/$defs/nonblank" }
+      }
+    },
+    "blackbox": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "buffer_size": { "type": "integer", "minimum": 1 },
+        "output_dir": { "$ref": "#/$defs/repository_path" },
+        "max_files": { "type": "integer", "minimum": 1 },
+        "include_trace_events": { "type": "boolean" }
+      }
+    },
+    "ui_manifest": { "type": "object" },
+    "ui": { "type": "object" }
+  },
+  "$defs": {
+    "nonblank": { "type": "string", "pattern": "\\S" },
+    "repository_path": {
+      "type": "string",
+      "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).*\\S.*$"
+    },
+    "string_map": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/nonblank" },
+      "additionalProperties": { "$ref": "#/$defs/nonblank" }
+    },
+    "binding": {
+      "type": "object",
+      "required": ["module_path", "callable"],
+      "properties": {
+        "module_path": { "$ref": "#/$defs/repository_path" },
+        "callable": { "$ref": "#/$defs/nonblank" }
+      }
+    },
+    "adapter": {
+      "$ref": "#/$defs/binding",
+      "unevaluatedProperties": false
+    },
+    "api_route": {
+      "$ref": "#/$defs/binding",
+      "required": ["path"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^/\\S+$" },
+        "method": { "type": "string", "pattern": "^[A-Za-z]+$" },
+        "roles": { "type": "array", "items": { "$ref": "#/$defs/nonblank" } },
+        "request_body": { "type": "object" },
+        "commit_guard": { "type": "boolean" }
+      },
+      "unevaluatedProperties": false
+    },
+    "adapter_bindings": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/adapter" },
+      "properties": {
+        "tools": { "type": "object", "additionalProperties": { "$ref": "#/$defs/adapter" } },
+        "api_routes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/api_route" } }
+      }
+    },
+    "module_override": {
+      "type": "object",
+      "anyOf": [{ "required": ["module_path"] }, { "required": ["domain_physics_path"] }],
+      "additionalProperties": false,
+      "properties": {
+        "module_path": { "$ref": "#/$defs/repository_path" },
+        "domain_physics_path": { "$ref": "#/$defs/repository_path" },
+        "domain_system_prompt_path": { "$ref": "#/$defs/repository_path" },
+        "turn_interpretation_prompt_path": { "$ref": "#/$defs/repository_path" },
+        "multi_task_interpretation_prompt_path": { "$ref": "#/$defs/repository_path" },
+        "initial_module_state": { "type": "object" },
+        "default_task_spec": { "type": "object" },
+        "domain_step_params": { "type": "object" },
+        "turn_input_defaults": { "type": "object" },
+        "turn_input_schema": { "type": "object" },
+        "adapters": { "$ref": "#/$defs/adapter_bindings" },
+        "local_only": { "type": "boolean" },
+        "ui_overrides": { "type": "object" }
+      }
+    }
+  }
+}

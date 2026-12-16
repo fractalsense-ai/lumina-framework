@@ -3,7 +3,7 @@
 Normalises SLM-produced command dicts so they match admin-command-schemas.
 Domain-specific normalization (role alias mapping, intended_domain_role
 inference) is delegated to ``slm_normalizer`` adapter hooks declared in
-each domain pack's runtime-config.yaml.
+each domain pack's runtime-config.json.
 """
 
 from __future__ import annotations
@@ -73,7 +73,7 @@ def _normalize_slm_command(parsed_command: dict[str, Any], original_instruction:
 
     Domain-specific normalization (role alias mapping, intended_domain_role
     inference) is delegated to ``slm_normalizer`` adapter hooks declared in
-    each domain pack's runtime-config.yaml.
+    each domain pack's runtime-config.json.
     """
     cmd = {k: v for k, v in parsed_command.items()}  # shallow copy
     _raw_params = cmd.get("params")

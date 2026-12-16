@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from lumina.api import config as _cfg
-from lumina.core.yaml_loader import load_yaml
+from lumina.core.config_contracts import ConfigContractError, load_runtime_config
 
 log = logging.getLogger("lumina-api")
 
@@ -177,9 +177,7 @@ def _get_domain_role_aliases() -> dict[str, str]:
             try:
                 _entry = _cfg.DOMAIN_REGISTRY._domains.get(dom_id, {})
                 _cfg_path = Path(_cfg.DOMAIN_REGISTRY._repo_root) / _entry.get("runtime_config_path", "")
-                _raw = load_yaml(str(_cfg_path))
-                _rt = _raw.get("runtime") or _raw
-                _default_dp = _rt.get("domain_physics_path", "")
+                _default_dp = load_runtime_config(_cfg_path)["runtime"]["domain_physics_path"]
                 if _default_dp:
                     _dp_full = Path(_cfg.DOMAIN_REGISTRY._repo_root) / _default_dp
                     _pack_physics = _dp_full.parent.parent.parent / "domain-physics.json"
@@ -190,8 +188,10 @@ def _get_domain_role_aliases() -> dict[str, str]:
                                 aliases[role["role_id"]] = role.get(
                                     "maps_to_system_role", "user"
                                 )
-            except Exception:
-                pass
+            except ConfigContractError as exc:
+                log.warning("Could not read runtime config for %s: %s", dom_id, exc)
+            except (OSError, ValueError):
+                log.warning("Could not read pack physics for %s", dom_id, exc_info=True)
             modules = _cfg.DOMAIN_REGISTRY.list_modules_for_domain(dom_id)
             for mod in modules:
                 dp_path = mod.get("domain_physics_path", "")
@@ -232,9 +232,7 @@ def _get_domain_role_level(domain_id: str, role_id: str) -> int | None:
     try:
         _entry = _cfg.DOMAIN_REGISTRY._domains.get(resolved, {})
         _cfg_path = Path(_cfg.DOMAIN_REGISTRY._repo_root) / _entry.get("runtime_config_path", "")
-        _raw = load_yaml(str(_cfg_path))
-        _rt = _raw.get("runtime") or _raw
-        _default_dp = _rt.get("domain_physics_path", "")
+        _default_dp = load_runtime_config(_cfg_path)["runtime"]["domain_physics_path"]
         if _default_dp:
             _dp_full = Path(_cfg.DOMAIN_REGISTRY._repo_root) / _default_dp
             _pack_physics = _dp_full.parent.parent.parent / "domain-physics.json"
@@ -245,8 +243,10 @@ def _get_domain_role_level(domain_id: str, role_id: str) -> int | None:
                         lvl = role.get("hierarchy_level")
                         if lvl is not None:
                             return int(lvl)
-    except Exception:
-        pass
+    except ConfigContractError as exc:
+        log.warning("Could not read runtime config for %s: %s", resolved, exc)
+    except (OSError, ValueError):
+        log.warning("Could not read pack physics for %s", resolved, exc_info=True)
     for mod in _cfg.DOMAIN_REGISTRY.list_modules_for_domain(resolved):
         dp_path = mod.get("domain_physics_path", "")
         if not dp_path:
@@ -265,7 +265,7 @@ def _get_domain_role_level(domain_id: str, role_id: str) -> int | None:
 
 
 # ── Domain Operation Handler Registry ─────────────────────────
-# Domain packs can declare operation_handlers in their runtime-config.yaml.
+# Domain packs can declare operation_handlers in their runtime-config.json.
 # Each entry maps an operation name to a handler module/callable plus
 # metadata (hitl_exempt, min_role).  These are loaded once and cached.
 #
@@ -276,7 +276,7 @@ _domain_handler_cache_registry_id: int | None = None
 
 
 def _load_domain_operation_handlers() -> dict[str, dict[str, Any]]:
-    """Scan all domains for ``operation_handlers`` in runtime-config.yaml.
+    """Scan all domains for ``operation_handlers`` in runtime-config.json.
 
     Returns ``{operation_name: {"callable": fn, "hitl_exempt": bool, "min_role": str}}``.
     """
@@ -305,8 +305,9 @@ def _load_domain_operation_handlers() -> dict[str, dict[str, Any]]:
         if not cfg_path:
             continue
         try:
-            cfg_data = load_yaml(Path(repo_root / cfg_path))
-        except Exception:
+            cfg_data = load_runtime_config(repo_root / cfg_path)
+        except ConfigContractError as exc:
+            log.warning("Skipping handlers for %s: %s", dom_id, exc)
             continue
         op_handlers = cfg_data.get("operation_handlers")
         if not isinstance(op_handlers, dict):

@@ -15,7 +15,9 @@ Regression context:
 from __future__ import annotations
 
 import ast
+import json
 import pathlib
+from unittest.mock import Mock
 
 import pytest
 
@@ -223,108 +225,40 @@ def test_load_yaml_block_mapping_list_get_templates(tmp_path: pathlib.Path) -> N
 
 
 @pytest.mark.unit
-def test_ui_config_auto_discovery(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """ui-config.yaml in the same directory as runtime-config.yaml is
-    merged into cfg before the loader processes ui_manifest / ui keys."""
+@pytest.mark.parametrize("inline", [False, True])
+def test_json_runtime_preserves_yaml_ui_merge(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, inline: bool,
+) -> None:
     from lumina.core import runtime_loader as _rl
 
-    # Write a minimal runtime-config.yaml WITHOUT ui_manifest or ui.
-    cfg_dir = tmp_path / "cfg"
-    cfg_dir.mkdir()
-    (cfg_dir / "runtime-config.yaml").write_text(
-        "runtime:\n"
-        "  domain_system_prompt_path: p.md\n"
-        "  turn_interpretation_prompt_path: t.md\n"
-        "  domain_physics_path: dp.json\n"
-        "  subject_profile_path: sp.yaml\n"
-        "  default_task_spec:\n"
-        "    task_id: t1\n"
-        "adapters:\n"
-        "  state_builder: {module_path: m.py, callable: f}\n"
-        "  domain_step: {module_path: m.py, callable: f}\n"
-        "  turn_interpreter: {module_path: m.py, callable: f}\n",
+    config = {
+        "runtime": {
+            "global_system_prompt_path": "prompt.md",
+            "domain_system_prompt_path": "prompt.md",
+            "turn_interpretation_prompt_path": "prompt.md",
+            "domain_physics_path": "dp.json",
+            "subject_profile_path": "sp.yaml",
+        },
+        "adapters": {
+            name: {"module_path": "m.py", "callable": "f"}
+            for name in ("state_builder", "domain_step", "turn_interpreter")
+        },
+    }
+    if inline:
+        config["ui_manifest"] = {"title": "Inline"}
+    (tmp_path / "runtime-config.json").write_text(json.dumps(config), encoding="utf-8")
+    (tmp_path / "prompt.md").write_text("Fixture prompt", encoding="utf-8")
+    (tmp_path / "dp.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "sp.yaml").write_text("{}", encoding="utf-8")
+    (tmp_path / "ui-config.yaml").write_text(
+        "ui_manifest:\n  title: From UI Config\nui:\n  plugin_bundle: test/plugin.js\n",
         encoding="utf-8",
     )
+    monkeypatch.setattr(_rl, "_load_callable", Mock())
 
-    # Write ui-config.yaml with ui_manifest and ui keys.
-    (cfg_dir / "ui-config.yaml").write_text(
-        "ui_manifest:\n"
-        "  title: From UI Config\n"
-        "  subtitle: Test\n"
-        "ui:\n"
-        "  plugin_bundle: test/plugin.js\n",
-        encoding="utf-8",
-    )
-
-    # Intercept load_yaml to capture the cfg dict after merge but before
-    # the rest of load_runtime_context tries to read prompt files.
-    merged_cfg: dict = {}
-
-    original_validate = _rl._validate_runtime_config
-
-    def capture_validate(repo_root, cfg, cfg_path):
-        merged_cfg.update(cfg)
-        return original_validate(repo_root, cfg, cfg_path)
-
-    monkeypatch.setattr(_rl, "_validate_runtime_config", capture_validate)
-
-    # Call will raise because prompt files don't exist — that's fine;
-    # we only care about the merged cfg dict.
-    try:
-        _rl.load_runtime_context(tmp_path, "cfg/runtime-config.yaml")
-    except (RuntimeError, FileNotFoundError, OSError):
-        pass
-
-    assert merged_cfg.get("ui_manifest") == {"title": "From UI Config", "subtitle": "Test"}
-    assert merged_cfg.get("ui") == {"plugin_bundle": "test/plugin.js"}
-
-
-@pytest.mark.unit
-def test_ui_config_inline_takes_precedence(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Inline ui_manifest in runtime-config.yaml takes precedence over
-    ui-config.yaml (backward compatible)."""
-    from lumina.core import runtime_loader as _rl
-
-    cfg_dir = tmp_path / "cfg"
-    cfg_dir.mkdir()
-    (cfg_dir / "runtime-config.yaml").write_text(
-        "runtime:\n"
-        "  domain_system_prompt_path: p.md\n"
-        "  turn_interpretation_prompt_path: t.md\n"
-        "  domain_physics_path: dp.json\n"
-        "  subject_profile_path: sp.yaml\n"
-        "  default_task_spec:\n"
-        "    task_id: t1\n"
-        "adapters:\n"
-        "  state_builder: {module_path: m.py, callable: f}\n"
-        "  domain_step: {module_path: m.py, callable: f}\n"
-        "  turn_interpreter: {module_path: m.py, callable: f}\n"
-        "ui_manifest:\n"
-        "  title: Inline Wins\n",
-        encoding="utf-8",
-    )
-
-    (cfg_dir / "ui-config.yaml").write_text(
-        "ui_manifest:\n"
-        "  title: Should Be Ignored\n",
-        encoding="utf-8",
-    )
-
-    merged_cfg: dict = {}
-    original_validate = _rl._validate_runtime_config
-
-    def capture_validate(repo_root, cfg, cfg_path):
-        merged_cfg.update(cfg)
-        return original_validate(repo_root, cfg, cfg_path)
-
-    monkeypatch.setattr(_rl, "_validate_runtime_config", capture_validate)
-
-    try:
-        _rl.load_runtime_context(tmp_path, "cfg/runtime-config.yaml")
-    except (RuntimeError, FileNotFoundError, OSError):
-        pass
-
-    assert merged_cfg["ui_manifest"]["title"] == "Inline Wins"
+    runtime = _rl.load_runtime_context(tmp_path, "runtime-config.json")
+    assert runtime["ui_manifest"] == {"title": "Inline" if inline else "From UI Config"}
+    assert runtime["ui_plugin"] == {"plugin_bundle": "test/plugin.js"}
 
 
 # ─────────────────────────────────────────────────────────────

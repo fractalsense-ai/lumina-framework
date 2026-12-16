@@ -21,7 +21,7 @@ import pytest
 from lumina.core.domain_registry import DomainNotFoundError, DomainRegistry
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
-_FIXTURE_REGISTRY = "tests/fixtures/multi-domain-registry.yaml"
+_FIXTURE_REGISTRY = "tests/fixtures/multi-domain-registry.json"
 _TMPL_MODULE = "domain/tmpl/example-module/v1"
 
 
@@ -51,11 +51,10 @@ _ACME_ROLES = [
 @pytest.fixture
 def acme_registry(tmp_path: Path) -> DomainRegistry:
     """Inline single-domain registry whose module declares a domain_roles block."""
-    import yaml
-    from lumina.core.yaml_loader import load_yaml
+    from lumina.core.config_contracts import load_runtime_config
 
     physics_rel = "acme/modules/widgets/domain-physics.json"
-    cfg_rel = "acme/cfg/runtime-config.yaml"
+    cfg_rel = "acme/cfg/runtime-config.json"
     (tmp_path / physics_rel).parent.mkdir(parents=True)
     (tmp_path / physics_rel).write_text(
         json.dumps({"id": _ACME_MODULE, "domain_roles": {"roles": _ACME_ROLES}}),
@@ -63,16 +62,23 @@ def acme_registry(tmp_path: Path) -> DomainRegistry:
     )
     (tmp_path / cfg_rel).parent.mkdir(parents=True)
     (tmp_path / cfg_rel).write_text(
-        yaml.safe_dump({
+        json.dumps({
             "runtime": {
                 "domain_physics_path": physics_rel,
+                "domain_system_prompt_path": "acme/persona.md",
+                "turn_interpretation_prompt_path": "acme/interpretation.md",
+                "subject_profile_path": "acme/profile.yaml",
                 "module_map": {_ACME_MODULE: {"domain_physics_path": physics_rel}},
+            },
+            "adapters": {
+                name: {"module_path": "acme/adapter.py", "callable": name}
+                for name in ("state_builder", "domain_step", "turn_interpreter")
             },
         }),
         encoding="utf-8",
     )
-    (tmp_path / "registry.yaml").write_text(
-        yaml.safe_dump({
+    (tmp_path / "registry.json").write_text(
+        json.dumps({
             "default_domain": "acme",
             "domains": {"acme": {"runtime_config_path": cfg_rel, "module_prefix": "acme"}},
         }),
@@ -80,11 +86,11 @@ def acme_registry(tmp_path: Path) -> DomainRegistry:
     )
 
     def _load_ctx(repo_root: Path, runtime_config_path: str) -> dict:
-        return load_yaml(str(repo_root / runtime_config_path))["runtime"]
+        return load_runtime_config(repo_root / runtime_config_path)["runtime"]
 
     return DomainRegistry(
         repo_root=tmp_path,
-        registry_path="registry.yaml",
+        registry_path="registry.json",
         load_runtime_context_fn=_load_ctx,
     )
 
@@ -269,7 +275,7 @@ def test_command_interpreter_spec_mentions_dynamic_discovery() -> None:
 _GOVERNANCE_FILES = [
     "model-packs/system/modules/system-core/domain-physics.json",
     "model-packs/system/prompts/domain-persona-v1.md",
-    "model-packs/system/cfg/runtime-config.yaml",
+    "model-packs/system/cfg/runtime-config.json",
     "model-packs/system/cfg/admin-operations.yaml",
 ]
 

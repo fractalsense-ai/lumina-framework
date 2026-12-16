@@ -62,22 +62,27 @@ def test_runtime_loader_loads_pack_declared_nlp_context_hook(tmp_path: Path) -> 
         "    return {'enriched': input_text, 'option': options['feature']}\n",
         encoding="utf-8",
     )
-    (tmp_path / "runtime.yaml").write_text(
-        "runtime:\n"
-        "  global_system_prompt_path: global.md\n"
-        "  domain_system_prompt_path: domain.md\n"
-        "  turn_interpretation_prompt_path: turn.md\n"
-        "  domain_physics_path: physics.json\n"
-        "  subject_profile_path: profile.yaml\n"
-        "adapters:\n"
-        "  state_builder: {module_path: adapter.py, callable: build}\n"
-        "  domain_step: {module_path: adapter.py, callable: step}\n"
-        "  turn_interpreter: {module_path: adapter.py, callable: interpret}\n"
-        "  nlp_context_enricher: {module_path: adapter.py, callable: enrich}\n",
+    (tmp_path / "runtime.json").write_text(
+        json.dumps({
+            "runtime": {
+                "global_system_prompt_path": "global.md",
+                "domain_system_prompt_path": "domain.md",
+                "turn_interpretation_prompt_path": "turn.md",
+                "domain_physics_path": "physics.json",
+                "subject_profile_path": "profile.yaml",
+            },
+            "adapters": {
+                key: {"module_path": "adapter.py", "callable": name}
+                for key, name in {
+                    "state_builder": "build", "domain_step": "step",
+                    "turn_interpreter": "interpret", "nlp_context_enricher": "enrich",
+                }.items()
+            },
+        }),
         encoding="utf-8",
     )
 
-    runtime = load_runtime_context(tmp_path, "runtime.yaml")
+    runtime = load_runtime_context(tmp_path, "runtime.json")
     assert runtime["nlp_context_enricher_fn"]("hello", {"feature": "x"}, {}) == {
         "enriched": "hello",
         "option": "x",

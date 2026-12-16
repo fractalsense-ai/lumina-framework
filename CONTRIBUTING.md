@@ -24,7 +24,7 @@ The core orchestrator (`lumina-api-server.py`, `dsa-orchestrator.py`) is **100% 
 All modeled-system-specific behavior lives here. If you are adding a new use case, you are authoring a model-pack.
 
 * You must define the rules of reality in a `domain-physics.json` file.
-* You must provide a complete `runtime-config.yaml` to map actions to your specific Python tool adapters.
+* You must provide a complete `runtime-config.json` to map actions to your specific Python tool adapters.
 * **Fractal Authority:** Your model-pack must clearly define its governance levels (Macro → Meso → Micro → Target).
 * **Runtime Adapter:** You must implement `controllers/runtime_adapters.py` with an `interpret_turn_input` function. All domain-specific signal computation — including engine contract fields like `problem_solved` and `problem_status` — must be computed here. These fields must never be hardcoded or evaluated inside `src/lumina/`. See [`docs/7-concepts/domain-adapter-pattern.md`](docs/7-concepts/domain-adapter-pattern.md) for the complete authoring pattern, engine contract field catalogue, and examples covering both single-step and multi-step task domains (e.g., a 15-step procedural task produces `problem_status = "step_N_of_15_complete"` on each turn and sets `problem_solved = True` on the final step).
 
@@ -36,12 +36,12 @@ All modeled-system-specific behavior lives here. If you are adding a new use cas
 
 We welcome new reference implementations for different systems. To submit a new model-pack, your PR must include:
 
-1. **`runtime-config.yaml`:** The ownership surface mapping actions to tools.
+1. **`runtime-config.json`:** The ownership surface mapping actions to tools.
 2. **Prompts:** A `domain-system-override.md` and `turn-interpretation.md`.
 3. **Schemas:** JSON schemas defining the compressed state and subject profile.
 4. **Tool Adapters:** Python functions that deterministically verify the LLM's proposals.
 5. **Pre-integration Scenarios:** A standalone script or set of JSON payloads proving your domain rules work under stress.
-6. **API route contracts (if applicable):** When your domain declares HTTP endpoints via `adapters.api_routes` in `runtime-config.yaml`, include the handler module (`controllers/api_handlers.py`), the YAML route declarations, and tests proving auth/role enforcement. Handlers must receive injected dependencies only — **no direct imports from `lumina.api.*`**.  See [`docs/7-concepts/api-server-architecture.md`](docs/7-concepts/api-server-architecture.md) §G.
+6. **API route contracts (if applicable):** When your domain declares HTTP endpoints via `adapters.api_routes` in `runtime-config.json`, include the handler module (`controllers/api_handlers.py`), the JSON route declarations, and tests proving auth/role enforcement. Handlers must receive injected dependencies only — **no direct imports from `lumina.api.*`**.  See [`docs/7-concepts/api-server-architecture.md`](docs/7-concepts/api-server-architecture.md) §G.
 
 ### Modifying the Core Engine or System Log
 

@@ -64,8 +64,8 @@ model-packs/
 ├── system/
 │   ├── pack.json
 │   ├── cfg/
-│   │   ├── runtime-config.yaml  ← defaults, tool policies, deterministic templates
-│   │   ├── domain-registry.yaml ← registered packs (system-only by default)
+│   │   ├── runtime-config.json  ← defaults, tool policies, deterministic templates
+│   │   ├── domain-registry.json ← registered packs (system-only by default)
 │   │   ├── system-physics.yaml  (source — human-authored)
 │   │   └── system-physics.json  (derived — machine-authoritative)
 │   ├── controllers/            ← runtime adapter, NLP pre-interpreter, tool adapters
@@ -173,18 +173,23 @@ See [`docs/7-concepts/domain-adapter-pattern.md`](../docs/7-concepts/domain-adap
 ### 9. (Optional) Declare domain API routes
 
 If your domain needs HTTP endpoints beyond the core routes (telemetry submission, dashboard
-data, domain-specific queries), declare them in `cfg/runtime-config.yaml` under
+data, domain-specific queries), declare them in `cfg/runtime-config.json` under
 `adapters.api_routes` and implement handlers in `controllers/api_handlers.py`:
 
-```yaml
-adapters:
-  api_routes:
-    my_custom_endpoint:
-      path: /api/dashboard/{domain}/my-metric
-      method: GET
-      module_path: model-packs/{domain}/controllers/api_handlers.py
-      callable: dashboard_my_metric
-      roles: [root, admin]
+```json
+{
+  "adapters": {
+    "api_routes": {
+      "my_custom_endpoint": {
+        "path": "/api/dashboard/example/my-metric",
+        "method": "GET",
+        "module_path": "model-packs/example/controllers/api_handlers.py",
+        "callable": "dashboard_my_metric",
+        "roles": ["root", "admin"]
+      }
+    }
+  }
+}
 ```
 
 Handlers receive injected dependencies (`persistence`, `user_data`, `body`) and return
@@ -285,8 +290,11 @@ All model-packs in this directory must conform to:
 - [`../standards/lumina-core-v1.md`](../standards/lumina-core-v1.md) — Section 1
 - [`../standards/domain-physics-schema-v1.json`](../standards/domain-physics-schema-v1.json) — JSON Schema
 
-YAML authoring constraint:
-- The minimal `reference-implementations/yaml-loader.py` parser cannot reliably parse inline list mappings that mix nested keys on the same list item. Prefer explicit nested mapping blocks and plain string lists in `runtime-config.yaml` and `domain-physics.yaml`.
+Validate `cfg/runtime-config.json` against the
+[runtime configuration schema](../standards/runtime-config-schema-v1.json).
+For `domain-physics.yaml` source, prefer explicit nested mappings and plain
+string lists: the minimal `reference-implementations/yaml-loader.py` parser
+cannot reliably parse inline list mappings mixed with nested keys.
 
 Packs that fail validation are not usable.
 
