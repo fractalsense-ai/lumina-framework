@@ -55,7 +55,7 @@ def _make_ctx() -> AdminOperationContext:
             return_value={"record_id": "role-revoke-001"}
         ),
         canonical_sha256=MagicMock(return_value="abc123"),
-        resolve_user_profile_path=MagicMock(return_value="/tmp/profile.yaml"),
+        resolve_user_profile_path=MagicMock(return_value="/tmp/profile.json"),
         has_domain_capability=MagicMock(return_value=False),
         has_escalation_capability=MagicMock(return_value=False),
     )

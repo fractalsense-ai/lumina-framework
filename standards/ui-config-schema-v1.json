@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://projectlumina.org/standards/ui-config-schema-v1.json",
+  "schema_version": "1.0.0",
+  "last_updated": "2026-12-12",
+  "title": "Lumina Pack UI Configuration",
+  "description": "Pack presentation metadata. Roles and capabilities in layouts are not authorization grants.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "ui_manifest": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "domain_label": { "type": "string" },
+        "consent_heading": { "type": "string" },
+        "consent_text": { "type": "string" },
+        "consent_button_label": { "type": "string" },
+        "placeholder_text": { "type": "string" },
+        "input_placeholder": { "type": "string" },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "primary": { "type": "string" },
+            "accent": { "type": "string" },
+            "background": { "type": "string" }
+          }
+        },
+        "panels": { "type": "array", "items": { "$ref": "#/$defs/dashboard_panel" } },
+        "system_role_to_domain_role": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/identifier" }
+        },
+        "role_layouts": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/role_layout" }
+        }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "properties": {
+        "plugin_bundle": {
+          "type": "string",
+          "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).*\\S.*$"
+        },
+        "dashboard_tabs": { "type": "array", "items": { "$ref": "#/$defs/dashboard_tab" } },
+        "slash_commands": { "type": "array", "items": { "type": "object" } }
+      }
+    }
+  },
+  "$defs": {
+    "identifier": { "type": "string", "pattern": "\\S" },
+    "identifiers": { "type": "array", "items": { "$ref": "#/$defs/identifier" } },
+    "dashboard_tab": {
+      "type": "object",
+      "required": ["id", "label", "roles"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "label": { "type": "string" },
+        "roles": { "$ref": "#/$defs/identifiers" }
+      }
+    },
+    "dashboard_panel": {
+      "$ref": "#/$defs/dashboard_tab",
+      "required": ["endpoint", "type"],
+      "properties": {
+        "endpoint": { "type": "string", "pattern": "^/\\S+$" },
+        "type": { "enum": ["chart", "metric", "table"] }
+      }
+    },
+    "sidebar_panel": {
+      "type": "object",
+      "required": ["id", "label", "component"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "label": { "type": "string" },
+        "component": { "$ref": "#/$defs/identifier" },
+        "endpoint": { "type": "string", "pattern": "^/\\S+$" },
+        "data_source": { "$ref": "#/$defs/identifier" }
+      }
+    },
+    "role_layout": {
+      "type": "object",
+      "properties": {
+        "inherits": { "$ref": "#/$defs/identifier" },
+        "sidebar_panels": { "type": "array", "items": { "$ref": "#/$defs/sidebar_panel" } },
+        "capabilities": { "$ref": "#/$defs/identifiers" }
+      }
+    }
+  }
+}

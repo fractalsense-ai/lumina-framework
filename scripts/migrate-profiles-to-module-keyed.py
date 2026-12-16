@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Migrate flat user profiles to two-tier module-keyed format.
 
-Reads every user profile YAML under data/profiles/, adds a ``modules``
+Reads every user profile JSON under data/profiles/, adds a ``modules``
 key if missing, and (if a ``domain_id`` is present) copies the existing
 ``learning_state`` or ``session_state`` into ``modules[domain_id]`` so
 subsequent sessions use the module-keyed path.
@@ -18,23 +18,25 @@ import argparse
 import sys
 from pathlib import Path
 
-import yaml
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(_REPO_ROOT / "src"))
+
+from lumina.core.profile_config import load_profile_config, save_profile_config
 
 
 def migrate_profile(path: Path, *, dry_run: bool = False) -> bool:
     """Migrate a single profile file.  Returns True if modified."""
-    with open(path, "r", encoding="utf-8") as fh:
-        data = yaml.safe_load(fh)
-    if not isinstance(data, dict):
-        return False
+    data = load_profile_config(path)
 
     domain_id = data.get("domain_id") or data.get("subject_domain_id") or ""
     modules = data.get("modules")
+    modified = False
     if modules is None:
         data["modules"] = {}
         modules = data["modules"]
-
-    modified = False
+        modified = True
+    elif not isinstance(modules, dict):
+        raise ValueError(f"Expected modules to be an object in {path}")
 
     # Copy flat learning_state into modules[domain_id] if not already there
     if domain_id and domain_id not in modules:
@@ -53,13 +55,7 @@ def migrate_profile(path: Path, *, dry_run: bool = False) -> bool:
         modified = True
 
     if modified and not dry_run:
-        with open(path, "w", encoding="utf-8") as fh:
-            yaml.safe_dump(
-                data, fh,
-                default_flow_style=False,
-                sort_keys=False,
-                allow_unicode=True,
-            )
+        save_profile_config(path, data)
 
     return modified
 
@@ -76,7 +72,7 @@ def main() -> None:
 
     migrated = 0
     skipped = 0
-    for path in sorted(profiles_dir.rglob("*.yaml")):
+    for path in sorted(profiles_dir.rglob("*.json")):
         if migrate_profile(path, dry_run=args.dry_run):
             migrated += 1
             tag = "[DRY-RUN] " if args.dry_run else ""

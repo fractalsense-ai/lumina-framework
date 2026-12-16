@@ -14,6 +14,7 @@ from typing import Any
 from lumina.core.config_contracts import SYSTEM_DOMAIN_REGISTRY
 from lumina.core.domain_registry import DomainRegistry
 from lumina.core.runtime_loader import load_runtime_context
+from lumina.core.profile_config import load_profile_config, save_profile_config
 from lumina.persistence.adapter import PersistenceAdapter
 from lumina.persistence.filesystem import FilesystemPersistenceAdapter
 
@@ -119,10 +120,10 @@ _PROFILES_DIR = _REPO_ROOT / "data" / "profiles"
 
 
 def _resolve_user_profile_path(user_id: str, domain_key: str) -> Path:
-    """Return ``data/profiles/{user_id}/{domain_key}.yaml`` under the repo root."""
+    """Return ``data/profiles/{user_id}/{domain_key}.json`` under the repo root."""
     safe_uid = user_id.replace("/", "_").replace("\\", "_")
     safe_domain = domain_key.replace("/", "_").replace("\\", "_")
-    return _PROFILES_DIR / safe_uid / f"{safe_domain}.yaml"
+    return _PROFILES_DIR / safe_uid / f"{safe_domain}.json"
 
 
 # ── Default system-role → domain-role mapping ───────────────
@@ -161,13 +162,11 @@ def _assemble_profile(
     role_ext_path: str | None,
 ) -> dict[str, Any]:
     """Compose a profile dict by deep-merging Base → Domain → Role layers."""
-    import yaml
-
     profile: dict[str, Any] = {}
     for layer_path in (base_path, domain_ext_path, role_ext_path):
         if layer_path and Path(layer_path).is_file():
-            with open(layer_path, encoding="utf-8") as fh:
-                layer = yaml.safe_load(fh) or {}
+            layer = load_profile_config(Path(layer_path))
+            layer.pop("$schema", None)
             profile = _deep_merge(profile, layer)
     return profile
 
@@ -186,7 +185,7 @@ def _ensure_user_profile(
     When the runtime context provides hierarchical profile templates
     (``base_profile_path``, ``domain_profile_extension_path``,
     ``profile_templates``), the profile is assembled from three layers
-    (Base → Domain → Role).  Otherwise falls back to a flat copy of
+    (Base → Domain → Role). Otherwise it initializes from the flat
     *template_path* for backward compatibility.
 
     If the persistence backend supports key-based profiles, the assembled
@@ -199,13 +198,21 @@ def _ensure_user_profile(
     if existing is not None:
         # Ensure the filesystem copy also exists for path-based callers
         if not target.exists():
-            target.parent.mkdir(parents=True, exist_ok=True)
-            import yaml
-            with open(target, "w", encoding="utf-8") as fh:
-                yaml.safe_dump(existing, fh, default_flow_style=False, sort_keys=False, allow_unicode=True)
+            save_profile_config(target, existing)
         return str(target)
 
     if not target.exists():
+        legacy_targets = [target.with_suffix(".yaml")]
+        if domain_key == "default":
+            legacy_targets.append(_PROFILES_DIR / f"{target.parent.name}.yaml")
+        legacy_target = next((path for path in legacy_targets if path.is_file()), None)
+        if legacy_target is not None:
+            from lumina.core.profile_config import ProfileContractError
+
+            raise ProfileContractError(
+                f"Legacy YAML profile requires migration: {legacy_target}; "
+                "run scripts/migrate-profiles-to-json.py --apply"
+            )
         target.parent.mkdir(parents=True, exist_ok=True)
         rt = runtime or {}
         profile_templates = rt.get("profile_templates")
@@ -223,27 +230,22 @@ def _ensure_user_profile(
                 domain_ext_path=rt.get("domain_profile_extension_path"),
                 role_ext_path=role_ext_path,
             )
-            import yaml
-            with open(target, "w", encoding="utf-8") as fh:
-                yaml.safe_dump(profile, fh, default_flow_style=False, sort_keys=False, allow_unicode=True)
+            save_profile_config(target, profile)
             log.info(
                 "Assembled profile for user=%s domain=%s role=%s at %s",
                 user_id, domain_key, role_key, target,
             )
         else:
-            # Backward-compatible flat copy for domains without layered templates
-            import shutil
-            shutil.copy2(template_path, target)
+            # Backward-compatible flat template for domains without layered templates
+            profile = load_profile_config(Path(template_path))
+            profile.pop("$schema", None)
+            save_profile_config(target, profile)
             log.info("Initialised profile for user=%s domain=%s at %s", user_id, domain_key, target)
 
         # Persist into key-based store so DB backend has it
-        try:
-            from lumina.core.yaml_loader import load_yaml
-            fresh = load_yaml(str(target))
-            if isinstance(fresh, dict):
-                PERSISTENCE.save_profile(user_id, domain_key, fresh)
-        except Exception:
-            log.debug("Could not save new profile to key-based store for user=%s", user_id)
+        fresh = load_profile_config(target)
+        fresh.pop("$schema", None)
+        PERSISTENCE.save_profile(user_id, domain_key, fresh)
 
     return str(target)
 

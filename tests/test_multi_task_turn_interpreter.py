@@ -379,7 +379,7 @@ class TestRuntimeLoaderMultiTaskKeys:
                 "domain_system_prompt_path": "model-packs/template/prompts/domain-persona-v1.md",
                 "turn_interpretation_prompt_path": "model-packs/template/domain-lib/reference/turn-interpretation-spec-v1.md",
                 "domain_physics_path": "model-packs/template/modules/example-module/domain-physics.json",
-                "subject_profile_path": "model-packs/template/profiles/entity.yaml",
+                "subject_profile_path": "model-packs/template/profiles/entity.json",
             },
             "adapters": {
                 "state_builder": {
@@ -398,7 +398,7 @@ class TestRuntimeLoaderMultiTaskKeys:
             },
         }
 
-        with patch.object(runtime_loader, "load_yaml", return_value=_dummy_cfg):
+        with patch.object(runtime_loader, "load_runtime_config", return_value=_dummy_cfg):
             ctx = runtime_loader.load_runtime_context(REPO_ROOT, "model-packs/template/cfg/runtime-config.json")
 
         assert "multi_task_turn_interpreter_fn" in ctx

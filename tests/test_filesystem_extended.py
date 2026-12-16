@@ -1,4 +1,4 @@
-"""Extended tests for lumina.persistence.filesystem: YAML serializer, missing methods."""
+"""Extended tests for lumina.persistence.filesystem."""
 from __future__ import annotations
 
 import hashlib
@@ -8,12 +8,8 @@ from typing import Any
 
 import pytest
 
-from lumina.persistence.filesystem import (
-    FilesystemPersistenceAdapter,
-    _dump_yaml,
-    _yaml_lines,
-    _yaml_scalar,
-)
+from lumina.core.profile_config import ProfileContractError
+from lumina.persistence.filesystem import FilesystemPersistenceAdapter
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,162 +19,12 @@ def adapter(tmp_path: Path) -> FilesystemPersistenceAdapter:
     return FilesystemPersistenceAdapter(repo_root=REPO_ROOT, log_dir=tmp_path / "ctl")
 
 
-# ── _yaml_scalar ──────────────────────────────────────────────────────────────
-
-
-@pytest.mark.unit
-def test_yaml_scalar_none() -> None:
-    assert _yaml_scalar(None) == "null"
-
-
-@pytest.mark.unit
-def test_yaml_scalar_bool_true() -> None:
-    assert _yaml_scalar(True) == "true"
-
-
-@pytest.mark.unit
-def test_yaml_scalar_bool_false() -> None:
-    assert _yaml_scalar(False) == "false"
-
-
-@pytest.mark.unit
-def test_yaml_scalar_int() -> None:
-    assert _yaml_scalar(42) == "42"
-
-
-@pytest.mark.unit
-def test_yaml_scalar_float() -> None:
-    result = _yaml_scalar(3.14)
-    assert "3.14" in result
-
-
-@pytest.mark.unit
-def test_yaml_scalar_simple_string() -> None:
-    assert _yaml_scalar("hello") == "hello"
-
-
-@pytest.mark.unit
-def test_yaml_scalar_empty_string_quoted() -> None:
-    result = _yaml_scalar("")
-    assert result.startswith('"') or result == '""'
-
-
-@pytest.mark.unit
-def test_yaml_scalar_string_with_leading_colon() -> None:
-    result = _yaml_scalar(":value")
-    assert result.startswith('"')
-
-
-@pytest.mark.unit
-def test_yaml_scalar_reserved_word() -> None:
-    # "true" as string should be quoted
-    result = _yaml_scalar("true")
-    assert result.startswith('"')
-
-
-@pytest.mark.unit
-def test_yaml_scalar_string_with_newline() -> None:
-    result = _yaml_scalar("line1\nline2")
-    assert '"' in result
-
-
-@pytest.mark.unit
-def test_yaml_scalar_string_with_colon_space() -> None:
-    result = _yaml_scalar("key: value")
-    assert result.startswith('"')
-
-
-@pytest.mark.unit
-def test_yaml_scalar_string_leading_space() -> None:
-    result = _yaml_scalar("  leading")
-    assert result.startswith('"')
-
-
-# ── _yaml_lines ───────────────────────────────────────────────────────────────
-
-
-@pytest.mark.unit
-def test_yaml_lines_simple_dict() -> None:
-    lines = _yaml_lines({"name": "Alice", "age": 30}, 0)
-    assert any("name: Alice" in l for l in lines)
-    assert any("age: 30" in l for l in lines)
-
-
-@pytest.mark.unit
-def test_yaml_lines_empty_dict() -> None:
-    lines = _yaml_lines({}, 0)
-    assert lines == ["{}"]
-
-
-@pytest.mark.unit
-def test_yaml_lines_nested_dict() -> None:
-    lines = _yaml_lines({"outer": {"inner": "value"}}, 0)
-    assert any("outer:" in l for l in lines)
-    assert any("inner: value" in l for l in lines)
-
-
-@pytest.mark.unit
-def test_yaml_lines_dict_with_list() -> None:
-    lines = _yaml_lines({"items": ["a", "b"]}, 0)
-    assert any("items:" in l for l in lines)
-    assert any("- a" in l for l in lines)
-
-
-@pytest.mark.unit
-def test_yaml_lines_dict_with_empty_list() -> None:
-    lines = _yaml_lines({"items": []}, 0)
-    assert any("items: []" in l for l in lines)
-
-
-@pytest.mark.unit
-def test_yaml_lines_dict_with_empty_dict_value() -> None:
-    lines = _yaml_lines({"nested": {}}, 0)
-    assert any("nested: {}" in l for l in lines)
-
-
-@pytest.mark.unit
-def test_yaml_lines_list_of_dicts() -> None:
-    lines = _yaml_lines([{"key": "val1"}, {"key": "val2"}], 0)
-    assert any("key: val1" in l for l in lines)
-    assert any("key: val2" in l for l in lines)
-
-
-@pytest.mark.unit
-def test_yaml_lines_list_of_scalars() -> None:
-    lines = _yaml_lines(["a", "b", "c"], 0)
-    assert any("- a" in l for l in lines)
-
-
-@pytest.mark.unit
-def test_yaml_lines_scalar() -> None:
-    lines = _yaml_lines("hello", 0)
-    assert lines == ["hello"]
-
-
-# ── _dump_yaml ────────────────────────────────────────────────────────────────
-
-
-@pytest.mark.unit
-def test_dump_yaml_ends_with_newline() -> None:
-    result = _dump_yaml({"key": "value"})
-    assert result.endswith("\n")
-
-
-@pytest.mark.unit
-def test_dump_yaml_roundtrip() -> None:
-    data = {"name": "test", "count": 5, "active": True, "tags": ["a", "b"]}
-    yaml_str = _dump_yaml(data)
-    assert "name: test" in yaml_str
-    assert "count: 5" in yaml_str
-    assert "active: true" in yaml_str
-
-
 # ── save_subject_profile ──────────────────────────────────────────────────────
 
 
 @pytest.mark.unit
 def test_save_subject_profile_creates_file(adapter: FilesystemPersistenceAdapter, tmp_path: Path) -> None:
-    profile_path = str(tmp_path / "profiles" / "student.yaml")
+    profile_path = str(tmp_path / "profiles" / "student.json")
     data = {"student_id": "s1", "mastered": ["algebra"], "level": 3}
     adapter.save_subject_profile(profile_path, data)
     assert Path(profile_path).exists()
@@ -186,12 +32,38 @@ def test_save_subject_profile_creates_file(adapter: FilesystemPersistenceAdapter
 
 @pytest.mark.unit
 def test_save_subject_profile_content(adapter: FilesystemPersistenceAdapter, tmp_path: Path) -> None:
-    profile_path = str(tmp_path / "profile.yaml")
+    profile_path = str(tmp_path / "profile.json")
     data = {"name": "learner", "score": 90}
     adapter.save_subject_profile(profile_path, data)
-    content = Path(profile_path).read_text(encoding="utf-8")
-    assert "name: learner" in content
-    assert "score: 90" in content
+    content = json.loads(Path(profile_path).read_text(encoding="utf-8"))
+    assert content == data
+
+
+@pytest.mark.unit
+def test_save_subject_profile_rejects_yaml_path(adapter: FilesystemPersistenceAdapter, tmp_path: Path) -> None:
+    with pytest.raises(ProfileContractError, match="Expected JSON profile path"):
+        adapter.save_subject_profile(str(tmp_path / "profile.yaml"), {"name": "learner"})
+
+
+@pytest.mark.unit
+def test_load_subject_profile_rejects_invalid_structure(
+    adapter: FilesystemPersistenceAdapter, tmp_path: Path,
+) -> None:
+    path = tmp_path / "profile.json"
+    path.write_text('{"preferences": []}', encoding="utf-8")
+    with pytest.raises(ProfileContractError, match="Invalid profile"):
+        adapter.load_subject_profile(str(path))
+
+
+@pytest.mark.unit
+def test_load_profile_reports_legacy_yaml(tmp_path: Path) -> None:
+    adapter = FilesystemPersistenceAdapter(repo_root=tmp_path, log_dir=tmp_path / "ctl")
+    legacy = tmp_path / "data" / "profiles" / "learner-1" / "education.yaml"
+    legacy.parent.mkdir(parents=True)
+    legacy.write_text("entity_id: learner-1\n", encoding="utf-8")
+
+    with pytest.raises(ProfileContractError, match="migrate-profiles-to-json.py --apply"):
+        adapter.load_profile("learner-1", "education")
 
 
 # ── get_log_ledger_path with domain_id ────────────────────────────────────────

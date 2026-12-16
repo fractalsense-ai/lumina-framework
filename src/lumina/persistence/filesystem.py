@@ -6,77 +6,9 @@ from pathlib import Path
 from typing import Any
 
 from lumina.core.pack_identity import get_model_pack_id
+from lumina.core.profile_config import load_profile_config, save_profile_config
 from lumina.persistence.adapter import PersistenceAdapter
-from lumina.core.yaml_loader import load_yaml
 from lumina.system_log.commit_guard import notify_log_commit
-
-
-# ─────────────────────────────────────────────────────────────
-# Minimal YAML serializer (stdlib-only)
-# ─────────────────────────────────────────────────────────────
-
-def _yaml_scalar(v: Any) -> str:
-    """Serialise a scalar Python value as a YAML scalar string."""
-    if v is None:
-        return "null"
-    if isinstance(v, bool):
-        return "true" if v else "false"
-    if isinstance(v, int):
-        return str(v)
-    if isinstance(v, float):
-        return f"{v:.8g}"
-    s = str(v)
-    needs_quote = (
-        not s
-        or s.strip() != s
-        or s[0] in ':{[|>&*!%@`#'
-        or s.lower() in ("true", "false", "null", "yes", "no", "on", "off")
-        or "\n" in s
-        or ": " in s
-    )
-    if needs_quote:
-        escaped = s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
-        return f'"{escaped}"'
-    return s
-
-
-def _yaml_lines(obj: Any, indent: int) -> list[str]:
-    """Return lines for a YAML block representation (no trailing newlines)."""
-    pad = "  " * indent
-    if isinstance(obj, dict):
-        if not obj:
-            return [pad + "{}"]
-        lines: list[str] = []
-        for k, v in obj.items():
-            if isinstance(v, dict) and v:
-                lines.append(f"{pad}{k}:")
-                lines.extend(_yaml_lines(v, indent + 1))
-            elif isinstance(v, list) and v:
-                lines.append(f"{pad}{k}:")
-                lines.extend(_yaml_lines(v, indent + 1))
-            elif isinstance(v, list):
-                lines.append(f"{pad}{k}: []")
-            elif isinstance(v, dict):
-                lines.append(f"{pad}{k}: {{}}")
-            else:
-                lines.append(f"{pad}{k}: {_yaml_scalar(v)}")
-        return lines
-    if isinstance(obj, list):
-        lines = []
-        for item in obj:
-            if isinstance(item, dict) and item:
-                nested = _yaml_lines(item, indent + 1)
-                lines.append(f"{pad}- " + nested[0].lstrip())
-                lines.extend(nested[1:])
-            else:
-                lines.append(f"{pad}- {_yaml_scalar(item)}")
-        return lines
-    return [pad + _yaml_scalar(obj)]
-
-
-def _dump_yaml(data: Any) -> str:
-    """Serialise *data* to a YAML string (stdlib-only, no external deps)."""
-    return "\n".join(_yaml_lines(data, 0)) + "\n"
 
 
 class FilesystemPersistenceAdapter(PersistenceAdapter):
@@ -88,22 +20,16 @@ class FilesystemPersistenceAdapter(PersistenceAdapter):
         self.session_dir = self.log_dir / "sessions"
         self.log_dir.mkdir(parents=True, exist_ok=True)
         self.session_dir.mkdir(parents=True, exist_ok=True)
-        self._load_yaml = load_yaml
 
     def load_domain_physics(self, path: str) -> dict[str, Any]:
         with open(path, encoding="utf-8") as fh:
             return json.load(fh)
 
     def load_subject_profile(self, path: str) -> dict[str, Any]:
-        return self._load_yaml(path)
+        return load_profile_config(Path(path))
 
     def save_subject_profile(self, path: str, data: dict[str, Any]) -> None:
-        target = Path(path)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        tmp = target.with_suffix(target.suffix + ".tmp")
-        with open(tmp, "w", encoding="utf-8") as fh:
-            fh.write(_dump_yaml(data))
-        tmp.replace(target)
+        save_profile_config(Path(path), data)
 
     # ── Key-based profile persistence (filesystem-backed) ─────
 
@@ -112,29 +38,36 @@ class FilesystemPersistenceAdapter(PersistenceAdapter):
     def _profile_path(self, user_id: str, domain_key: str) -> Path:
         safe_uid = user_id.replace("/", "_").replace("\\", "_")
         safe_domain = domain_key.replace("/", "_").replace("\\", "_")
-        return self.repo_root / self._PROFILES_DIR_NAME / safe_uid / f"{safe_domain}.yaml"
+        return self.repo_root / self._PROFILES_DIR_NAME / safe_uid / f"{safe_domain}.json"
 
     def load_profile(self, user_id: str, domain_key: str) -> dict[str, Any] | None:
         p = self._profile_path(user_id, domain_key)
         if not p.exists():
+            legacy_paths = [p.with_suffix(".yaml")]
+            if domain_key == "default":
+                legacy_paths.append(
+                    self.repo_root / self._PROFILES_DIR_NAME / f"{p.parent.name}.yaml"
+                )
+            legacy = next((path for path in legacy_paths if path.is_file()), None)
+            if legacy is not None:
+                from lumina.core.profile_config import ProfileContractError
+
+                raise ProfileContractError(
+                    f"Legacy YAML profile requires migration: {legacy}; "
+                    "run scripts/migrate-profiles-to-json.py --apply"
+                )
             return None
-        data = self._load_yaml(str(p))
-        return data if isinstance(data, dict) else None
+        return load_profile_config(p)
 
     def save_profile(self, user_id: str, domain_key: str, data: dict[str, Any]) -> None:
-        target = self._profile_path(user_id, domain_key)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        tmp = target.with_suffix(target.suffix + ".tmp")
-        with open(tmp, "w", encoding="utf-8") as fh:
-            fh.write(_dump_yaml(data))
-        tmp.replace(target)
+        save_profile_config(self._profile_path(user_id, domain_key), data)
 
     def list_profiles(self, user_id: str) -> list[str]:
         safe_uid = user_id.replace("/", "_").replace("\\", "_")
         user_dir = self.repo_root / self._PROFILES_DIR_NAME / safe_uid
         if not user_dir.is_dir():
             return []
-        return sorted(p.stem for p in user_dir.glob("*.yaml"))
+        return sorted(p.stem for p in user_dir.glob("*.json"))
 
     def delete_profile(self, user_id: str, domain_key: str) -> bool:
         p = self._profile_path(user_id, domain_key)

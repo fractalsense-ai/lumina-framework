@@ -2,7 +2,7 @@
 
 Covers:
 - Deep merge of profile layers
-- Profile assembly from three YAML layers
+- Profile assembly from three JSON layers
 - Role-aware profile creation (_ensure_user_profile)
 - Backward compatibility when profile_templates is absent
 - System-role → domain-role fallback mapping
@@ -10,13 +10,9 @@ Covers:
 from __future__ import annotations
 
 import json
-import os
-import shutil
-import tempfile
 from pathlib import Path
 
 import pytest
-import yaml
 
 from lumina.api.config import (
     _assemble_profile,
@@ -26,6 +22,10 @@ from lumina.api.config import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _write_profile(path: Path, data: dict) -> None:
+    path.write_text(json.dumps(data), encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------
@@ -74,32 +74,32 @@ class TestDeepMerge:
 class TestAssembleProfile:
     @pytest.fixture()
     def layer_dir(self, tmp_path):
-        """Create temp YAML layer files."""
-        base = tmp_path / "base.yaml"
-        base.write_text(yaml.safe_dump({
+        """Create temporary JSON profile layers."""
+        base = tmp_path / "base.json"
+        _write_profile(base, {
             "entity_id": None,
             "domain_id": None,
             "preferences": {"language": "en"},
             "state": {},
-        }), encoding="utf-8")
+        })
 
-        domain_ext = tmp_path / "domain.yaml"
-        domain_ext.write_text(yaml.safe_dump({
+        domain_ext = tmp_path / "domain.json"
+        _write_profile(domain_ext, {
             "consent": {"magic_circle_accepted": False},
             "session_history": {"total_sessions": 0},
-        }), encoding="utf-8")
+        })
 
-        student_role = tmp_path / "student.yaml"
-        student_role.write_text(yaml.safe_dump({
+        student_role = tmp_path / "student.json"
+        _write_profile(student_role, {
             "preferences": {"preferred_explanation_style": "step_by_step"},
             "learning_state": {"mastery": {"score": 0.0}, "challenge": 0.3},
-        }), encoding="utf-8")
+        })
 
-        teacher_role = tmp_path / "teacher.yaml"
-        teacher_role.write_text(yaml.safe_dump({
+        teacher_role = tmp_path / "teacher.json"
+        _write_profile(teacher_role, {
             "preferences": {"explanation_style": "technical"},
             "educator_state": {"assigned_students": [], "escalation_preferences": {"receive_escalations": True}},
-        }), encoding="utf-8")
+        })
 
         return {
             "base": str(base),
@@ -145,7 +145,7 @@ class TestAssembleProfile:
 
     def test_nonexistent_path_skipped(self, layer_dir):
         profile = _assemble_profile(
-            layer_dir["base"], "/nonexistent/path.yaml", layer_dir["student"],
+            layer_dir["base"], "/nonexistent/path.json", layer_dir["student"],
         )
         # Domain extension skipped, rest is base + role
         assert "consent" not in profile
@@ -165,42 +165,44 @@ class TestEnsureUserProfile:
         # Monkeypatch the _PROFILES_DIR used by config.py
         import lumina.api.config as cfg_mod
         monkeypatch.setattr(cfg_mod, "_PROFILES_DIR", profiles_dir)
+        from lumina.persistence.adapter import NullPersistenceAdapter
+        monkeypatch.setattr(cfg_mod, "PERSISTENCE", NullPersistenceAdapter())
 
         layers = tmp_path / "layers"
         layers.mkdir()
 
-        base = layers / "base.yaml"
-        base.write_text(yaml.safe_dump({
+        base = layers / "base.json"
+        _write_profile(base, {
             "entity_id": None, "domain_id": None, "preferences": {"language": "en"}, "state": {},
-        }), encoding="utf-8")
+        })
 
-        domain_ext = layers / "domain.yaml"
-        domain_ext.write_text(yaml.safe_dump({
+        domain_ext = layers / "domain.json"
+        _write_profile(domain_ext, {
             "consent": {"magic_circle_accepted": False},
             "session_history": {"total_sessions": 0},
-        }), encoding="utf-8")
+        })
 
-        student = layers / "student.yaml"
-        student.write_text(yaml.safe_dump({
+        student = layers / "student.json"
+        _write_profile(student, {
             "learning_state": {"challenge": 0.3, "mastery": {"score": 0.0}},
-        }), encoding="utf-8")
+        })
 
-        teacher = layers / "teacher.yaml"
-        teacher.write_text(yaml.safe_dump({
+        teacher = layers / "teacher.json"
+        _write_profile(teacher, {
             "educator_state": {"assigned_students": []},
-        }), encoding="utf-8")
+        })
 
-        admin_tmpl = layers / "admin.yaml"
-        admin_tmpl.write_text(yaml.safe_dump({
+        admin_tmpl = layers / "admin.json"
+        _write_profile(admin_tmpl, {
             "educator_state": {"assigned_students": []},
             "management_state": {"domain_overview_enabled": True},
-        }), encoding="utf-8")
+        })
 
-        flat_template = layers / "flat.yaml"
-        flat_template.write_text(yaml.safe_dump({
+        flat_template = layers / "flat.json"
+        _write_profile(flat_template, {
             "student_id": None, "domain_id": "domain/edu/algebra-level-1/v1",
             "learning_state": {"challenge": 0.3},
-        }), encoding="utf-8")
+        })
 
         return {
             "profiles_dir": profiles_dir,
@@ -227,7 +229,7 @@ class TestEnsureUserProfile:
             template_path=profile_env["flat_template"],
             runtime=runtime, domain_role="student",
         )
-        profile = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+        profile = json.loads(Path(path).read_text(encoding="utf-8"))
         assert profile["entity_id"] is None
         assert profile["consent"]["magic_circle_accepted"] is False
         assert profile["learning_state"]["challenge"] == 0.3
@@ -248,7 +250,7 @@ class TestEnsureUserProfile:
             template_path=profile_env["flat_template"],
             runtime=runtime, domain_role="teacher",
         )
-        profile = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+        profile = json.loads(Path(path).read_text(encoding="utf-8"))
         assert profile["educator_state"]["assigned_students"] == []
         assert "learning_state" not in profile
         assert profile["consent"]["magic_circle_accepted"] is False
@@ -269,19 +271,19 @@ class TestEnsureUserProfile:
             template_path=profile_env["flat_template"],
             runtime=runtime, domain_role=None, system_role="admin",
         )
-        profile = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+        profile = json.loads(Path(path).read_text(encoding="utf-8"))
         # admin maps to admin profile
         assert "educator_state" in profile
         assert "management_state" in profile
         assert "learning_state" not in profile
 
     def test_backward_compat_flat_copy(self, profile_env):
-        """Without profile_templates, falls back to shutil.copy2."""
+        """Without profile_templates, initializes from the flat JSON template."""
         path = _ensure_user_profile(
             "user_flat", "education",
             template_path=profile_env["flat_template"],
         )
-        profile = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+        profile = json.loads(Path(path).read_text(encoding="utf-8"))
         assert profile["domain_id"] == "domain/edu/algebra-level-1/v1"
         assert profile["learning_state"]["challenge"] == 0.3
 
@@ -309,7 +311,7 @@ class TestEnsureUserProfile:
             runtime=runtime, domain_role="teacher",
         )
         assert path1 == path2
-        profile = yaml.safe_load(Path(path2).read_text(encoding="utf-8"))
+        profile = json.loads(Path(path2).read_text(encoding="utf-8"))
         # Still has student fields from first creation
         assert "learning_state" in profile
 
@@ -329,9 +331,36 @@ class TestEnsureUserProfile:
             template_path=profile_env["flat_template"],
             runtime=runtime, domain_role="observer",
         )
-        profile = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+        profile = json.loads(Path(path).read_text(encoding="utf-8"))
         # Falls back to default (student)
         assert "learning_state" in profile
+
+    def test_legacy_yaml_profile_requires_explicit_migration(self, profile_env):
+        legacy = profile_env["profiles_dir"] / "user_legacy" / "education.yaml"
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text("entity_id: user_legacy\n", encoding="utf-8")
+
+        from lumina.core.profile_config import ProfileContractError
+
+        with pytest.raises(ProfileContractError, match="migrate-profiles-to-json.py --apply"):
+            _ensure_user_profile(
+                "user_legacy",
+                "education",
+                template_path=profile_env["flat_template"],
+            )
+
+    def test_legacy_flat_yaml_profile_requires_explicit_migration(self, profile_env):
+        legacy = profile_env["profiles_dir"] / "user_flat_legacy.yaml"
+        legacy.write_text("entity_id: user_flat_legacy\n", encoding="utf-8")
+
+        from lumina.core.profile_config import ProfileContractError
+
+        with pytest.raises(ProfileContractError, match="migrate-profiles-to-json.py --apply"):
+            _ensure_user_profile(
+                "user_flat_legacy",
+                "default",
+                template_path=profile_env["flat_template"],
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -339,7 +368,7 @@ class TestEnsureUserProfile:
 # ---------------------------------------------------------------------------
 
 class TestRealLayerFiles:
-    """Verify the actual YAML files in model-packs/ compose correctly."""
+    """Verify the actual JSON files in model-packs/ compose correctly."""
 
     RUNTIME_CONFIG = REPO_ROOT / "model-packs" / "template" / "cfg" / "runtime-config.json"
 

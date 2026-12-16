@@ -45,7 +45,8 @@ template/
 ├── README.md                          # This file
 ├── cfg/
 │   ├── runtime-config.json            # Runtime configuration (START HERE)
-│   └── domain-profile-extension.yaml  # Domain-wide profile fields (Layer 2)
+│   ├── ui-config.json                 # Branding, consent, and layouts
+│   └── domain-profile-extension.json  # Domain-wide profile fields (Layer 2)
 ├── controllers/
 │   ├── runtime_adapters.py            # 3 required callables
 │   ├── nlp_pre_interpreter.py         # Phase A deterministic extraction
@@ -63,7 +64,7 @@ template/
 │       └── tool-adapters/
 │           └── example-tool-adapter-v1.yaml
 ├── profiles/
-│   └── entity.yaml                    # Default entity profile (Layer 3)
+│   └── entity.json                    # Default entity profile (Layer 3)
 └── prompts/
     └── domain-persona-v1.md           # LLM persona prompt
 ```
@@ -76,12 +77,13 @@ template/
 |------|---------|-----------|
 | `pack.json` | Pack identity, module list, routing glossary source, entry points. Validated against `standards/pack-manifest-schema-v1.json`. | Yes |
 | `cfg/runtime-config.json` | Runtime paths, adapter bindings, module map, inline UI settings. Validated against `standards/runtime-config-schema-v1.json`. | Yes |
+| `cfg/ui-config.json` | Branding, consent, themes, panels, role layouts, and optional plugin metadata. Validated against the [UI configuration schema](../../standards/ui-config-schema-v1.json). | Optional |
 | `modules/*/domain-physics.json` | Invariants, standing orders, escalation rules | Yes |
-| `profiles/entity.yaml` | Default entity profile | Yes |
+| `profiles/entity.json` | Default entity profile | Yes |
 | `controllers/runtime_adapters.py` | `build_initial_state`, `domain_step`, `interpret_turn_input` | Yes |
 | `prompts/domain-persona-v1.md` | LLM persona definition | Yes |
 | `domain-lib/reference/turn-interpretation-spec-v1.md` | Turn interpretation output schema | Yes |
-| `cfg/domain-profile-extension.yaml` | Domain-wide profile fields | Recommended |
+| `cfg/domain-profile-extension.json` | Domain-wide profile fields | Recommended |
 | `controllers/nlp_pre_interpreter.py` | Phase A deterministic extraction | Recommended |
 | `controllers/template_operations.py` | Slash-command ops dispatcher | Optional |
 | `controllers/ops/_helpers.py` | Shared guard/profile/commitment helpers | Optional |
@@ -101,10 +103,10 @@ template/
 - [ ] Implement `domain_step` with your state transition logic
 - [ ] Define your turn interpretation schema in `turn-interpretation-spec-v1.md`
 - [ ] Customise the persona prompt in `prompts/domain-persona-v1.md`
-- [ ] Add your entity profile fields in `profiles/entity.yaml`
-- [ ] Add domain-wide fields in `cfg/domain-profile-extension.yaml`
+- [ ] Add your entity profile fields in `profiles/entity.json`
+- [ ] Add domain-wide fields in `cfg/domain-profile-extension.json`
 - [ ] Define `turn_input_schema` and `turn_input_defaults` in runtime-config
-- [ ] Set up `ui_manifest` branding (title, consent, theme, panels)
+- [ ] Set up `ui_manifest` in `cfg/ui-config.json` (title, consent, theme, panels)
 - [ ] Register in the domain registry
 - [ ] Validate: `python -m pytest tests/test_template_pack.py -v`
 

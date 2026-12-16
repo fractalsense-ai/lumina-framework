@@ -46,7 +46,7 @@ def _make_full_runtime_config(tmp_path: Path, **overrides) -> None:
         "specs/domain-system-prompt.md",
         "specs/turn-interpretation-prompt.md",
         "model-packs/acme/domain-physics.json",
-        "model-packs/acme/profiles/entity.yaml",
+        "model-packs/acme/profiles/entity.json",
     ]:
         p = tmp_path / rel
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -57,7 +57,7 @@ def _make_full_runtime_config(tmp_path: Path, **overrides) -> None:
             "domain_system_prompt_path": "specs/domain-system-prompt.md",
             "turn_interpretation_prompt_path": "specs/turn-interpretation-prompt.md",
             "domain_physics_path": "model-packs/acme/domain-physics.json",
-            "subject_profile_path": "model-packs/acme/profiles/entity.yaml",
+            "subject_profile_path": "model-packs/acme/profiles/entity.json",
             **overrides,
         },
         "adapters": {

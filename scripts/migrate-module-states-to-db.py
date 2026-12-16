@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Migrate per-module state from profile YAML files to the persistence layer.
+"""Migrate per-module state from JSON profile files to the persistence layer.
 
-Walks ``data/profiles/*/education.yaml`` and extracts each entry in
+Walks ``data/profiles/*/*.json`` and extracts each entry in
 ``profile["modules"]``, writing it via ``PersistenceAdapter.save_module_state``.
 
 Usage:
@@ -18,11 +18,11 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Migrate module states from profile YAML to DB.")
+    parser = argparse.ArgumentParser(description="Migrate module states from JSON profiles to DB.")
     parser.add_argument("--dry-run", action="store_true", help="Print what would be migrated without writing.")
     args = parser.parse_args()
 
-    from lumina.core.yaml_loader import load_yaml
+    from lumina.core.profile_config import load_profile_config
 
     profiles_dir = REPO_ROOT / "data" / "profiles"
     if not profiles_dir.is_dir():
@@ -43,10 +43,10 @@ def main() -> None:
         if not user_dir.is_dir():
             continue
         user_id = user_dir.name
-        for profile_path in sorted(user_dir.glob("*.yaml")):
+        for profile_path in sorted(user_dir.glob("*.json")):
             try:
-                profile = load_yaml(str(profile_path))
-            except Exception as exc:
+                profile = load_profile_config(profile_path)
+            except (OSError, ValueError) as exc:
                 print(f"  SKIP {profile_path}: {exc}")
                 skipped += 1
                 continue

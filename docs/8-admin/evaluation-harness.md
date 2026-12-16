@@ -34,7 +34,7 @@ These tests verify that no conversation content is written to any persistent sto
 
 **TC-TNS-002: Entity profile update contains no conversation**
 - Trigger: Run a session, update the entity profile
-- Assert: The updated profile YAML/JSON contains no fields whose values are conversation strings
+- Assert: The updated JSON profile contains no fields whose values are conversation strings
 - Pass criterion: All assertions pass
 
 **TC-TNS-003: Evidence summary is structured only**
