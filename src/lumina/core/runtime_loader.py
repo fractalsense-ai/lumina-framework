@@ -14,8 +14,8 @@ import threading
 from pathlib import Path
 from typing import Any, Callable
 
-from lumina.core.config_contracts import SYSTEM_RUNTIME_CONFIG, load_runtime_config
-from lumina.core.yaml_loader import load_yaml
+from lumina.core.config_contracts import SYSTEM_RUNTIME_CONFIG, load_runtime_config, load_runtime_ui_config
+from lumina.core.profile_config import load_profile_config
 
 import types
 
@@ -99,19 +99,9 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
             f"(e.g. '{SYSTEM_RUNTIME_CONFIG}')."
         )
     cfg_path = runtime_config_path
-    cfg = load_runtime_config(repo_root / cfg_path)
-
-    # ── Auto-discover ui-config.yaml alongside runtime-config.json ──
-    # Convention: if a ui-config.yaml exists in the same directory, merge
-    # its top-level keys into cfg. Inline definitions in runtime-config.json
-    # always take precedence (only missing keys are filled in).
-    _ui_cfg_path = (repo_root / cfg_path).parent / "ui-config.yaml"
-    if _ui_cfg_path.is_file():
-        _ui_cfg = load_yaml(str(_ui_cfg_path))
-        if isinstance(_ui_cfg, dict):
-            for _k, _v in _ui_cfg.items():
-                if _k not in cfg:
-                    cfg[_k] = _v
+    config_path = repo_root / cfg_path
+    cfg = load_runtime_config(config_path)
+    ui_config = load_runtime_ui_config(repo_root, config_path)
 
     runtime_cfg, adapters_cfg = cfg["runtime"], cfg["adapters"]
 
@@ -122,6 +112,7 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
     subject_profile_path = repo_root / runtime_cfg["subject_profile_path"]
     if not subject_profile_path.is_file():
         raise RuntimeError(f"Configured runtime.subject_profile_path not found: {subject_profile_path}")
+    load_profile_config(subject_profile_path)
 
     global_prompt = global_prompt_path.read_text(encoding="utf-8")
     domain_prompt = domain_prompt_path.read_text(encoding="utf-8")
@@ -284,16 +275,8 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
     deterministic_templates = runtime_cfg.get("deterministic_templates") or {}
     tool_call_policies = runtime_cfg.get("tool_call_policies") or {}
 
-    ui_manifest = cfg.get("ui_manifest")
-    if ui_manifest is None:
-        ui_manifest = runtime_cfg.get("ui_manifest")
-    if ui_manifest is not None and not isinstance(ui_manifest, dict):
-        raise RuntimeError("'ui_manifest' must be a mapping/dict when provided")
-
-    # ── Domain-pack UI plugin metadata (plugin_bundle, slash_commands, dashboard_tabs) ──
-    ui_plugin = cfg.get("ui")
-    if ui_plugin is not None and not isinstance(ui_plugin, dict):
-        raise RuntimeError("'ui' must be a mapping/dict when provided")
+    ui_manifest = cfg.get("ui_manifest", ui_config.get("ui_manifest", runtime_cfg.get("ui_manifest")))
+    ui_plugin = cfg.get("ui", ui_config.get("ui"))
 
     slm_weight_overrides = runtime_cfg.get("slm_weight_overrides") or {}
 
@@ -379,7 +362,7 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
         # Convention: if an entry has `module_path`, look for a
         # module-config.json in that directory and merge its keys.
         # Inline keys in runtime config always win (same semantics
-        # as ui-config.yaml auto-discovery).
+        # as UI sidecar loading).
         for _mod_id, _mod_cfg in _module_map.items():
             _mod_dir = _mod_cfg.get("module_path")
             if _mod_dir:

@@ -220,13 +220,13 @@ def test_load_yaml_block_mapping_list_get_templates(tmp_path: pathlib.Path) -> N
 
 
 # ─────────────────────────────────────────────────────────────
-# ui-config.yaml auto-discovery
+# ui-config.json auto-discovery
 # ─────────────────────────────────────────────────────────────
 
 
 @pytest.mark.unit
 @pytest.mark.parametrize("inline", [False, True])
-def test_json_runtime_preserves_yaml_ui_merge(
+def test_json_runtime_preserves_ui_precedence(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, inline: bool,
 ) -> None:
     from lumina.core import runtime_loader as _rl
@@ -237,7 +237,7 @@ def test_json_runtime_preserves_yaml_ui_merge(
             "domain_system_prompt_path": "prompt.md",
             "turn_interpretation_prompt_path": "prompt.md",
             "domain_physics_path": "dp.json",
-            "subject_profile_path": "sp.yaml",
+            "subject_profile_path": "sp.json",
         },
         "adapters": {
             name: {"module_path": "m.py", "callable": "f"}
@@ -249,16 +249,33 @@ def test_json_runtime_preserves_yaml_ui_merge(
     (tmp_path / "runtime-config.json").write_text(json.dumps(config), encoding="utf-8")
     (tmp_path / "prompt.md").write_text("Fixture prompt", encoding="utf-8")
     (tmp_path / "dp.json").write_text("{}", encoding="utf-8")
-    (tmp_path / "sp.yaml").write_text("{}", encoding="utf-8")
-    (tmp_path / "ui-config.yaml").write_text(
-        "ui_manifest:\n  title: From UI Config\nui:\n  plugin_bundle: test/plugin.js\n",
+    (tmp_path / "sp.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "ui-config.json").write_text(
+        json.dumps({
+            "$schema": "ui-config-schema-v1.json",
+            "ui_manifest": {"title": "From UI Config", "subtitle": "Not merged into inline"},
+            "ui": {"plugin_bundle": "test/plugin.js"},
+        }),
         encoding="utf-8",
     )
     monkeypatch.setattr(_rl, "_load_callable", Mock())
 
     runtime = _rl.load_runtime_context(tmp_path, "runtime-config.json")
-    assert runtime["ui_manifest"] == {"title": "Inline" if inline else "From UI Config"}
+    assert runtime["ui_manifest"] == (
+        {"title": "Inline"}
+        if inline
+        else {"title": "From UI Config", "subtitle": "Not merged into inline"}
+    )
     assert runtime["ui_plugin"] == {"plugin_bundle": "test/plugin.js"}
+
+
+def test_legacy_ui_sidecar_requires_conversion(tmp_path: pathlib.Path) -> None:
+    from lumina.core.config_contracts import ConfigContractError, load_runtime_ui_config
+
+    (tmp_path / "ui-config.yaml").write_text("ui_manifest: {}", encoding="utf-8")
+
+    with pytest.raises(ConfigContractError, match=r"convert .*ui-config\.yaml to ui-config\.json"):
+        load_runtime_ui_config(tmp_path, tmp_path / "runtime-config.json")
 
 
 # ─────────────────────────────────────────────────────────────

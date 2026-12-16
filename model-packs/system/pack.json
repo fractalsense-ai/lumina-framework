@@ -44,7 +44,7 @@
   },
   "entry_points": {
     "runtime_config": "cfg/runtime-config.json",
-    "ui_config": "cfg/ui-config.yaml",
+    "ui_config": "cfg/ui-config.json",
     "runtime_adapter": "controllers/runtime_adapters.py"
   }
 }

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Backfill domain_roles from YAML profiles into the user persistence store.
+"""Backfill domain_roles from JSON profiles into the user persistence store.
 
 Teachers (and other domain-role holders) may have ``domain_roles`` in their
-profile YAML that was never synced to the user DB record.  This script
+profile that was never synced to the user DB record.  This script
 reads every profile, and for any that contain a non-empty ``domain_roles``
 dict, calls ``persistence.update_user_domain_roles()`` so that subsequent
 JWTs include the roles.
@@ -31,27 +31,26 @@ logging.basicConfig(
 log = logging.getLogger("backfill-domain-roles")
 
 
-def _load_yaml(path: Path) -> dict | None:
+def _load_profile(path: Path) -> dict | None:
     try:
-        import yaml  # type: ignore[import-untyped]
-        with open(path, encoding="utf-8") as fh:
-            data = yaml.safe_load(fh)
-        return data if isinstance(data, dict) else None
+        from lumina.core.profile_config import load_profile_config
+
+        return load_profile_config(path)
     except Exception as exc:
         log.error("Failed to load %s: %s", path, exc)
         return None
 
 
 def _discover_profiles(profiles_dir: Path) -> list[tuple[str, Path]]:
-    """Return (user_id, file_path) for every profile YAML."""
+    """Return (user_id, file_path) for every JSON profile."""
     results: list[tuple[str, Path]] = []
     if not profiles_dir.is_dir():
         return results
     for entry in sorted(profiles_dir.iterdir()):
         if entry.is_dir():
-            for f in sorted(entry.glob("*.yaml")):
+            for f in sorted(entry.glob("*.json")):
                 results.append((entry.name, f))
-        elif entry.suffix in (".yaml", ".yml"):
+        elif entry.suffix == ".json":
             results.append((entry.stem, entry))
     return results
 
@@ -85,7 +84,7 @@ def main() -> None:
     skipped = 0
 
     for user_id, path in profiles:
-        data = _load_yaml(path)
+        data = _load_profile(path)
         if data is None:
             skipped += 1
             continue

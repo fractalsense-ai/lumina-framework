@@ -83,7 +83,7 @@ model-packs/
     ├── controllers/            ← runtime adapter + NLP pre-interpreter scaffolds
     ├── domain-lib/reference/   ← turn-interpretation spec scaffold
     ├── domain-physics.json     ← pack navigation vocabulary
-    ├── profiles/entity.yaml    ← transitional profile template; WS8 moves profiles to JSON
+    ├── profiles/entity.json   ← schema-validated profile template
     ├── prompts/domain-persona-v1.md
     └── modules/
         └── example-module/     ← worked example module
@@ -132,13 +132,13 @@ and module configuration against
 PYTHONPATH=src python -c "from pathlib import Path; from lumina.core.pack_layout import validate_pack_layout; validate_pack_layout(Path.cwd(), '{pack}')"
 ```
 
-Runtime configuration, UI configuration and user profiles are still YAML in
-existing packs; WS8 migrates those files and their consumers to schema-validated
-JSON. Do not add new YAML module sidecars.
+Runtime configuration, UI configuration and user profiles are schema-validated
+JSON. Existing user profile YAML must be converted with
+`scripts/migrate-profiles-to-json.py`; do not add new YAML configuration.
 
 ### 4. Write the entity profile template
 
-Use `template/profiles/entity.yaml` as a base. The template defines the initial state for new entities.
+Use `template/profiles/entity.json` as a base. The template defines the initial state for new entities.
 
 ### 5. Write tool adapters (if needed)
 

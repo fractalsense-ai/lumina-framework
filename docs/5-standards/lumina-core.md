@@ -29,16 +29,16 @@ Every domain pack must include the following artifacts:
 | Artifact | Required | Schema |
 |----------|----------|--------|
 | `domain-physics.json` | Yes | [`domain-physics-schema-v1.json`](domain-physics-schema-v1.json) |
-| `entity-profile-template.yaml` | Yes | Domain-specific subject profile schema in `schemas/` (see note below) |
+| `entity-profile-template.json` | Yes | Shared profile contract plus domain-owned field semantics |
 | `CHANGELOG.md` | Yes | Semver entries |
 | `prompt-contract-schema.json` | Yes | Extends [`prompt-contract-schema-v1.json`](prompt-contract-schema-v1.json) — domain-specific prompt constraints must extend the universal base schema |
 
 Optional but recommended:
 - `tool-adapters/*.yaml` — one per tool, conforming to [`tool-adapter-schema-v1.json`](tool-adapter-schema-v1.json)
-- `example-entity-*.yaml` — example profiles for testing
+- `example-entity-*.json` — example profiles for testing
 - `docs/` — domain-scoped man-page documentation tree (see §1.0a)
 
-> **Subject profile schema note:** Each domain pack defines its own subject profile schema in its `schemas/` directory (e.g., [`model-packs/education/schemas/student-profile-schema-v1.json`](https://github.com/fractalsense-ai/lumina-framework/blob/archive/learning-verticals-2026-12/model-packs/education/schemas/student-profile-schema-v1.json) for education). The entity profile template is named according to the domain's own conventions (e.g., `student-profile-template.yaml` for education, `operator-profile-template.yaml` for agriculture) and must validate against that domain-specific schema.
+> **Profile contract note:** Runtime profiles use JSON and validate against the shared [`profile-schema-v1.json`](../../standards/profile-schema-v1.json). Domain packs may add their own schemas to validate domain-specific fields.
 
 ### 1.0 Domain Structure Contract
 

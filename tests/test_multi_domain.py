@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from lumina.auth import auth
 from lumina.persistence.adapter import NullPersistenceAdapter
-from lumina.core.yaml_loader import load_yaml as _load_yaml
+from lumina.core.profile_config import load_profile_config
 from lumina.core.domain_registry import DomainRegistry
 from lumina.core.runtime_loader import load_runtime_context
 
@@ -32,7 +32,7 @@ def _load_api_module(module_name: str = "lumina.api.server"):
 
 
 @pytest.fixture
-def multi_domain_module(monkeypatch: pytest.MonkeyPatch):
+def multi_domain_module(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     """Load API module in multi-domain mode with the domain registry."""
     monkeypatch.setenv("LUMINA_DOMAIN_REGISTRY_PATH", _FIXTURE_REGISTRY)
     # Ensure single-domain var is unset so registry takes precedence
@@ -41,9 +41,12 @@ def multi_domain_module(monkeypatch: pytest.MonkeyPatch):
     mod = _load_api_module("lumina_api_server_multidomain_test")
     mod.PERSISTENCE = NullPersistenceAdapter()
     mod.BOOTSTRAP_MODE = False
+    import lumina.api.config as config_module
+    monkeypatch.setattr(config_module, "PERSISTENCE", mod.PERSISTENCE)
+    monkeypatch.setattr(config_module, "_PROFILES_DIR", tmp_path / "profiles")
 
     def _load_scoped_profile(path):
-        profile = _load_yaml(path)
+        profile = load_profile_config(Path(path))
         if isinstance(profile, dict):
             profile["organization_id"] = "test-org"
             profile["site_id"] = "test-site"

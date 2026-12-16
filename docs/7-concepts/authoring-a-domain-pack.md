@@ -268,18 +268,18 @@ system prompt sent to the SLM for every turn.  It must:
 
 ## Step 7: Set Up Entity Profiles
 
-Edit `profiles/entity.yaml` (Layer 3) and `cfg/domain-profile-extension.yaml`
+Edit `profiles/entity.json` (Layer 3) and `cfg/domain-profile-extension.json`
 (Layer 2).  The runtime merges profiles:
 
 ```
-base-entity-profile.yaml (Layer 1 — system)
+base-entity-profile.json (Layer 1 — system)
   ↓ merged with
-domain-profile-extension.yaml (Layer 2 — your domain)
+domain-profile-extension.json (Layer 2 — your domain)
   ↓ merged with
-entity.yaml (Layer 3 — role-specific)
+entity.json (Layer 3 — role-specific)
 ```
 
-Add one profile YAML per domain role if needed.
+Add one profile JSON per domain role if needed.
 
 ---
 

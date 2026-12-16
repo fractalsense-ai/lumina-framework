@@ -1,5 +1,5 @@
 ---
-version: 1.1.0
+version: 1.2.0
 last_updated: 2026-12-12
 ---
 
@@ -8,8 +8,8 @@ last_updated: 2026-12-12
 The system pack provides framework administration and introspection. The
 template pack is an authoring scaffold, not an operational business domain.
 Pack manifests use `pack.json`; module sidecars use `module-config.json`.
-Runtime configuration and the domain registry are also schema-validated JSON.
-UI sidecars, profiles, and tool-adapter configuration still use YAML in this slice.
+Runtime configuration, the domain registry, and UI sidecars also use
+schema-validated JSON. Profiles and tool-adapter configuration still use YAML.
 
 ## Ownership and discovery
 
@@ -23,13 +23,14 @@ UI sidecars, profiles, and tool-adapter configuration still use YAML in this sli
 | Shared library | `domain-lib/` | Pack-scoped reference material |
 | Local library | `modules/<module>/domain-lib/` | Module-specific reference material |
 | Controllers | `controllers/` and module adapter declarations | Pack/module-owned deterministic behavior |
-| Views | `prompts/`, `web/` and UI configuration | Human and model presentation |
+| Views | `prompts/`, `web/` and `cfg/ui-config.json` | Human and model presentation |
 
 Pack-manifest entry points are relative to the pack. Paths inside runtime
 configuration and the domain registry are relative to the repository root,
 not to the file that declares them. See the
 [runtime schema](../../standards/runtime-config-schema-v1.json),
-[registry schema](../../standards/domain-registry-schema-v1.json), and
+[registry schema](../../standards/domain-registry-schema-v1.json),
+[UI schema](../../standards/ui-config-schema-v1.json), and
 [deployment guide](../8-admin/secrets-and-runtime-config.md#migrate-custom-yaml-configurations).
 
 ## Progressive access
@@ -50,7 +51,7 @@ read another pack's files directly.
 
 ## Validation
 
-The layout check validates the manifest, runtime configuration, module
+The layout check validates the manifest, runtime and UI configuration, module
 membership, path containment, pack-physics schema and module glossary
 identity without importing adapters:
 

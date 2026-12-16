@@ -1,11 +1,11 @@
 ---
-version: 1.3.0
+version: 1.4.0
 last_updated: 2026-12-12
 ---
 
 # secrets-and-runtime-config
 
-**Version:** 1.3.0
+**Version:** 1.4.0
 **Status:** Active
 **Last updated:** 2026-12-12
 
@@ -19,9 +19,9 @@ Use environment injection for secrets in staging/production, never committed sec
 
 ## Migrate custom YAML configurations
 
-Before upgrading, convert any custom runtime config and domain registry to
-JSON. Renaming a YAML file is not enough; the loader does not fall back to
-YAML for either contract.
+Before upgrading, convert any custom runtime config, domain registry, and
+UI sidecar to JSON. Renaming a YAML file is not enough; the loaders do not
+fall back to YAML for these contracts.
 
 1. Convert each pack's runtime config to `cfg/runtime-config.json` and check
    it against the [runtime configuration schema](../../standards/runtime-config-schema-v1.json).
@@ -34,12 +34,20 @@ YAML for either contract.
    [domain registry schema](../../standards/domain-registry-schema-v1.json),
    and update `LUMINA_DOMAIN_REGISTRY_PATH`. In single-domain mode, point
    `LUMINA_RUNTIME_CONFIG_PATH` at the converted runtime config.
+4. If your pack uses `ui-config.yaml`, convert it against the
+   [UI configuration schema](../../standards/ui-config-schema-v1.json) and
+   update `entry_points.ui_config` in `pack.json`. That path is relative to
+   the pack root. If no UI entry point is declared, the loader looks for
+   `ui-config.json` next to the runtime config.
 
 Runtime resource paths and registry runtime entries remain relative to the
-repository root. `ui-config.yaml` is still discovered next to the runtime
-config, with inline top-level values taking precedence. Profiles and
-tool-adapter configuration are unchanged. The integrity manifest keeps
-its YAML format and existing checks.
+repository root. Top-level `ui_manifest` and `ui` objects in the runtime
+config still take precedence over their counterparts in the sidecar; the
+loader does not merge individual fields. Convert pack profile templates to
+JSON and update the runtime paths that reference them. Follow the
+[profile migration guide](../4-formats/entity-profile-format.md) for existing
+user profiles. Tool-adapter configuration and the integrity manifest retain
+their YAML formats for now.
 
 ## Runtime modes
 

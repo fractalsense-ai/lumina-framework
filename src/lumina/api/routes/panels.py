@@ -51,11 +51,10 @@ def _load_profile(user_id: str, domain_key: str = "") -> dict[str, Any]:
         from lumina.api.config import _resolve_user_profile_path
         path = str(_resolve_user_profile_path(user_id, domain_key))
     else:
-        path = str(Path("data/profiles") / f"{user_id}.yaml")
-    try:
-        profile = _cfg.PERSISTENCE.load_subject_profile(path)
-    except Exception:
-        profile = {}
+        from lumina.api.config import _resolve_user_profile_path
+
+        path = str(_resolve_user_profile_path(user_id, "default"))
+    profile = _cfg.PERSISTENCE.load_subject_profile(path) if Path(path).is_file() else {}
     return profile if isinstance(profile, dict) else {}
 
 
@@ -596,11 +595,12 @@ async def update_panel_data(
         raise HTTPException(status_code=422, detail="Request body must contain preference updates")
 
     from lumina.api.config import _resolve_user_profile_path
-    profile_path = str(_resolve_user_profile_path(caller_id, domain_id)) if domain_id else str(Path("data/profiles") / f"{caller_id}.yaml")
-    try:
-        profile = await run_in_threadpool(_cfg.PERSISTENCE.load_subject_profile, profile_path)
-    except Exception:
-        profile = {}
+    profile_path = str(_resolve_user_profile_path(caller_id, domain_id or "default"))
+    profile = (
+        await run_in_threadpool(_cfg.PERSISTENCE.load_subject_profile, profile_path)
+        if Path(profile_path).is_file()
+        else {}
+    )
     if not isinstance(profile, dict):
         profile = {}
 

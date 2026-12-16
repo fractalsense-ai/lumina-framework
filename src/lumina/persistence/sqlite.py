@@ -7,9 +7,13 @@ from pathlib import Path
 from typing import Any
 
 from lumina.core.pack_identity import get_model_pack_id
+from lumina.core.profile_config import (
+    load_profile_config,
+    load_profile_text,
+    save_profile_config,
+    validate_profile,
+)
 from lumina.persistence.adapter import PersistenceAdapter
-from lumina.core.yaml_loader import load_yaml
-from lumina.persistence.filesystem import _dump_yaml
 from lumina.system_log.commit_guard import notify_log_commit
 
 
@@ -26,7 +30,6 @@ class SQLitePersistenceAdapter(PersistenceAdapter):
         self.database_url = database_url or os.environ.get(
             "LUMINA_DB_URL", "sqlite+aiosqlite:///lumina.db"
         )
-        self._load_yaml = load_yaml
         self._init_sqlalchemy()
         asyncio.run(self._create_tables())
 
@@ -149,15 +152,10 @@ class SQLitePersistenceAdapter(PersistenceAdapter):
             return json.load(fh)
 
     def load_subject_profile(self, path: str) -> dict[str, Any]:
-        return self._load_yaml(path)
+        return load_profile_config(Path(path))
 
     def save_subject_profile(self, path: str, data: dict[str, Any]) -> None:
-        target = Path(path)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        tmp = target.with_suffix(target.suffix + ".tmp")
-        with open(tmp, "w", encoding="utf-8") as fh:
-            fh.write(_dump_yaml(data))
-        tmp.replace(target)
+        save_profile_config(Path(path), data)
 
     # ── Key-based profile persistence (DB-backed) ─────────────
 
@@ -177,16 +175,21 @@ class SQLitePersistenceAdapter(PersistenceAdapter):
             payload = result.scalar_one_or_none()
         if payload is None:
             return None
-        data = json.loads(payload)
-        return data if isinstance(data, dict) else None
+        return load_profile_text(payload, source=f"{user_id}/{domain_key}")
 
     def save_profile(self, user_id: str, domain_key: str, data: dict[str, Any]) -> None:
-        asyncio.run(self._save_profile_async(user_id, domain_key, data))
+        asyncio.run(self._save_profile_async(user_id, domain_key, validate_profile(data)))
 
     async def _save_profile_async(self, user_id: str, domain_key: str, data: dict[str, Any]) -> None:
         from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
-        payload = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        payload = json.dumps(
+            data,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+            allow_nan=False,
+        )
         stmt = sqlite_insert(self._SubjectProfile).values(
             user_id=user_id, domain_key=domain_key, profile_json=payload,
         )

@@ -67,7 +67,7 @@ def acme_registry(tmp_path: Path) -> DomainRegistry:
                 "domain_physics_path": physics_rel,
                 "domain_system_prompt_path": "acme/persona.md",
                 "turn_interpretation_prompt_path": "acme/interpretation.md",
-                "subject_profile_path": "acme/profile.yaml",
+                "subject_profile_path": "acme/profile.json",
                 "module_map": {_ACME_MODULE: {"domain_physics_path": physics_rel}},
             },
             "adapters": {

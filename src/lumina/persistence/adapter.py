@@ -333,28 +333,31 @@ class NullPersistenceAdapter(PersistenceAdapter):
             return json.load(fh)
 
     def load_subject_profile(self, path: str) -> dict[str, Any]:
-        import importlib.util
-        import sys
         from pathlib import Path
 
-        p = Path(path)
-        loader_path = p.parent.parent.parent / "reference-implementations" / "yaml-loader.py"
-        spec = importlib.util.spec_from_file_location("persistence_yaml_loader", str(loader_path))
-        mod = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
-        sys.modules["persistence_yaml_loader"] = mod
-        spec.loader.exec_module(mod)  # type: ignore[union-attr]
-        return mod.load_yaml(path)
+        from lumina.core.profile_config import load_profile_config
+
+        return load_profile_config(Path(path))
 
     def save_subject_profile(self, path: str, data: dict[str, Any]) -> None:
-        return None
+        from lumina.core.profile_config import validate_profile
+
+        validate_profile(data, source=path)
 
     # ── Key-based profile (in-memory) ─────────────────────────
 
     def load_profile(self, user_id: str, domain_key: str) -> dict[str, Any] | None:
-        return self._profiles.get(user_id, {}).get(domain_key)
+        data = self._profiles.get(user_id, {}).get(domain_key)
+        if data is None:
+            return None
+        from lumina.core.profile_config import validate_profile
+
+        return validate_profile(data, source=f"{user_id}/{domain_key}")
 
     def save_profile(self, user_id: str, domain_key: str, data: dict[str, Any]) -> None:
-        self._profiles.setdefault(user_id, {})[domain_key] = dict(data)
+        from lumina.core.profile_config import validate_profile
+
+        self._profiles.setdefault(user_id, {})[domain_key] = dict(validate_profile(data))
 
     def list_profiles(self, user_id: str) -> list[str]:
         return list(self._profiles.get(user_id, {}).keys())

@@ -5,11 +5,11 @@
     "domain_system_prompt_path": "model-packs/template/prompts/domain-persona-v1.md",
     "turn_interpretation_prompt_path": "model-packs/template/domain-lib/reference/turn-interpretation-spec-v1.md",
     "domain_physics_path": "model-packs/template/modules/example-module/domain-physics.json",
-    "subject_profile_path": "model-packs/template/profiles/entity.yaml",
-    "base_profile_path": "model-packs/system/cfg/base-entity-profile.yaml",
-    "domain_profile_extension_path": "model-packs/template/cfg/domain-profile-extension.yaml",
+    "subject_profile_path": "model-packs/template/profiles/entity.json",
+    "base_profile_path": "model-packs/system/cfg/base-entity-profile.json",
+    "domain_profile_extension_path": "model-packs/template/cfg/domain-profile-extension.json",
     "profile_templates": {
-      "default": "model-packs/template/profiles/entity.yaml"
+      "default": "model-packs/template/profiles/entity.json"
     },
     "slm_weight_overrides": {
       "turn_interpretation": "low"
