@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../../standards/tool-adapter-schema-v1.json",
+  "id": "adapter/tmpl/example-tool/v1",
+  "version": "1.0.0",
+  "tool_name": "Example Validation Tool",
+  "description": "Deterministic validation tool for the template domain. Checks entity input against domain rules and returns a structured validation result.  Called by the orchestrator during the evidence-gathering phase to override SLM estimates with ground-truth values.\n",
+  "domain_id": "domain/tmpl/example-module/v1",
+  "call_types": [
+    "deterministic"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "input_text",
+      "evidence"
+    ],
+    "properties": {
+      "input_text": {
+        "type": "string",
+        "description": "Raw entity message to validate."
+      },
+      "evidence": {
+        "type": "object",
+        "description": "Current evidence dict from the turn interpreter."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "on_track": {
+        "type": "boolean",
+        "description": "Deterministic on-track assessment."
+      },
+      "confidence": {
+        "type": "number",
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "description": "Confidence in the on_track determination."
+      }
+    }
+  },
+  "authorization": {
+    "who_may_call": [
+      "orchestrator"
+    ],
+    "requires_entity_consent": false
+  }
+}

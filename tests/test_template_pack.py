@@ -268,5 +268,7 @@ class TestFileExistence:
         assert (_CTRL_DIR / "nlp_pre_interpreter.py").exists()
 
     def test_tool_adapter_example_exists(self):
-        path = _PACK_ROOT / "modules" / "example-module" / "tool-adapters" / "example-tool-adapter-v1.yaml"
+        path = _PACK_ROOT / "modules" / "example-module" / "tool-adapters" / "example-tool-adapter-v1.json"
         assert path.exists()
+        from lumina.core.config_contracts import load_tool_adapter
+        assert load_tool_adapter(path)["id"] == "adapter/tmpl/example-tool/v1"

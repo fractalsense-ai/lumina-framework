@@ -24,30 +24,33 @@ from lumina.core.adapter_indexer import (
 # Fixtures
 # ---------------------------------------------------------------------------
 
-SAMPLE_ADAPTER_YAML = """\
-id: adapter/test/sample/v1
-version: "1.0.0"
-tool_name: "Sample Tool"
-description: "A test adapter."
-domain_id: domain/test/module-1/v1
-call_types:
-  - do_thing
-  - check_thing
-input_schema:
-  type: object
-  required: [call_type]
-  properties:
-    call_type:
-      type: string
-output_schema:
-  type: object
-  properties:
-    ok:
-      type: boolean
-"""
+SAMPLE_ADAPTER: dict[str, Any] = {
+    "id": "adapter/test/sample/v1",
+    "version": "1.0.0",
+    "tool_name": "Sample Tool",
+    "description": "A test adapter.",
+    "domain_id": "domain/test/module-1/v1",
+    "call_types": ["do_thing", "check_thing"],
+    "input_schema": {
+        "type": "object",
+        "required": ["call_type"],
+        "properties": {"call_type": {"type": "string"}},
+    },
+    "output_schema": {"type": "object", "properties": {"ok": {"type": "boolean"}}},
+    "authorization": {"who_may_call": ["orchestrator"], "requires_entity_consent": False},
+}
 
 
-def _write_yaml(path: Path, content: str) -> None:
+def _adapter(**overrides: Any) -> dict[str, Any]:
+    return {**SAMPLE_ADAPTER, **overrides}
+
+
+def _write_json(path: Path, content: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(content), encoding="utf-8")
+
+
+def _write_text(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
 
@@ -63,22 +66,21 @@ def fake_domain_pack(tmp_path: Path) -> Path:
     pack = tmp_path / "test-domain"
 
     # Module with one adapter matching the naming convention
-    _write_yaml(
-        pack / "modules" / "module-1" / "tool-adapters" / "sample-adapter-v1.yaml",
-        SAMPLE_ADAPTER_YAML,
+    _write_json(
+        pack / "modules" / "module-1" / "tool-adapters" / "sample-adapter-v1.json",
+        SAMPLE_ADAPTER,
     )
 
     # A second adapter in the same module
-    _write_yaml(
-        pack / "modules" / "module-1" / "tool-adapters" / "other-adapter-v2.yaml",
-        SAMPLE_ADAPTER_YAML.replace("adapter/test/sample/v1", "adapter/test/other/v2")
-        .replace("Sample Tool", "Other Tool"),
+    _write_json(
+        pack / "modules" / "module-1" / "tool-adapters" / "other-adapter-v2.json",
+        _adapter(id="adapter/test/other/v2", tool_name="Other Tool"),
     )
 
     # A file that does NOT match the naming convention (should be ignored)
-    _write_yaml(
-        pack / "modules" / "module-1" / "tool-adapters" / "notes.yaml",
-        "just: notes\n",
+    _write_json(
+        pack / "modules" / "module-1" / "tool-adapters" / "notes.json",
+        {"just": "notes"},
     )
 
     # Runtime adapter modules
@@ -142,11 +144,12 @@ class TestScanToolAdapters:
         assert entry.version == "1.0.0"
         assert "do_thing" in entry.call_types
         assert "check_thing" in entry.call_types
-        assert entry.module_path == "modules\\module-1" or entry.module_path == "modules/module-1"
+        assert entry.module_path == "modules/module-1"
+        assert entry.source_file == "modules/module-1/tool-adapters/sample-adapter-v1.json"
 
     def test_ignores_non_matching_files(self, fake_domain_pack: Path):
         result = scan_tool_adapters(fake_domain_pack)
-        # notes.yaml does not match *-adapter-v*.yaml
+        # notes.json does not match *-adapter-v*.json
         ids = set(result.keys())
         assert not any("notes" in aid for aid in ids)
 
@@ -159,13 +162,12 @@ class TestScanToolAdapters:
         result = scan_tool_adapters(tmp_path)
         assert result == {}
 
-    def test_skips_adapter_without_id(self, tmp_path: Path):
-        _write_yaml(
-            tmp_path / "modules" / "m1" / "tool-adapters" / "bad-adapter-v1.yaml",
-            "tool_name: No ID\n",
-        )
+    def test_skips_adapter_failing_schema(self, tmp_path: Path, caplog):
+        invalid = {k: v for k, v in SAMPLE_ADAPTER.items() if k != "authorization"}
+        _write_json(tmp_path / "modules" / "m1" / "tool-adapters" / "bad-adapter-v1.json", invalid)
         result = scan_tool_adapters(tmp_path)
-        assert len(result) == 0
+        assert result == {}
+        assert "authorization" in caplog.text
 
     def test_to_dict(self, fake_domain_pack: Path):
         result = scan_tool_adapters(fake_domain_pack)
@@ -274,9 +276,9 @@ class TestBuildRouterIndex:
     def test_duplicate_id_keeps_first(self, tmp_path: Path):
         """Two domain packs with the same adapter ID — first wins (sorted order)."""
         for name in ("aaa-pack", "bbb-pack"):
-            _write_yaml(
-                tmp_path / name / "modules" / "m1" / "tool-adapters" / "dup-adapter-v1.yaml",
-                SAMPLE_ADAPTER_YAML.replace("Sample Tool", f"Tool from {name}"),
+            _write_json(
+                tmp_path / name / "modules" / "m1" / "tool-adapters" / "dup-adapter-v1.json",
+                _adapter(tool_name=f"Tool from {name}"),
             )
             (tmp_path / name / "cfg").mkdir(parents=True, exist_ok=True)
 

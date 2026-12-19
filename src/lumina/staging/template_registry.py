@@ -5,7 +5,7 @@ Each template defines:
   - ``default_structure`` — skeleton dict merged with the payload
   - ``target_pattern``   — string pattern for the final file path
                            (placeholders like ``{domain_id}``, ``{name}``)
-  - ``file_format``      — ``"json"`` or ``"yaml"``
+  - ``file_format``      — always ``"json"``
 
 The set of known template IDs is intentionally small and grows only when
 a new file *type* is added to the project standards.
@@ -26,7 +26,7 @@ class Template:
     required_fields: tuple[str, ...]
     default_structure: dict[str, Any]
     target_pattern: str
-    file_format: str = "json"          # "json" | "yaml"
+    file_format: str = "json"
 
 
 # ------------------------------------------------------------------
@@ -69,7 +69,7 @@ _register(Template(
 
 _register(Template(
     template_id="tool-adapter",
-    description="New tool adapter YAML definition",
+    description="New tool adapter JSON definition",
     required_fields=("id", "version", "tool_name", "description",
                      "domain_id", "input_schema", "output_schema"),
     default_structure={
@@ -85,8 +85,8 @@ _register(Template(
             "fallback_standing_order_id": None,
         },
     },
-    target_pattern="model-packs/{domain_short}/modules/{module}/tool-adapters/{adapter_name}-adapter-v{major}.yaml",
-    file_format="yaml",
+    target_pattern="model-packs/{domain_short}/modules/{module}/tool-adapters/{adapter_name}-adapter-v{major}.json",
+    file_format="json",
 ))
 
 _register(Template(

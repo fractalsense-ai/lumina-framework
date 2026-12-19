@@ -244,18 +244,19 @@ conversational interface.
 
 Each governance module that supports ingestion declares a tool adapter:
 
-```yaml
-# tool-adapters/ingestion-adapter-v1.yaml
-adapter_id: adapter/edu/ingestion/v1
-call_types:
-  - list_ingestions
-  - review_ingestion
-  - approve_interpretation
-  - reject_ingestion
-authorization:
-  allowed_roles:
-    - admin
-    - teacher
+```jsonc
+// tool-adapters/ingestion-adapter-v1.json (input/output schemas abbreviated)
+{
+  "id": "adapter/edu/ingestion/v1",
+  "version": "1.0.0",
+  "tool_name": "Document Ingestion",
+  "description": "Lists, reviews, approves, and rejects ingested documents.",
+  "domain_id": "domain/edu/governance/v1",
+  "call_types": ["list_ingestions", "review_ingestion", "approve_interpretation", "reject_ingestion"],
+  "input_schema": {"type": "object"},
+  "output_schema": {"type": "object"},
+  "authorization": {"who_may_call": ["domain_authority"], "requires_entity_consent": false}
+}
 ```
 
 ### Ingestion Config in Physics
@@ -311,11 +312,11 @@ To add governance adapters to a new domain pack:
    `governance_*` task type; omit all subject-matter content
 2. **Create a governance turn-interpretation spec** — replace content-specific
    SLM fields with `query_type`, `command_dispatch`, `target_component`
-3. **Register in runtime-config.yaml** — set `domain_system_prompt_path` and
+3. **Register in runtime-config.json** — set `domain_system_prompt_path` and
    `turn_interpretation_prompt_path` on each governance module_map entry
 4. **Implement `interpret_turn_input()`** — two-tier: SLM evidence parsing +
    deterministic keyword fallback
-5. **Add tool adapter YAMLs** — declare admin operations and RBAC gates for
+5. **Add tool adapter JSON files** — declare admin operations and RBAC gates for
    each governance capability (physics editing, ingestion, role management)
 6. **Configure ingestion** — add `ingestion_config` to domain-physics.json
    if the module supports document ingestion

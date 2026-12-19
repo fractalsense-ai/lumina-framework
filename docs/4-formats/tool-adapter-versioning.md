@@ -1,6 +1,6 @@
 ---
-version: 1.0.0
-last_updated: 2026-03-20
+version: 1.1.0
+last_updated: 2026-12-19
 ---
 
 > **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
@@ -16,11 +16,11 @@ last_updated: 2026-03-20
 
 ## NAME
 
-`tool-adapter-versioning` — Version lifecycle for tool adapter YAML declarations
+`tool-adapter-versioning` — Version lifecycle for tool adapter JSON declarations
 
 ## SYNOPSIS
 
-Tool adapter declarations (`tool-adapters/*.yaml` in each domain pack) carry a `version` field
+Tool adapter declarations (`tool-adapters/*.json` in each domain pack) carry a `version` field
 defined by [`tool-adapter-schema-v1.json`](../../standards/tool-adapter-schema-v1.json). This
 document defines when that version must be bumped and how adapters are tracked in domain-pack
 manifests.
@@ -29,10 +29,10 @@ manifests.
 
 A tool adapter declaration defines the contract between the D.S.A. orchestrator and an external
 tool: acceptable inputs, expected outputs, authorization requirements, and the domain that owns
-the tool. The `version` field in the adapter YAML is a semantic version string and is the
+the tool. The `version` field in the adapter JSON is a semantic version string and is the
 primary versioning identifier for that adapter.
 
-Tool adapter YAMLs are **not** indexed in `docs/MANIFEST.yaml`. Each domain pack maintains its
+Tool adapter JSON files are **not** indexed in `docs/MANIFEST.yaml`. Each domain pack maintains its
 own `MANIFEST.yaml` at the pack root (e.g., `model-packs/education/MANIFEST.yaml`) that indexes
 the pack's adapters and domain-library modules.
 
@@ -65,7 +65,7 @@ adapter/{domain-short}/{tool-name}/v{major}
 ```
 
 When a MAJOR version bump occurs, the `id` must update its `v{major}` suffix (e.g.,
-`adapter/edu/hint-generator/v1` → `adapter/edu/hint-generator/v2`). The prior adapter YAML
+`adapter/edu/hint-generator/v1` → `adapter/edu/hint-generator/v2`). The prior adapter JSON
 should be retained and its status updated to `superseded` in the pack's `MANIFEST.yaml`, with a
 `superseded_by` pointer to the new adapter path.
 

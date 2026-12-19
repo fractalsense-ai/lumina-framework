@@ -62,7 +62,7 @@ template/
 │       ├── domain-physics.yaml        # Human-editable physics source
 │       ├── domain-physics.json        # Runtime physics (generated)
 │       └── tool-adapters/
-│           └── example-tool-adapter-v1.yaml
+│           └── example-tool-adapter-v1.json
 ├── profiles/
 │   └── entity.json                    # Default entity profile (Layer 3)
 └── prompts/
@@ -87,7 +87,7 @@ template/
 | `controllers/nlp_pre_interpreter.py` | Phase A deterministic extraction | Recommended |
 | `controllers/template_operations.py` | Slash-command ops dispatcher | Optional |
 | `controllers/ops/_helpers.py` | Shared guard/profile/commitment helpers | Optional |
-| `modules/*/tool-adapters/*.yaml` | Tool adapter definitions | Optional |
+| `modules/*/tool-adapters/*.json` | Tool adapter definitions | Optional |
 
 ---
 

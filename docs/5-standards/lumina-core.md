@@ -34,7 +34,7 @@ Every domain pack must include the following artifacts:
 | `prompt-contract-schema.json` | Yes | Extends [`prompt-contract-schema-v1.json`](prompt-contract-schema-v1.json) — domain-specific prompt constraints must extend the universal base schema |
 
 Optional but recommended:
-- `tool-adapters/*.yaml` — one per tool, conforming to [`tool-adapter-schema-v1.json`](tool-adapter-schema-v1.json)
+- `tool-adapters/*.json` — one per tool, conforming to [`tool-adapter-schema-v1.json`](tool-adapter-schema-v1.json)
 - `example-entity-*.json` — example profiles for testing
 - `docs/` — domain-scoped man-page documentation tree (see §1.0a)
 

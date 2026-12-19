@@ -56,7 +56,7 @@ Immutable registry mapping `template_id` → `Template` descriptors.
 |-------------|-------------|----------------|
 | `domain-physics` | Domain physics JSON | `model-packs/{domain_short}/cfg/domain-physics.json` |
 | `evidence-schema` | Evidence schema JSON | `model-packs/{domain_short}/cfg/evidence-schema.json` |
-| `tool-adapter` | Tool adapter YAML | `model-packs/{domain_short}/modules/{module}/tool-adapters/{adapter_name}-adapter-v{major}.yaml` |
+| `tool-adapter` | Tool adapter JSON | `model-packs/{domain_short}/modules/{module}/tool-adapters/{adapter_name}-adapter-v{major}.json` |
 | `entity-profile` | Domain entity profile | `model-packs/{domain_short}/profiles/{profile_id}.json` |
 | `context-hint` | Daemon batch context hint | `model-packs/{domain_short}/context-hints/{hint_id}.json` |
 

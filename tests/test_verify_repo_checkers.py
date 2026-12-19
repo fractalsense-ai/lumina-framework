@@ -213,7 +213,7 @@ def test_check_domain_tool_adapter_linkage_adapter_dir_missing(tmp_path: Path) -
 def test_check_domain_tool_adapter_linkage_declared_id_not_in_adapters(
     tmp_path: Path,
 ) -> None:
-    """Declared adapter id not found in tool-adapters/*.yaml → error."""
+    """Declared adapter id not found in tool-adapters/*.json → error."""
     module_dir = tmp_path / "model-packs" / "acme" / "intake"
     adapter_dir = module_dir / "tool-adapters"
     adapter_dir.mkdir(parents=True, exist_ok=True)
@@ -225,8 +225,10 @@ def test_check_domain_tool_adapter_linkage_declared_id_not_in_adapters(
     }
     (module_dir / "domain-physics.json").write_text(json.dumps(physics), encoding="utf-8")
 
-    # Create a tool-adapter YAML with a DIFFERENT id
-    (adapter_dir / "other-tool.yaml").write_text("id: other-tool\nversion: 1.0\n", encoding="utf-8")
+    # Create a tool-adapter JSON with a DIFFERENT id
+    (adapter_dir / "other-tool.json").write_text(
+        json.dumps(_valid_adapter("other-tool")), encoding="utf-8"
+    )
 
     errors: list[str] = []
     with _patch_root(tmp_path):
@@ -234,9 +236,22 @@ def test_check_domain_tool_adapter_linkage_declared_id_not_in_adapters(
     assert any("substitution-checker" in e for e in errors)
 
 
+def _valid_adapter(adapter_id: str) -> dict:
+    return {
+        "id": adapter_id,
+        "version": "1.0",
+        "tool_name": "Checker",
+        "description": "Checks substitutions.",
+        "domain_id": "domain/acme/intake/v1",
+        "input_schema": {"type": "object"},
+        "output_schema": {"type": "object"},
+        "authorization": {"who_may_call": ["orchestrator"], "requires_entity_consent": False},
+    }
+
+
 @pytest.mark.unit
 def test_check_domain_tool_adapter_linkage_declared_id_found(tmp_path: Path) -> None:
-    """Declared adapter id found in tool-adapters/*.yaml → no error."""
+    """Declared adapter id found in tool-adapters/*.json → no error."""
     module_dir = tmp_path / "model-packs" / "acme" / "intake"
     adapter_dir = module_dir / "tool-adapters"
     adapter_dir.mkdir(parents=True, exist_ok=True)
@@ -247,14 +262,36 @@ def test_check_domain_tool_adapter_linkage_declared_id_found(tmp_path: Path) -> 
         "tool_adapters": ["substitution-checker"],
     }
     (module_dir / "domain-physics.json").write_text(json.dumps(physics), encoding="utf-8")
-    (adapter_dir / "substitution-checker.yaml").write_text(
-        "id: substitution-checker\nversion: 1.0\n", encoding="utf-8"
+    (adapter_dir / "substitution-checker.json").write_text(
+        json.dumps(_valid_adapter("substitution-checker")), encoding="utf-8"
     )
 
     errors: list[str] = []
     with _patch_root(tmp_path):
         check_domain_tool_adapter_linkage(errors)
     assert errors == []
+
+
+@pytest.mark.unit
+def test_check_domain_tool_adapter_linkage_rejects_yaml_and_invalid_json(tmp_path: Path) -> None:
+    module_dir = tmp_path / "model-packs" / "acme" / "intake"
+    adapter_dir = module_dir / "tool-adapters"
+    adapter_dir.mkdir(parents=True, exist_ok=True)
+    physics = {"id": "intake", "version": "1.0.0", "tool_adapters": ["substitution-checker"]}
+    (module_dir / "domain-physics.json").write_text(json.dumps(physics), encoding="utf-8")
+    (adapter_dir / "substitution-checker.yaml").write_text(
+        "id: substitution-checker\n", encoding="utf-8"
+    )
+    (adapter_dir / "substitution-checker.json").write_text(
+        json.dumps({"id": "substitution-checker"}), encoding="utf-8"
+    )
+
+    errors: list[str] = []
+    with _patch_root(tmp_path):
+        check_domain_tool_adapter_linkage(errors)
+    assert any("must be JSON" in e for e in errors)
+    assert any("Invalid configuration" in e for e in errors)
+    assert any("declares missing adapter id: substitution-checker" in e for e in errors)
 
 
 # ── check_auth_infrastructure ────────────────────────────────────────────────

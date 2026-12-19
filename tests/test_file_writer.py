@@ -107,12 +107,13 @@ class TestWriteFromTemplate:
             "input_schema": {"type": "object"},
             "output_schema": {"type": "object"},
         }
-        target = tmp_path / "adapter.yaml"
+        target = tmp_path / "adapter.json"
         write_from_template("tool-adapter", payload, target)
-        content = target.read_text(encoding="utf-8")
-        assert "Calculator" in content
-        # Should have default authorization merged in
-        assert "who_may_call" in content or "authorization" in content
+        data = json.loads(target.read_text(encoding="utf-8"))
+        assert data["tool_name"] == "Calculator"
+        assert data["authorization"]["who_may_call"] == ["orchestrator"]
+        from lumina.core.config_contracts import load_tool_adapter
+        assert load_tool_adapter(target)["id"] == "adapter/test/calc/v1"
 
     def test_context_hint_template(self, tmp_path: Path):
         payload = {

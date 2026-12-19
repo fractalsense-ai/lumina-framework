@@ -262,8 +262,8 @@ model-packs/education/
 │   └── runtime_adapters.py          ← Phase A + Phase B synthesis; computes problem_solved
 └── modules/algebra-level-1/
     └── tool-adapters/
-        ├── algebra-parser-adapter-v1.yaml      ← active tool: called by policy
-        └── substitution-checker-adapter-v1.yaml
+        ├── algebra-parser-adapter-v1.json      ← active tool: called by policy
+        └── substitution-checker-adapter-v1.json
 ```
 
 ---

@@ -18,6 +18,10 @@
   ],
   "additionalProperties": false,
   "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional path or URI of this schema, used by editors"
+    },
     "id": {
       "type": "string",
       "description": "Unique adapter identifier (format: adapter/{domain-short}/{tool-name}/v{major})"

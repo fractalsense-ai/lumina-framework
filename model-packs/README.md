@@ -90,7 +90,7 @@ model-packs/
             ├── domain-physics.json  (module contract and glossary)
             ├── module-config.json  (schema-validated module settings)
             └── tool-adapters/
-                └── example-tool-adapter-v1.yaml
+                └── example-tool-adapter-v1.json
 ```
 
 ### Three-layer distinction
@@ -141,7 +141,7 @@ Use `template/profiles/entity.json` as a base. The template defines the initial 
 
 ### 5. Write tool adapters (if needed)
 
-For each external tool, write a tool adapter YAML conforming to [`../standards/tool-adapter-schema-v1.json`](../standards/tool-adapter-schema-v1.json). Tool adapters are **active verifiers** called by the orchestrator on specific resolved actions. They do not compute gate signals — that is the runtime adapter's job.
+For each external tool, write a tool adapter JSON file conforming to [`../standards/tool-adapter-schema-v1.json`](../standards/tool-adapter-schema-v1.json). Tool adapters are **active verifiers** called by the orchestrator on specific resolved actions. They do not compute gate signals — that is the runtime adapter's job.
 
 ### 6. Write a CHANGELOG.md
 
