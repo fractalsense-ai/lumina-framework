@@ -37,24 +37,33 @@ _Resolver = Callable[
 # Helpers
 # ─────────────────────────────────────────────────────────────
 
+def _require_migrated(path: Path, domain_key: str) -> None:
+    from lumina.core.profile_config import ProfileContractError
+
+    try:
+        _cfg.reject_unmigrated_yaml_profile(path, domain_key)
+    except ProfileContractError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
 def _load_profile(user_id: str, domain_key: str = "") -> dict[str, Any]:
     """Load a user profile.
 
     Tries the key-based persistence store first (DB backend).
     Falls back to path-based loading for backward compatibility.
     """
+    from lumina.api.config import _resolve_user_profile_path
+
     if domain_key:
         profile = _cfg.PERSISTENCE.load_profile(user_id, domain_key)
         if profile is not None:
             return profile
-        # Fall back to path-based loading
-        from lumina.api.config import _resolve_user_profile_path
-        path = str(_resolve_user_profile_path(user_id, domain_key))
-    else:
-        from lumina.api.config import _resolve_user_profile_path
-
-        path = str(_resolve_user_profile_path(user_id, "default"))
-    profile = _cfg.PERSISTENCE.load_subject_profile(path) if Path(path).is_file() else {}
+    domain_key = domain_key or "default"
+    path = _resolve_user_profile_path(user_id, domain_key)
+    if not path.is_file():
+        _require_migrated(path, domain_key)
+        return {}
+    profile = _cfg.PERSISTENCE.load_subject_profile(str(path))
     return profile if isinstance(profile, dict) else {}
 
 
@@ -595,12 +604,14 @@ async def update_panel_data(
         raise HTTPException(status_code=422, detail="Request body must contain preference updates")
 
     from lumina.api.config import _resolve_user_profile_path
-    profile_path = str(_resolve_user_profile_path(caller_id, domain_id or "default"))
-    profile = (
-        await run_in_threadpool(_cfg.PERSISTENCE.load_subject_profile, profile_path)
-        if Path(profile_path).is_file()
-        else {}
-    )
+    profile_key = domain_id or "default"
+    profile_file = _resolve_user_profile_path(caller_id, profile_key)
+    profile_path = str(profile_file)
+    if profile_file.is_file():
+        profile = await run_in_threadpool(_cfg.PERSISTENCE.load_subject_profile, profile_path)
+    else:
+        _require_migrated(profile_file, profile_key)
+        profile = {}
     if not isinstance(profile, dict):
         profile = {}
 

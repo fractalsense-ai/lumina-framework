@@ -126,6 +126,25 @@ def _resolve_user_profile_path(user_id: str, domain_key: str) -> Path:
     return _PROFILES_DIR / safe_uid / f"{safe_domain}.json"
 
 
+def reject_unmigrated_yaml_profile(target: Path, domain_key: str) -> None:
+    """Raise if a legacy YAML profile exists where *target* JSON would be created.
+
+    Creating the JSON file would shadow the unmigrated state and block the
+    non-overwriting migration script.
+    """
+    legacy_targets = [target.with_suffix(".yaml")]
+    if domain_key == "default":
+        legacy_targets.append(target.parent.parent / f"{target.parent.name}.yaml")
+    legacy_target = next((path for path in legacy_targets if path.is_file()), None)
+    if legacy_target is not None:
+        from lumina.core.profile_config import ProfileContractError
+
+        raise ProfileContractError(
+            f"Legacy YAML profile requires migration: {legacy_target}; "
+            "run scripts/migrate-profiles-to-json.py --apply"
+        )
+
+
 # ── Default system-role → domain-role mapping ───────────────
 # Generic fallback used when the JWT has no explicit domain_roles claim
 # and the domain pack does not provide its own ``system_role_to_domain_role``
@@ -202,17 +221,7 @@ def _ensure_user_profile(
         return str(target)
 
     if not target.exists():
-        legacy_targets = [target.with_suffix(".yaml")]
-        if domain_key == "default":
-            legacy_targets.append(_PROFILES_DIR / f"{target.parent.name}.yaml")
-        legacy_target = next((path for path in legacy_targets if path.is_file()), None)
-        if legacy_target is not None:
-            from lumina.core.profile_config import ProfileContractError
-
-            raise ProfileContractError(
-                f"Legacy YAML profile requires migration: {legacy_target}; "
-                "run scripts/migrate-profiles-to-json.py --apply"
-            )
+        reject_unmigrated_yaml_profile(target, domain_key)
         target.parent.mkdir(parents=True, exist_ok=True)
         rt = runtime or {}
         profile_templates = rt.get("profile_templates")
