@@ -31,8 +31,8 @@ describe('SessionPanel delete', () => {
   // Transcripts are client-owned, so every conversation is deletable.
   it('shows a delete button for module and module-less sessions', async () => {
     const sessions = [
-      makeSummary({ sessionId: 'mod-1', moduleId: 'domain/tmpl/example-module/v1', label: 'Example' }),
-      makeSummary({ sessionId: 'legacy-1', moduleId: undefined, label: 'Legacy chat' }),
+      makeSummary({ sessionId: 'mod-1', moduleId: 'domain/tmpl/example-module/v1', label: 'Example', updatedAt: 2_000 }),
+      makeSummary({ sessionId: 'legacy-1', moduleId: undefined, label: 'Legacy chat', updatedAt: 1_000 }),
     ]
     const onDelete = vi.fn()
 
