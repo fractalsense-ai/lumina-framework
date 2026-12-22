@@ -1,13 +1,13 @@
 ---
-version: 1.10.0
-last_updated: 2026-12-12
+version: 1.11.0
+last_updated: 2026-12-22
 ---
 
 # Lumina Framework Roadmap
 
-**Version:** 1.8.0
+**Version:** 1.11.0
 **Status:** Active
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-22
 
 ---
 
@@ -55,6 +55,13 @@ path), `domain-role-defaults.yaml`, `system-physics.yaml`, and
 into typed command schemas is the prerequisite for retiring the SLM
 normalizer. The integrity manifest stays in place pending WS4.
 
+The December 2026 architecture review set the target runtime model: a
+UI-first, governed task loop in which the model proposes each step and Lumina
+verifies it, App Pack packaging, and core input hygiene. It retires the turn
+interpreter, the turn task graph, and per-pack NLP pre-interpreters. See
+[governed runtime direction](#governed-runtime-direction); WS6, WS11, and WS12
+carry the work.
+
 ### Baseline and evidence
 
 The starting point is Framework `origin/main` at `b14805e`. That revision
@@ -94,7 +101,9 @@ only when a demonstrated requirement justifies their operational cost.
 | Event delivery | Existing in-process log bus; evaluate NATS/JetStream | Keep in-process dispatch for single-process deployments. Consider NATS only when cross-process or distributed delivery, persistence, or replay is a real requirement. |
 | Exact-term retrieval | SQLite FTS5 | Evaluate during knowledge restoration for scoped lexical retrieval; it complements rather than replaces source-of-truth data or semantic routing. |
 | Semantic retrieval | Existing NumPy vector store; evaluate FAISS or an embedded alternative | Keep the current implementation until representative benchmarks show a scale or performance gap. Any replacement must preserve retrieval scoping and lazy activation. |
-| Observability | OpenTelemetry | Evaluate during performance benchmarking for standard traces and metrics. It complements, and does not replace, Lumina's structured execution evidence and integrity checks. |
+| Observability | OpenTelemetry | Adopt for diagnostic traces and metrics in place of custom diagnostic plumbing. OpenTelemetry does not replace the System Log, escalation records, or integrity checks, which remain authoritative evidence. Whether the bounded black-box snapshot is retired is an open decision. |
+| App Pack packaging | Agent Plugins (`plugin.json`, `mcp.json`, `skills/`) | Adopt as the portable outer layer of an App Pack (WS11). Lumina-specific contracts live in a reverse-domain namespace directory. Installation is not activation, and Lumina's mandatory checks never depend on portable hooks. |
+| Tool and service authorization | OAuth 2.1 / short-lived JWT | Lumina issues short-lived, scoped tool leases for internal invocation (WS3). Protected HTTP MCP servers use the MCP authorization flow separately. Credentials never enter model context. |
 | Mathematical computation | SymPy, NumPy, SciPy as appropriate | Use established libraries for supported calculations when needed. Lumina retains the domain-specific constraints, inputs, and validation of results. |
 | Inference serving | Deployment-selected provider (for example, vLLM) | Keep serving/runtime selection outside the core. Lumina owns model selection and invocation policy, not a mandatory inference server. |
 
@@ -106,8 +115,8 @@ only when a demonstrated requirement justifies their operational cost.
 | 2. Restore scoped packs and routing | Integrate only the missing behavior from the earlier patches: scoped glossary routing, declarative HMVC pack/module contracts, and selective activation. Authenticate the actor and mint a Tool Token before spaCy triage and MiniLM glossary routing. | Route to the right pack and module without loading unrelated knowledge, modules, or capabilities. Ambiguity must not broaden access; selection never grants authority. |
 | 3. Separate knowledge versioning from runtime evidence | Use Git as the revision source for repository-managed knowledge and configuration. Activate pack/module libraries lazily and invalidate only affected index scopes. Retire redundant document-version tracking only after its consumers are accounted for. | A knowledge change refreshes affected scopes without a full rebuild. Source revisions remain distinct from execution evidence; this roadmap change does not remove current integrity checks. |
 | 4. Standardize governed capabilities | Use MCP as the preferred external interface. Packs declare capability references rather than duplicate native tools; cross-domain calls use the owning domain's API. External systems remain authoritative for their data, with Frappe/ERPNext optional. | Swap a compatible MCP backend without modifying core orchestration. Denied capabilities are absent from generated context and rejected at execution; connector discovery alone never authorizes invocation. |
-| 5. Restore invariant-driven PPA | Use standing orders, current state, and invariant requirements to resolve what an operation still needs. Execute established workflows deterministically. Build a just-in-time Prompt Packet Assembly (PPA) payload only when inference is needed, with relevant knowledge and Tool Token-authorized capabilities. | An established workflow makes zero reasoning-model calls. An inference-required turn excludes unrelated context and unauthorized tools. Missing required evidence prevents progression. |
-| 6. Complete bounded execution and governance | Resolve dependencies across operations in a turn, validate intermediate results, and persist resumable state and structured execution evidence outside models. Keep transactional state in the owning system of record and SOPs/playbooks in institutional memory; never store raw chat there. | Resume an interrupted workflow without model memory. Verify dependency order, denial of unauthorized reads/actions/transitions, and trace integrity independently of model assertions. |
+| 5. Restore invariant-driven PPA | Use standing orders, current state, and invariant requirements to resolve what an operation still needs. Execute established workflows deterministically. Build a just-in-time Prompt Packet Assembly (PPA) payload for each inference step, using page context, relevant knowledge, and capabilities authorized by the Tool Token. | An established workflow makes zero reasoning-model calls. Each inference step excludes unrelated context and unauthorized tools. Missing required evidence prevents progression. |
+| 6. Complete bounded execution and governance | Run the [governed task loop](#governed-task-loop): the model proposes one step at a time, and Lumina checks authorization, schema, and contract rules before executing it. Results persist in a task workspace outside the model. Keep transactional state in the owning system of record and SOPs/playbooks in institutional memory; never store raw chat there. | Resume an interrupted task after a restart or model swap without re-running completed steps. Verify that unauthorized reads, actions, and transitions are denied, that completion is checked deterministically, and that trace integrity holds independently of model assertions. |
 | 7. Validate across domains | Run representative education (algebra assessment), food service (forecasting and production planning), and automotive (estimates and repair workflow) scenarios through the same core. Prefer local execution where practical and authorize any external inference. | All three scenarios pass without domain-specific core edits. Record commands, outcomes, and performance baselines before approving the Lumina Biz handoff. |
 
 ### Restoration workstreams
@@ -122,14 +131,16 @@ only when its listed dependencies are satisfied.
 | WS0. Baseline and governance | 1 | — | Merge this roadmap update and record the baseline test and demo results. | Restoration work has a pinned baseline, reconciled branch source, and repeatable validation commands. |
 | WS1. Framework boundary cleanup | 1–2 | WS0 | Establish a pack-declared NLP context hook, then add a boundary test that fails when `src/` references a vertical pack path or vertical-specific vocabulary, with an allowlist of current violations. | `model-packs/` contains only `system` and `template`; `src/` loads no vertical pack by path; actor roles, escalation targets, and subject fields come from pack physics rather than core constants; core tests use neutral fixtures. |
 | WS2. Scoped routing and HMVC | 2 | WS1 | Integrate candidate patch 01 with discovery-index regressions checked. | Routing selects the correct pack and module without broad loading; patch 02 and 03 concerns are resolved before their behavior lands. |
-| WS3. Actor authority and Tool Token | 2, 4–6 | WS1 | Define the Tool Token contract and a minimal fixture-backed issuance and validation path. | Authority constrains routing, retrieval, prompt context, and capability execution; current token handling has been reviewed against maintained standards. |
+| WS3. Actor authority and Tool Token | 2, 4–6 | WS1 | Define the Tool Token contract and a minimal fixture-backed issuance and validation path. | Authority constrains routing, retrieval, prompt context, and capability execution. Tool leases are short-lived and scoped, and can be widened only within the actor's existing permissions. Current token handling has been reviewed against maintained standards. |
 | WS4. Knowledge revisions and retrieval | 3 | WS2 | Inventory `MANIFEST.yaml` consumers and identify Git revision inputs. | Repository revisions drive scoped refresh, integrity responsibilities are preserved, and FTS5 is adopted or rejected based on evaluation. |
-| WS5. Governed MCP capabilities | 4 | WS2, WS3 | Add capability references and one fixture-backed business-category MCP server. | One compatible backend can be swapped without core changes, and unauthorized capabilities are absent from context and rejected on execution. |
-| WS6. Invariant-driven PPA and execution | 5–6 | WS2, WS3 | Trace existing PPA, standing-order, invariant, and multi-task paths against the restoration exit evidence. | Deterministic workflows avoid inference, required evidence gates progress, and interrupted work resumes from persisted state. |
+| WS5. Governed MCP capabilities | 4 | WS2, WS3 | Add capability references and one fixture-backed business-category MCP server. | One compatible backend can be swapped without core changes. Unauthorized capabilities are absent from context and rejected on execution. A tool is activated only after [sandbox verification](#sandbox-first-tool-verification). |
+| WS6. Governed task loop and PPA | 5–6 | WS2, WS3 | Implement the [first task-loop milestone](#first-task-loop-milestone). | Deterministic workflows avoid inference, the model proposes each step and Lumina verifies it, required evidence gates completion, and interrupted tasks resume from the task workspace. |
 | WS7. Cross-domain validation and benchmarks | 7 | WS4, WS5, WS6 | Define representative scenarios, metrics, and budgets. | Education, food service, and automotive scenarios pass on a pinned revision with published evidence for the Lumina Biz gate. Scenario packs are supplied as external fixtures or by consuming projects, not shipped in Framework `model-packs/`. |
-| WS8. Configuration contracts | 2–3 | WS2 | Migrate runtime configuration and the domain registry to JSON Schema first; then publish UI, profile, and tool-adapter schemas and migrate existing user profiles. | All configuration a builder can edit is schema-validated JSON, existing profiles are migrated, profile reads and writes use JSON only, and the custom YAML configuration loader is retired. |
-| WS9. Metadata layer and admin UI | 2–6 | WS8, WS3 | Define a DocType-style metadata layer over the configuration schemas and render one pack-manifest form and list view from it. | Administrators can view and edit pack configuration through generated forms and lists, with server-side schema validation and authorization on every write. |
-| WS10. Pack and MCP builders | 4–6 | WS9, WS5 | Build a pack builder that creates a valid pack from the template through the admin UI. | A pack can be created and configured, and MCP servers registered, scoped, validated, and test-invoked, through deterministic builders; AI assistance only suggests. |
+| WS8. Configuration contracts | 2–3 | WS2 | Migrate runtime configuration and the domain registry to JSON Schema first; then publish UI, profile, and tool-adapter schemas and migrate existing user profiles. | All configuration a builder can edit is schema-validated JSON, existing profiles are migrated, profile reads and writes use JSON only, System admin operations are typed command schemas, and the custom YAML configuration loader is retired. |
+| WS9. Metadata layer and admin UI | 2–6 | WS8, WS3 | Define a DocType-style metadata layer over the configuration schemas and render one pack-manifest form and list view from it. | Administrators can view and edit pack configuration through generated forms and lists, with server-side schema validation and authorization on every write. Each page can supply page context to the chat assistant. |
+| WS10. Pack and MCP builders | 4–6 | WS9, WS5 | Build a pack builder that creates a valid pack from the template through the admin UI. | A pack can be created and configured, and MCP servers registered, scoped, validated, and test-invoked, through deterministic builders; AI assistance only suggests. Generated MCP manifests are reviewable and default to read-only. |
+| WS11. App Pack packaging | 2–4 | WS8, WS5 | Convert the `template` pack to the [App Pack layout](#app-pack-layout) as a pilot, with a converter for existing packs. | `system` and `template` use the App Pack layout, Lumina loads contracts from the namespace directory, a non-Lumina Agent Plugins client can read the portable layer, and installation stays separate from activation. |
+| WS12. Input hygiene and interpreter retirement | 5–6 | WS6, WS8 | Implement the core hygiene baseline at ingress and on MCP tool results. | Core hygiene is in place, and pack rules can only tighten it. The turn interpreter, the turn task graph, per-pack NLP pre-interpreters, and the SLM normalizer are removed only after the [retirement prerequisites](#retirements) are met. |
 
 The history tag already preserves the education, agriculture, assistant,
 coding-agent, and business-ops packs. WS1 removed those packs and their core
@@ -268,6 +279,194 @@ removing a pack removes its tests without breaking the framework suite.
 3. Extend the boundary guard so root tests cannot reference pack paths.
 4. Prune end-to-end tests that duplicate framework or pack coverage once each
    test has a clear owner.
+
+### Governed runtime direction
+
+Recorded from the December 2026 architecture review. The model provides the
+reasoning. Lumina holds state, tools, knowledge, governance, and the record of
+past work. Models are stateless and replaceable; tasks are stateful, so a task
+survives the conversation and the model that started it.
+
+#### Positioning and terminology
+
+| Term | Meaning |
+|---|---|
+| Lumina Framework | A domain-independent, local-first governed AI runtime. Deterministic code outside the model enforces authorization, invariants, hygiene, and tool execution (control plane); the model reasons over the context it is given (data plane). This replaces the "neuro-symbolic" label. |
+| Domain | The real-world environment Lumina operates in, such as a business, home, or farm. |
+| Module | A bounded context inside a pack, activated only when needed. |
+| App Pack | A portable, installable bundle of contracts, schemas, UI views, and tool references for a user-facing domain. It replaces the term "model pack"; physical paths change in WS11. |
+| System Pack | Lumina's internal governance pack (`model-packs/system/`). |
+| Lumina Biz | A separate application built on the Framework. It owns business App Packs, BI, forecasting, scheduling, dashboards, and integrations such as ERPNext. |
+
+#### Interaction model
+
+The UI is the primary interface. Most work happens through generated forms and
+lists, which send typed data that Lumina validates against the metadata schema
+without calling a model. When a person needs help, they open the chat
+assistant from the page they are on. The prompt then includes page context:
+the active page, selected record, filters, and the actor's role. Page context
+is a routing hint, not an authority claim; Lumina resolves authority on the
+server. Chat-only interaction remains supported but is no longer the design
+center.
+
+#### Governed task loop
+
+The task contract is fixed; the plan is not. The pack and page context define
+the goal, the rules, and what counts as done. The model decides the steps one
+at a time, so it can request tools that were not anticipated when the task
+started.
+
+```text
+Person opens the chat assistant on a page
+  → Lumina opens a task: durable ID, task contract, page context, tool lease
+  → loop:
+      PPA compiles a small context for this step:
+        objective, rules, page context, compact index of results so far
+      The model proposes one action:
+        a tool call, a question for the person, or "done"
+      Lumina checks it:
+        tool lease (authorization) → argument schema → preconditions and invariants
+        → approval gate for anything that writes data
+      Lumina runs the tool and stores the full result in the task workspace
+      → the model receives only a summary and a result ID
+  → The model reports "done"
+  → Lumina evaluates completion criteria and required evidence
+      pass → complete | fail → corrective feedback or escalation
+```
+
+Loop rules:
+
+- **Budgets:** each task has limits on steps, tool calls, and time, and repeated
+  identical calls are detected. Exceeding a limit escalates instead of looping.
+- **Lease widening:** if the model needs a tool outside the current lease,
+  Lumina checks the actor's permissions. It adds the tool only if the actor
+  already holds that permission; otherwise it asks the person or escalates.
+- **Writes:** read-only steps run under the lease. Steps that change data in a
+  system of record require approval as the pack declares.
+- **Completion:** the model can report that it is done, but Lumina decides
+  whether the completion criteria are met.
+- **Model plans:** a plan the model writes is stored as a revisable
+  observation, never as a contract.
+
+#### Task workspace and memory
+
+Each active task has a workspace outside the context window. Lumina captures
+permitted, validated tool results automatically, with explicit retention, and
+returns a compact descriptor (`result_id`, tool, status, summary, record count,
+schema reference). Later tools can take a typed `result_id` reference; Lumina
+resolves the data without passing it through the model. A result ID is not a
+capability: every dereference rechecks the current actor, scope, and the
+receiving tool's schema. Tool results are immutable and keep their provenance.
+Observations are model-written, revisable hypotheses that cite evidence.
+
+| Tier | Holds | Mechanism |
+|---|---|---|
+| Working memory | The context for the current step. | PPA, compiled per step; stale raw results are dropped. |
+| Task memory | Results and observations for an active task. | Task workspace; becomes inactive, not deleted, when the task ends. |
+| Episodic memory | Completed tasks, failures, corrections, and outcomes. | System Log and execution history for audit, replay, and evaluation. It records decisions and evidence references, not datasets or conversation. |
+| Semantic memory | Curated, validated knowledge shared across tasks. | Knowledge service and Knowledge MCP (WS4). Nothing moves here automatically from logs or observations. |
+
+Turn task graph IDs are integers scoped to one turn and are not durable keys;
+the workspace uses a runtime-issued task ID that survives restarts and model
+swaps.
+
+##### First task-loop milestone
+
+One verified, read-only MCP tool produces a permitted result. A second tool
+consumes it through a typed `result_id` reference. After a restart or model
+swap, the task continues with the same evidence without re-running the first
+call. A different or revoked actor cannot read or reuse the result.
+Deterministic acceptance is unchanged. Start with bounded `result_list` and
+`result_read` workspace tools; defer generic result queries and editable
+observations.
+
+#### Input hygiene
+
+Deterministic hygiene runs at ingress and again on MCP tool results before they
+reach the model. It replaces per-pack regex pre-interpreters.
+
+- **Core baseline (cannot be weakened):** seal verification against the
+  original bytes before any transformation, Unicode and payload
+  normalization, and field-aware redaction of secrets and personal data.
+- **Pack and department rules (optional):** declarative JSON rules (`redact`,
+  `block`, `normalize`) that can only add restrictions. Redaction uses
+  class-preserving placeholders such as `<PROJECT_1>`.
+
+Optional conversation or affect analysis stays a pack-owned hook, not a core
+step.
+
+#### Retirements
+
+| Component | Replacement | Prerequisite before removal |
+|---|---|---|
+| Turn interpreter (`interpret_turn_input`, turn-interpretation spec) | The model infers intent from page context and the request inside the task loop. | The task loop provides the evidence that interpreted turns currently feed to invariants and the System Log. |
+| Turn task graph | An execution trace that records the steps actually taken, and the task workspace for blocked or waiting tasks. | Durable task status (open, waiting on a person, escalated, completed) replaces blocked-task carry-forward. |
+| Per-pack NLP pre-interpreters (`controllers/nlp_pre_interpreter.py`) and their hooks | Core input hygiene plus optional pack JSON rules. | Core hygiene runs at ingress and on tool results. |
+| SLM normalizer (`api/pipeline/slm_normalizer.py`) | MCP `inputSchema` and `outputSchema` validation, structured tool errors (`isError: true`), and typed commands and forms. | System admin operations move to typed command schemas (WS8), because the normalizer still maps their parameters and role aliases. |
+
+Scoped routing (WS2) stays; it selects which pack and module context to load,
+not what the model does.
+
+#### App Pack layout
+
+The App Pack adopts the Agent Plugins layout for portability. Lumina-specific
+contracts live in a reverse-domain namespace directory that other clients
+ignore. `org.example.lumina/` is a placeholder until a namespace is chosen.
+
+```text
+my-app-pack/
+├── plugin.json               # portable manifest; replaces pack.json as the root
+├── mcp.json                  # MCP server configuration (replaces tool-adapters/)
+├── skills/                   # optional portable skills
+└── org.example.lumina/       # placeholder namespace; Lumina-only
+    ├── pack.json             # Lumina manifest: version, compatibility, entry points
+    ├── physics.json          # pack-wide invariants and policy gates
+    ├── hygiene.json          # optional, additive-only hygiene rules
+    ├── roles.json            # role definitions and default UI layouts per role
+    ├── contracts/            # task contracts: goal, rules, completion, evidence, escalation
+    ├── modules/<module>/     # bounded contexts: module.json, physics, contracts, glossary
+    ├── knowledge/            # scoped knowledge libraries and indexes
+    ├── ui/                   # metadata-driven views
+    └── fixtures/<tool>.json  # sandbox verification fixtures, one file per tool
+```
+
+`roles.json` defines which roles exist; who holds a role comes from the
+external system of record. The physical restructure follows WS8 as one step:
+pilot on `template`, provide a converter, and do not keep the old layout working
+in parallel. Installing a pack, discovering it, verifying it, activating it,
+and invoking its tools are separate steps with separate checks.
+
+#### Sandbox-first tool verification
+
+A tool cannot be activated until it passes verification:
+
+1. **Automatic conformance:** layout and path checks, a valid input schema and
+   (where Lumina requires one) output schema, and negative and boundary inputs
+   that must produce structured tool errors instead of crashes.
+2. **Declared fixtures:** each tool's fixture file lists normal, edge, and
+   error cases with expected outputs. Optional pack `pytest` tests run only for
+   trusted packs, in isolation, and never as an installation side effect.
+
+#### Deferred work
+
+These are recorded so they are not lost. Each starts only after the first
+task-loop milestone works.
+
+| Item | Direction |
+|---|---|
+| Manifest-driven MCP generation (WS10) | One generic, data-driven MCP server runtime with backend adapters, such as Frappe/ERPNext REST. Introspect backend metadata, compile it to JSON Schema tool manifests that default to read-only or draft-only, verify them in the sandbox, and register them through the connector router. Generate reviewable manifests, not per-backend server code. |
+| Sensor and telemetry ingest | A core telemetry envelope (device, UTC timestamp, sensor type, status, readings) with an HTTP ingest endpoint and an optional local MQTT bridge. Packs define reading schemas and threshold invariants that are evaluated without calling a model. A separate read-only MCP server exposes summaries such as latest reading, threshold breaches, and 24-hour rollups. Pilot with one consuming pack before committing the Framework to a storage choice. |
+| Vector storage adapters | Keep scoped `.npz` plus `metadata.json` storage behind a clean interface. Evaluate `sqlite-vec` or LanceDB only when measurements show a scope has outgrown it. |
+| Reflection and learning | Use curated execution history for model benchmarking, regression test generation, and promoting frequently repeated successful tool sequences into deterministic operators. |
+| Roadmap cleanup | Move business-specific slices (25 and 30–36) to Lumina Biz, keeping only cross-domain scenarios the Framework needs to prove generic behavior. Standardize architecture docs on design by contract, control plane and data plane, bounded contexts, and observation space (PPA) and action space (MCP). |
+
+#### Open decisions
+
+- The reverse-domain namespace for the App Pack directory (placeholder:
+  `org.example.lumina/`).
+- Retention periods for task workspaces and episodic records.
+- Whether the bounded black-box snapshot remains once OpenTelemetry covers
+  diagnostics.
 
 ### Lumina Biz resume gate
 
