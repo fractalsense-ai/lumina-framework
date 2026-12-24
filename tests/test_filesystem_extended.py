@@ -46,6 +46,16 @@ def test_save_subject_profile_rejects_yaml_path(adapter: FilesystemPersistenceAd
 
 
 @pytest.mark.unit
+def test_save_subject_profile_rejects_lossy_json_keys(
+    adapter: FilesystemPersistenceAdapter, tmp_path: Path,
+) -> None:
+    path = tmp_path / "profile.json"
+    with pytest.raises(ProfileContractError, match="cannot round-trip through JSON"):
+        adapter.save_subject_profile(str(path), {"state": {1: "first", "1": "second"}})
+    assert not path.exists()
+
+
+@pytest.mark.unit
 def test_load_subject_profile_rejects_invalid_structure(
     adapter: FilesystemPersistenceAdapter, tmp_path: Path,
 ) -> None:

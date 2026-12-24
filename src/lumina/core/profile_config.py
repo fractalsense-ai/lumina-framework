@@ -25,6 +25,14 @@ def _validator() -> Draft202012Validator:
 
 
 def validate_profile(data: Any, *, source: str = "<memory>") -> dict[str, Any]:
+    try:
+        lossless = json.loads(json.dumps(data, allow_nan=False)) == data
+    except (TypeError, ValueError) as exc:
+        raise ProfileContractError(f"Invalid profile {source}: not JSON-serializable: {exc}") from exc
+    if not lossless:
+        raise ProfileContractError(
+            f"Invalid profile {source}: contains values that cannot round-trip through JSON"
+        )
     errors = sorted(
         _validator().iter_errors(data),
         key=lambda error: tuple(map(str, error.absolute_path)),
