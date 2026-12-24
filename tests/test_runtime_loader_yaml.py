@@ -224,13 +224,7 @@ def test_load_yaml_block_mapping_list_get_templates(tmp_path: pathlib.Path) -> N
 # ─────────────────────────────────────────────────────────────
 
 
-@pytest.mark.unit
-@pytest.mark.parametrize("inline", [False, True])
-def test_json_runtime_preserves_ui_precedence(
-    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, inline: bool,
-) -> None:
-    from lumina.core import runtime_loader as _rl
-
+def _write_runtime_fixture(tmp_path: pathlib.Path, **inline: object) -> None:
     config = {
         "runtime": {
             "global_system_prompt_path": "prompt.md",
@@ -243,9 +237,8 @@ def test_json_runtime_preserves_ui_precedence(
             name: {"module_path": "m.py", "callable": "f"}
             for name in ("state_builder", "domain_step", "turn_interpreter")
         },
+        **inline,
     }
-    if inline:
-        config["ui_manifest"] = {"title": "Inline"}
     (tmp_path / "runtime-config.json").write_text(json.dumps(config), encoding="utf-8")
     (tmp_path / "prompt.md").write_text("Fixture prompt", encoding="utf-8")
     (tmp_path / "dp.json").write_text("{}", encoding="utf-8")
@@ -258,6 +251,16 @@ def test_json_runtime_preserves_ui_precedence(
         }),
         encoding="utf-8",
     )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("inline", [False, True])
+def test_json_runtime_preserves_ui_precedence(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, inline: bool,
+) -> None:
+    from lumina.core import runtime_loader as _rl
+
+    _write_runtime_fixture(tmp_path, **({"ui_manifest": {"title": "Inline"}} if inline else {}))
     monkeypatch.setattr(_rl, "_load_callable", Mock())
 
     runtime = _rl.load_runtime_context(tmp_path, "runtime-config.json")
@@ -267,6 +270,20 @@ def test_json_runtime_preserves_ui_precedence(
         else {"title": "From UI Config", "subtitle": "Not merged into inline"}
     )
     assert runtime["ui_plugin"] == {"plugin_bundle": "test/plugin.js"}
+
+
+@pytest.mark.unit
+def test_inline_ui_overrides_are_validated_against_ui_contract(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from lumina.core import runtime_loader as _rl
+    from lumina.core.config_contracts import ConfigContractError
+
+    _write_runtime_fixture(tmp_path, ui_manifest={"role_layouts": {"user": []}})
+    monkeypatch.setattr(_rl, "_load_callable", Mock())
+
+    with pytest.raises(ConfigContractError, match=r"ui_manifest/role_layouts/user"):
+        _rl.load_runtime_context(tmp_path, "runtime-config.json")
 
 
 def test_legacy_ui_sidecar_requires_conversion(tmp_path: pathlib.Path) -> None:

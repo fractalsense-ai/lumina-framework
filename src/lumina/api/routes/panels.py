@@ -53,9 +53,13 @@ def _load_profile(user_id: str, domain_key: str = "") -> dict[str, Any]:
     Falls back to path-based loading for backward compatibility.
     """
     from lumina.api.config import _resolve_user_profile_path
+    from lumina.core.profile_config import ProfileContractError
 
     if domain_key:
-        profile = _cfg.PERSISTENCE.load_profile(user_id, domain_key)
+        try:
+            profile = _cfg.PERSISTENCE.load_profile(user_id, domain_key)
+        except ProfileContractError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
         if profile is not None:
             return profile
     domain_key = domain_key or "default"

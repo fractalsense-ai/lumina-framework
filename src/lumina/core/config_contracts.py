@@ -39,6 +39,10 @@ def _load_config(path: Path, schema_name: str) -> dict[str, Any]:
         )
     except (OSError, ValueError) as exc:
         raise ConfigContractError(f"Could not read JSON configuration {path}: {exc}") from exc
+    return _validate_config(config, schema_name, str(path))
+
+
+def _validate_config(config: Any, schema_name: str, source: str) -> dict[str, Any]:
     errors = sorted(
         _validator(schema_name).iter_errors(config),
         key=lambda error: tuple(map(str, error.absolute_path)),
@@ -48,8 +52,13 @@ def _load_config(path: Path, schema_name: str) -> dict[str, Any]:
             f"{'/'.join(map(str, error.absolute_path)) or '<root>'}: {error.message}"
             for error in errors
         )
-        raise ConfigContractError(f"Invalid configuration {path}: {details}")
+        raise ConfigContractError(f"Invalid configuration {source}: {details}")
     return config
+
+
+def validate_ui_config(config: dict[str, Any], source: str) -> dict[str, Any]:
+    """Validate UI settings against the UI contract, wherever they were declared."""
+    return _validate_config(config, "ui-config-schema-v1.json", source)
 
 
 def load_runtime_config(path: Path) -> dict[str, Any]:

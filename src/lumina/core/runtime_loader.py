@@ -14,7 +14,12 @@ import threading
 from pathlib import Path
 from typing import Any, Callable
 
-from lumina.core.config_contracts import SYSTEM_RUNTIME_CONFIG, load_runtime_config, load_runtime_ui_config
+from lumina.core.config_contracts import (
+    SYSTEM_RUNTIME_CONFIG,
+    load_runtime_config,
+    load_runtime_ui_config,
+    validate_ui_config,
+)
 from lumina.core.profile_config import load_profile_config
 
 import types
@@ -277,6 +282,12 @@ def load_runtime_context(repo_root: Path, runtime_config_path: str | None = None
 
     ui_manifest = cfg.get("ui_manifest", ui_config.get("ui_manifest", runtime_cfg.get("ui_manifest")))
     ui_plugin = cfg.get("ui", ui_config.get("ui"))
+    selected_ui = {
+        key: value
+        for key, value in (("ui_manifest", ui_manifest), ("ui", ui_plugin))
+        if value is not None
+    }
+    validate_ui_config(selected_ui, f"{config_path} (effective UI settings)")
 
     slm_weight_overrides = runtime_cfg.get("slm_weight_overrides") or {}
 
