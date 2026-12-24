@@ -1,11 +1,11 @@
 ---
-version: 1.11.0
+version: 1.12.0
 last_updated: 2026-12-22
 ---
 
 # Lumina Framework Roadmap
 
-**Version:** 1.11.0
+**Version:** 1.12.0
 **Status:** Active
 **Last updated:** 2026-12-22
 
@@ -62,6 +62,13 @@ interpreter, the turn task graph, and per-pack NLP pre-interpreters. See
 [governed runtime direction](#governed-runtime-direction); WS6, WS11, and WS12
 carry the work.
 
+The enterprise review added multi-business tenancy: an enterprise → business
+unit → site hierarchy, delegated subtree administration, deployment templates,
+and a configuration cascade kept separate from the user profile. Lumina Guild
+became the primary cross-domain reference scenario. See
+[enterprise administration direction](#enterprise-administration-direction);
+WS9 and the new WS13 carry the work.
+
 ### Baseline and evidence
 
 The starting point is Framework `origin/main` at `b14805e`. That revision
@@ -117,7 +124,7 @@ only when a demonstrated requirement justifies their operational cost.
 | 4. Standardize governed capabilities | Use MCP as the preferred external interface. Packs declare capability references rather than duplicate native tools; cross-domain calls use the owning domain's API. External systems remain authoritative for their data, with Frappe/ERPNext optional. | Swap a compatible MCP backend without modifying core orchestration. Denied capabilities are absent from generated context and rejected at execution; connector discovery alone never authorizes invocation. |
 | 5. Restore invariant-driven PPA | Use standing orders, current state, and invariant requirements to resolve what an operation still needs. Execute established workflows deterministically. Build a just-in-time Prompt Packet Assembly (PPA) payload for each inference step, using page context, relevant knowledge, and capabilities authorized by the Tool Token. | An established workflow makes zero reasoning-model calls. Each inference step excludes unrelated context and unauthorized tools. Missing required evidence prevents progression. |
 | 6. Complete bounded execution and governance | Run the [governed task loop](#governed-task-loop): the model proposes one step at a time, and Lumina checks authorization, schema, and contract rules before executing it. Results persist in a task workspace outside the model. Keep transactional state in the owning system of record and SOPs/playbooks in institutional memory; never store raw chat there. | Resume an interrupted task after a restart or model swap without re-running completed steps. Verify that unauthorized reads, actions, and transitions are denied, that completion is checked deterministically, and that trace integrity holds independently of model assertions. |
-| 7. Validate across domains | Run representative education (algebra assessment), food service (forecasting and production planning), and automotive (estimates and repair workflow) scenarios through the same core. Prefer local execution where practical and authorize any external inference. | All three scenarios pass without domain-specific core edits. Record commands, outcomes, and performance baselines before approving the Lumina Biz handoff. |
+| 7. Validate across domains | Run the Lumina Guild reference scenario (a real, established virtual economy: inventory, procurement, production planning, and market intelligence) and a structurally different Lumina Biz scenario through the same core, plus the enterprise provisioning scenario in WS13. Prefer local execution where practical and authorize any external inference. | Each scenario passes without domain-specific core edits. Record commands, outcomes, performance baselines, and time to first working integration before approving the Lumina Biz handoff. |
 
 ### Restoration workstreams
 
@@ -135,12 +142,13 @@ only when its listed dependencies are satisfied.
 | WS4. Knowledge revisions and retrieval | 3 | WS2 | Inventory `MANIFEST.yaml` consumers and identify Git revision inputs. | Repository revisions drive scoped refresh, integrity responsibilities are preserved, and FTS5 is adopted or rejected based on evaluation. |
 | WS5. Governed MCP capabilities | 4 | WS2, WS3 | Add capability references and one fixture-backed business-category MCP server. | One compatible backend can be swapped without core changes. Unauthorized capabilities are absent from context and rejected on execution. A tool is activated only after [sandbox verification](#sandbox-first-tool-verification). |
 | WS6. Governed task loop and PPA | 5–6 | WS2, WS3 | Implement the [first task-loop milestone](#first-task-loop-milestone). | Deterministic workflows avoid inference, the model proposes each step and Lumina verifies it, required evidence gates completion, and interrupted tasks resume from the task workspace. |
-| WS7. Cross-domain validation and benchmarks | 7 | WS4, WS5, WS6 | Define representative scenarios, metrics, and budgets. | Education, food service, and automotive scenarios pass on a pinned revision with published evidence for the Lumina Biz gate. Scenario packs are supplied as external fixtures or by consuming projects, not shipped in Framework `model-packs/`. |
+| WS7. Cross-domain validation and benchmarks | 7 | WS4, WS5, WS6, WS13 | Define the Guild, Biz, and enterprise provisioning scenarios, metrics, and budgets. | The scenarios pass on a pinned revision with published evidence for the Lumina Biz gate. Scenario packs and game-specific integrations live in their application repositories or external fixtures, not in Framework `model-packs/`. |
 | WS8. Configuration contracts | 2–3 | WS2 | Migrate runtime configuration and the domain registry to JSON Schema first; then publish UI, profile, and tool-adapter schemas and migrate existing user profiles. | All configuration a builder can edit is schema-validated JSON, existing profiles are migrated, profile reads and writes use JSON only, System admin operations are typed command schemas, and the custom YAML configuration loader is retired. |
-| WS9. Metadata layer and admin UI | 2–6 | WS8, WS3 | Define a DocType-style metadata layer over the configuration schemas and render one pack-manifest form and list view from it. | Administrators can view and edit pack configuration through generated forms and lists, with server-side schema validation and authorization on every write. Each page can supply page context to the chat assistant. |
+| WS9. Metadata layer and admin UI | 2–6 | WS8, WS3, WS13 | Define a DocType-style metadata layer over the configuration schemas and render one pack-manifest form and list view from it. | Administrators can view and edit configuration through generated forms and lists, with server-side schema validation and authorization on every write. The admin console scopes every view and write to the administrator's subtree of the [enterprise hierarchy](#enterprise-administration-direction). Each page can supply page context to the chat assistant. Existing chat-driven admin commands are available as typed forms. |
 | WS10. Pack and MCP builders | 4–6 | WS9, WS5 | Build a pack builder that creates a valid pack from the template through the admin UI. | A pack can be created and configured, and MCP servers registered, scoped, validated, and test-invoked, through deterministic builders; AI assistance only suggests. Generated MCP manifests are reviewable and default to read-only. |
 | WS11. App Pack packaging | 2–4 | WS8, WS5 | Convert the `template` pack to the [App Pack layout](#app-pack-layout) as a pilot, with a converter for existing packs. | `system` and `template` use the App Pack layout, Lumina loads contracts from the namespace directory, a non-Lumina Agent Plugins client can read the portable layer, and installation stays separate from activation. |
 | WS12. Input hygiene and interpreter retirement | 5–6 | WS6, WS8 | Implement the core hygiene baseline at ingress and on MCP tool results. | Core hygiene is in place, and pack rules can only tighten it. The turn interpreter, the turn task graph, per-pack NLP pre-interpreters, and the SLM normalizer are removed only after the [retirement prerequisites](#retirements) are met. |
+| WS13. Enterprise hierarchy and provisioning | 2–4 | WS3, WS8 | Extend the Slice 26 organization/site model into a unit hierarchy with subtree-scoped administrator roles, using a neutral fixture enterprise. | An enterprise administrator can provision a new site from a deployment template by supplying only site-specific values. Delegated administrators manage only their subtree. Policies set higher in the hierarchy cannot be weakened lower down, and every effective setting shows where it came from. |
 
 The history tag already preserves the education, agriculture, assistant,
 coding-agent, and business-ops packs. WS1 removed those packs and their core
@@ -291,7 +299,7 @@ survives the conversation and the model that started it.
 
 | Term | Meaning |
 |---|---|
-| Lumina Framework | A domain-independent, local-first governed AI runtime. Deterministic code outside the model enforces authorization, invariants, hygiene, and tool execution (control plane); the model reasons over the context it is given (data plane). This replaces the "neuro-symbolic" label. |
+| Lumina Framework | A domain-independent, local-first **governed intelligence platform** (in full, a governed intelligence infrastructure platform). Deterministic code outside the model enforces authorization, invariants, hygiene, and tool execution (control plane); the model reasons over the context it is given (data plane). The intelligence is a property of the assembled system, not of the model alone. This replaces the "neuro-symbolic" label. |
 | Domain | The real-world environment Lumina operates in, such as a business, home, or farm. |
 | Module | A bounded context inside a pack, activated only when needed. |
 | App Pack | A portable, installable bundle of contracts, schemas, UI views, and tool references for a user-facing domain. It replaces the term "model pack"; physical paths change in WS11. |
@@ -467,6 +475,87 @@ task-loop milestone works.
 - Retention periods for task workspaces and episodic records.
 - Whether the bounded black-box snapshot remains once OpenTelemetry covers
   diagnostics.
+
+### Enterprise administration direction
+
+Recorded from the December 2026 enterprise review. The target adopter is a
+multi-business enterprise, not only a single shop. The Framework must make
+deployment easy for central IT while letting each business unit run itself.
+
+#### Reference shape
+
+Illustrative example (neutral, not a real customer): an enterprise group owns
+convenience stores, a warehouse and distribution operation, hotels, and several
+casinos, one of them the flagship. Each line of business operates differently
+and has its own operations head (store ops, hotel ops, casino ops). A central
+IT group serves the whole enterprise. Casino IT separately administers gaming
+equipment and answers to its own regulatory boundary.
+
+Requirements drawn from that shape:
+
+- **Hierarchy, not a flat tenant list:** enterprise → business unit (brand or
+  line of business; units may nest) → site. This extends the Slice 26
+  `organization_id`/`site_id` model rather than replacing it.
+- **Delegated administration:** administrator roles are granted at a node and
+  apply only to that node's subtree. Central IT administers the enterprise
+  node; casino IT administers the casino unit, including its own technical
+  policy. Operations heads govern operational policy for their unit and do not
+  automatically get IT rights.
+- **Easy provisioning:** central IT creates a site from a deployment template
+  and supplies only site-specific values. Templates hold credential
+  references, never secrets.
+- **Different App Packs per unit:** each unit enables the App Packs it needs;
+  units share the Framework, not their domain configuration.
+
+#### Hub and spoke
+
+The hub is the enterprise-level administration console (comparable to a
+hosting control panel's server-wide view): hierarchy, templates, App Pack
+availability, enterprise policy, and fleet health. Spokes are unit- and
+site-level consoles (comparable to a per-account panel) that show only the
+administrator's subtree. Both are generated from the WS9 metadata layer.
+
+First implementation: one deployment, logically partitioned by the hierarchy.
+Keep identifiers and policy resolution independent of the process so a spoke
+can later run as a separate installation that reports to the hub. A regulated
+environment, such as gaming equipment, may require that.
+
+#### Configuration cascade versus user profile
+
+These are separate mechanisms and must not be merged:
+
+| Mechanism | Holds | Rules |
+|---|---|---|
+| Configuration cascade | Policy and settings: System → enterprise → business unit(s) → site → App Pack/module → role. | A lower level can tighten but never weaken a higher level's policy, matching the hygiene and physics rule. Each effective value records which level set it, so administrators can see why it applies. |
+| User profile | Preferences, accessibility, and competency or learning state. | Personal settings only. Never used for authorization; cannot loosen anything the cascade sets. |
+
+#### Administration as governed work
+
+- Admin actions are typed commands with JSON Schemas, rendered as forms
+  and also callable by the assistant through the same validation (see WS8
+  `admin-operations.yaml` conversion).
+- Scheduled and maintenance jobs (`daemon/scheduler.py`) run as governed
+  tasks under a service actor with a lease, not as unrestricted background
+  code.
+- Every administrative write is checked against the actor's subtree and
+  recorded in the audit log.
+
+#### Enterprise deferred work
+
+| Item | Direction |
+|---|---|
+| Multi-installation fleet | Separate spoke installations that register with the hub, report health, and receive signed configuration. Start after WS13 works in a single deployment. |
+| Lifecycle management | Staged rollout of App Pack and configuration versions by site, drift detection against the template, and rollback. Prefer Git-backed, signed configuration history. |
+| Data synchronization | Keep synchronization in connectors and MCP services, with the system of record winning. Add reusable sync helpers only once two consumers need them. |
+| Learning engine | Built as an App Pack. The Framework supplies page context, competency fields in the user profile, and sandbox practice environments. Demographic data is opt-in through the consent mechanism. |
+| Developer experience | Pack scaffolding, local sandbox runs, and a published "time to first working integration" metric, measured in WS7. |
+| Reference applications | Lumina Guild (an established virtual economy) is the primary WS7 reference scenario. Lumina Biz follows. A trading application (paper trading only) and a home application are later reference apps and are not Framework dependencies. |
+
+#### Enterprise open decisions
+
+- Which spokes, if any, must be separate installations from the start (for
+  example, a gaming-equipment environment).
+- Whether business units nest without limit or to a fixed depth.
 
 ### Lumina Biz resume gate
 

@@ -1567,7 +1567,7 @@ artifacts:
   doc_version: 1.10.0
   status: active
   last_updated: 2026-12-12
-  sha256: 9077b216cb510873cdb34758f68beeaa97a457aa9bd20103b32857193cae5856
+  sha256: 133cc731fce3864240083f99102cb6f753ab6c63a63e4962aab1a0115f4d7199
 - path: docs/roadmap/slices/01-framework-boundary.md
   type: doc
   doc_version: 1.0.0
