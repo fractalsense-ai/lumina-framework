@@ -1,11 +1,11 @@
 ---
-version: 1.12.0
+version: 1.13.0
 last_updated: 2026-12-22
 ---
 
 # Lumina Framework Roadmap
 
-**Version:** 1.12.0
+**Version:** 1.13.0
 **Status:** Active
 **Last updated:** 2026-12-22
 
@@ -51,9 +51,9 @@ Tool-adapter declarations are now JSON validated against
 verification rejects YAML adapters. Remaining application YAML: System pack
 `admin-operations.yaml` (admin command definitions read by the SLM command
 path), `domain-role-defaults.yaml`, `system-physics.yaml`, and
-`standards/framework-tier-defaults.yaml`. Converting `admin-operations.yaml`
-into typed command schemas is the prerequisite for retiring the SLM
-normalizer. The integrity manifest stays in place pending WS4.
+`standards/framework-tier-defaults.yaml`. Replacing `admin-operations.yaml`
+with the WS14 typed operation catalog is the prerequisite for retiring the
+SLM normalizer. The integrity manifest stays in place pending WS4.
 
 The December 2026 architecture review set the target runtime model: a
 UI-first, governed task loop in which the model proposes each step and Lumina
@@ -68,6 +68,15 @@ and a configuration cascade kept separate from the user profile. Lumina Guild
 became the primary cross-domain reference scenario. See
 [enterprise administration direction](#enterprise-administration-direction);
 WS9 and the new WS13 carry the work.
+
+A follow-up review of the System pack found that its admin command path was
+built for the chat interface: natural-language parameter strings for the SLM,
+an SLM parser and normalizer, three endpoints with fixed role tiers, staged
+commands held only in memory, and query results rendered as chat cards. WS14
+replaces it with a [typed operation catalog](#typed-operation-catalog) that
+forms, the assistant, and the scheduler share. The
+[restoration scope audit](restoration-scope-audit.md) records what each
+workstream keeps, changes, and retires across the codebase.
 
 ### Baseline and evidence
 
@@ -143,12 +152,13 @@ only when its listed dependencies are satisfied.
 | WS5. Governed MCP capabilities | 4 | WS2, WS3 | Add capability references and one fixture-backed business-category MCP server. | One compatible backend can be swapped without core changes. Unauthorized capabilities are absent from context and rejected on execution. A tool is activated only after [sandbox verification](#sandbox-first-tool-verification). |
 | WS6. Governed task loop and PPA | 5–6 | WS2, WS3 | Implement the [first task-loop milestone](#first-task-loop-milestone). | Deterministic workflows avoid inference, the model proposes each step and Lumina verifies it, required evidence gates completion, and interrupted tasks resume from the task workspace. |
 | WS7. Cross-domain validation and benchmarks | 7 | WS4, WS5, WS6, WS13 | Define the Guild, Biz, and enterprise provisioning scenarios, metrics, and budgets. | The scenarios pass on a pinned revision with published evidence for the Lumina Biz gate. Scenario packs and game-specific integrations live in their application repositories or external fixtures, not in Framework `model-packs/`. |
-| WS8. Configuration contracts | 2–3 | WS2 | Migrate runtime configuration and the domain registry to JSON Schema first; then publish UI, profile, and tool-adapter schemas and migrate existing user profiles. | All configuration a builder can edit is schema-validated JSON, existing profiles are migrated, profile reads and writes use JSON only, System admin operations are typed command schemas, and the custom YAML configuration loader is retired. |
-| WS9. Metadata layer and admin UI | 2–6 | WS8, WS3, WS13 | Define a DocType-style metadata layer over the configuration schemas and render one pack-manifest form and list view from it. | Administrators can view and edit configuration through generated forms and lists, with server-side schema validation and authorization on every write. The admin console scopes every view and write to the administrator's subtree of the [enterprise hierarchy](#enterprise-administration-direction). Each page can supply page context to the chat assistant. Existing chat-driven admin commands are available as typed forms. |
+| WS8. Configuration contracts | 2–3 | WS2 | Migrate runtime configuration and the domain registry to JSON Schema first; then publish UI, profile, and tool-adapter schemas and migrate existing user profiles. | All configuration a builder can edit is schema-validated JSON, existing profiles are migrated, profile reads and writes use JSON only, and the custom YAML configuration loader is retired. System admin operations move to WS14 rather than being converted to JSON one-for-one. |
+| WS9. Metadata layer and admin UI | 2–6 | WS8, WS3, WS13, WS14 | Define a DocType-style metadata layer over the configuration schemas and render one pack-manifest form and list view from it. | Administrators can view and edit configuration through generated forms and lists, with server-side schema validation and authorization on every write. The admin console scopes every view and write to the administrator's subtree of the [enterprise hierarchy](#enterprise-administration-direction). Each page can supply page context to the chat assistant. Every WS14 catalog operation is available as a generated form, and read operations as list views. |
 | WS10. Pack and MCP builders | 4–6 | WS9, WS5 | Build a pack builder that creates a valid pack from the template through the admin UI. | A pack can be created and configured, and MCP servers registered, scoped, validated, and test-invoked, through deterministic builders; AI assistance only suggests. Generated MCP manifests are reviewable and default to read-only. |
 | WS11. App Pack packaging | 2–4 | WS8, WS5 | Convert the `template` pack to the [App Pack layout](#app-pack-layout) as a pilot, with a converter for existing packs. | `system` and `template` use the App Pack layout, Lumina loads contracts from the namespace directory, a non-Lumina Agent Plugins client can read the portable layer, and installation stays separate from activation. |
-| WS12. Input hygiene and interpreter retirement | 5–6 | WS6, WS8 | Implement the core hygiene baseline at ingress and on MCP tool results. | Core hygiene is in place, and pack rules can only tighten it. The turn interpreter, the turn task graph, per-pack NLP pre-interpreters, and the SLM normalizer are removed only after the [retirement prerequisites](#retirements) are met. |
+| WS12. Input hygiene and interpreter retirement | 5–6 | WS6, WS8, WS14 | Implement the core hygiene baseline at ingress and on MCP tool results. | Core hygiene is in place, and pack rules can only tighten it. The turn interpreter, the turn task graph, per-pack NLP pre-interpreters, and the SLM normalizer are removed only after the [retirement prerequisites](#retirements) are met. |
 | WS13. Enterprise hierarchy and provisioning | 2–4 | WS3, WS8 | Extend the Slice 26 organization/site model into a unit hierarchy with subtree-scoped administrator roles, using a neutral fixture enterprise. | An enterprise administrator can provision a new site from a deployment template by supplying only site-specific values. Delegated administrators manage only their subtree. Policies set higher in the hierarchy cannot be weakened lower down, and every effective setting shows where it came from. |
+| WS14. Typed operation catalog | 2–6 | WS3, WS8, WS13 | Define the operation descriptor schema and move the read-only System operations (list and status queries) into the catalog behind one endpoint, keeping the existing handlers. | Every System admin operation is a catalog entry with input and output JSON Schemas, effect class, required capability and scope, approval policy, and audit record. Forms, the assistant, and the scheduler call the same catalog. Approvals are durable. The SLM command parser, `admin-operations.yaml`, and the fixed role-tier endpoints are removed. |
 
 The history tag already preserves the education, agriculture, assistant,
 coding-agent, and business-ops packs. WS1 removed those packs and their core
@@ -410,7 +420,8 @@ step.
 | Turn interpreter (`interpret_turn_input`, turn-interpretation spec) | The model infers intent from page context and the request inside the task loop. | The task loop provides the evidence that interpreted turns currently feed to invariants and the System Log. |
 | Turn task graph | An execution trace that records the steps actually taken, and the task workspace for blocked or waiting tasks. | Durable task status (open, waiting on a person, escalated, completed) replaces blocked-task carry-forward. |
 | Per-pack NLP pre-interpreters (`controllers/nlp_pre_interpreter.py`) and their hooks | Core input hygiene plus optional pack JSON rules. | Core hygiene runs at ingress and on tool results. |
-| SLM normalizer (`api/pipeline/slm_normalizer.py`) | MCP `inputSchema` and `outputSchema` validation, structured tool errors (`isError: true`), and typed commands and forms. | System admin operations move to typed command schemas (WS8), because the normalizer still maps their parameters and role aliases. |
+| SLM normalizer (`api/pipeline/slm_normalizer.py`) | MCP `inputSchema` and `outputSchema` validation, structured tool errors (`isError: true`), and typed commands and forms. | System admin operations move to the WS14 typed operation catalog, because the normalizer still maps their parameters and role aliases. |
+| SLM admin-command parser (`slm_parse_admin_command`) and the command-interpreter spec | WS14 catalog operations called from forms, or proposed by the assistant as task-loop steps and validated against the operation's input schema. | Every operation in `admin-operations.yaml` exists in the catalog, and the web client no longer sends free-text admin commands. |
 
 Scoped routing (WS2) stays; it selects which pack and module context to load,
 not what the model does.
@@ -531,14 +542,48 @@ These are separate mechanisms and must not be merged:
 
 #### Administration as governed work
 
-- Admin actions are typed commands with JSON Schemas, rendered as forms
-  and also callable by the assistant through the same validation (see WS8
-  `admin-operations.yaml` conversion).
+- Admin actions are entries in the
+  [typed operation catalog](#typed-operation-catalog), rendered as forms
+  and also callable by the assistant through the same validation.
 - Scheduled and maintenance jobs (`daemon/scheduler.py`) run as governed
   tasks under a service actor with a lease, not as unrestricted background
   code.
 - Every administrative write is checked against the actor's subtree and
   recorded in the audit log.
+
+#### Typed operation catalog
+
+The System pack's admin command path was built for chat. WS14 keeps the
+operation handlers (`api/routes/ops/`), the System Log records, and the
+commit guard, and replaces everything around them with one catalog.
+
+Each catalog entry declares:
+
+- input and output JSON Schemas;
+- an effect class: read, write, or destructive;
+- the required capability and the hierarchy scope it applies to;
+- an approval policy: run immediately, or require approval and by whom;
+- the audit record it writes.
+
+Three entry points share the catalog and its validation:
+
+| Entry point | Use |
+|---|---|
+| Generated forms and list views (WS9) | People working in the admin console. Read operations become list views. |
+| Assistant | The model proposes a catalog operation as a task-loop step; Lumina validates it like any other tool call. Catalog operations may also be exposed as internal MCP tools. |
+| Scheduler | Scheduled jobs call operations as a service actor with a lease. |
+
+| Current | Replacement |
+|---|---|
+| `admin-operations.yaml` with free-text parameter descriptions for the SLM | Catalog entries. `middleware/command_schema_registry.py` and `standards/admin-command-schemas/` are the starting point. |
+| `slm_parse_admin_command` and the SLM normalizer | Forms submit typed input; the assistant proposes typed steps. |
+| `/api/command`, `/api/domain/command`, `/api/admin/command` with fixed role tiers | One endpoint; each operation's capability and scope decide access (WS13). |
+| Staged commands held in memory (`_STAGED_COMMANDS`) | A durable approval queue, modeled on the on-disk lifecycle in `staging/staging_service.py`. |
+| Query results returned as chat cards | List views generated from the output schema. |
+
+The [restoration scope audit](restoration-scope-audit.md) lists what each
+workstream keeps, changes, and retires across code, packs, standards, tests,
+and docs, and the order in which retirements must happen.
 
 #### Enterprise deferred work
 
