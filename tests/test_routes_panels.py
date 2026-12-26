@@ -312,48 +312,8 @@ class TestUpdatePanelData:
 
 
 @pytest.mark.integration
-class TestUnmigratedYamlProfiles:
-    def test_get_reports_migration_instead_of_empty_profile(
-        self, client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-    ) -> None:
-        import lumina.api.config as cfg
-
-        monkeypatch.setattr(cfg, "_PROFILES_DIR", tmp_path)
-        user = _register_user(client)
-        legacy = tmp_path / user["user_id"] / "system.yaml"
-        legacy.parent.mkdir()
-        legacy.write_text("preferences: {theme: dark}\n", encoding="utf-8")
-        panels = [{"id": "prefs", "data_source": "self_preferences"}]
-        with patch(
-            "lumina.api.routes.panels._resolve_caller_layout",
-            _fake_layout_with_panels(panels, domain_id="system"),
-        ):
-            resp = client.get("/api/panels/prefs", headers=_auth_header(user["access_token"]))
-        assert resp.status_code == 409
-        assert "migrate-profiles-to-json.py" in resp.json()["detail"]
-
-    def test_patch_does_not_shadow_flat_legacy_profile(
-        self, client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-    ) -> None:
-        import lumina.api.config as cfg
-
-        monkeypatch.setattr(cfg, "_PROFILES_DIR", tmp_path)
-        user = _register_user(client)
-        (tmp_path / f"{user['user_id']}.yaml").write_text("preferences: {}\n", encoding="utf-8")
-        panels = [{"id": "prefs", "data_source": "self_preferences"}]
-        with patch(
-            "lumina.api.routes.panels._resolve_caller_layout",
-            _fake_layout_with_panels(panels, domain_id=""),
-        ):
-            resp = client.patch(
-                "/api/panels/prefs",
-                json={"updates": {"theme": "dark"}},
-                headers=_auth_header(user["access_token"]),
-            )
-        assert resp.status_code == 409
-        assert not (tmp_path / user["user_id"] / "default.json").exists()
-
-    def test_get_reports_migration_from_filesystem_key_lookup(
+class TestInvalidProfiles:
+    def test_get_reports_invalid_profile_from_key_lookup(
         self, client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         import lumina.api.config as cfg
@@ -362,9 +322,9 @@ class TestUnmigratedYamlProfiles:
         user = _register_user(client)
         fs = FilesystemPersistenceAdapter(repo_root=tmp_path, log_dir=tmp_path / "logs")
         monkeypatch.setattr(cfg.PERSISTENCE, "load_profile", fs.load_profile)
-        legacy = tmp_path / "data" / "profiles" / user["user_id"] / "system.yaml"
-        legacy.parent.mkdir(parents=True)
-        legacy.write_text("preferences: {theme: dark}\n", encoding="utf-8")
+        invalid = tmp_path / "data" / "profiles" / user["user_id"] / "system.json"
+        invalid.parent.mkdir(parents=True)
+        invalid.write_text('{"preferences": []}', encoding="utf-8")
         panels = [{"id": "prefs", "data_source": "self_preferences"}]
         with patch(
             "lumina.api.routes.panels._resolve_caller_layout",
@@ -372,7 +332,7 @@ class TestUnmigratedYamlProfiles:
         ):
             resp = client.get("/api/panels/prefs", headers=_auth_header(user["access_token"]))
         assert resp.status_code == 409
-        assert "migrate-profiles-to-json.py" in resp.json()["detail"]
+        assert "Invalid profile" in resp.json()["detail"]
 
 
 # ─────────────────────────────────────────────────────────────

@@ -286,15 +286,6 @@ def test_inline_ui_overrides_are_validated_against_ui_contract(
         _rl.load_runtime_context(tmp_path, "runtime-config.json")
 
 
-def test_legacy_ui_sidecar_requires_conversion(tmp_path: pathlib.Path) -> None:
-    from lumina.core.config_contracts import ConfigContractError, load_runtime_ui_config
-
-    (tmp_path / "ui-config.yaml").write_text("ui_manifest: {}", encoding="utf-8")
-
-    with pytest.raises(ConfigContractError, match=r"convert .*ui-config\.yaml to ui-config\.json"):
-        load_runtime_ui_config(tmp_path, tmp_path / "runtime-config.json")
-
-
 # ─────────────────────────────────────────────────────────────
 # load_yaml: daemon config pattern (server.py use-case)
 # ─────────────────────────────────────────────────────────────

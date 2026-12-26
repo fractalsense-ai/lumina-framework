@@ -65,17 +65,6 @@ def test_load_subject_profile_rejects_invalid_structure(
         adapter.load_subject_profile(str(path))
 
 
-@pytest.mark.unit
-def test_load_profile_reports_legacy_yaml(tmp_path: Path) -> None:
-    adapter = FilesystemPersistenceAdapter(repo_root=tmp_path, log_dir=tmp_path / "ctl")
-    legacy = tmp_path / "data" / "profiles" / "learner-1" / "education.yaml"
-    legacy.parent.mkdir(parents=True)
-    legacy.write_text("entity_id: learner-1\n", encoding="utf-8")
-
-    with pytest.raises(ProfileContractError, match="migrate-profiles-to-json.py --apply"):
-        adapter.load_profile("learner-1", "education")
-
-
 # ── get_log_ledger_path with domain_id ────────────────────────────────────────
 
 

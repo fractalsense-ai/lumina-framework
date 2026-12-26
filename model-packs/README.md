@@ -133,8 +133,7 @@ PYTHONPATH=src python -c "from pathlib import Path; from lumina.core.pack_layout
 ```
 
 Runtime configuration, UI configuration and user profiles are schema-validated
-JSON. Existing user profile YAML must be converted with
-`scripts/migrate-profiles-to-json.py`; do not add new YAML configuration.
+JSON. Do not add new YAML configuration.
 
 ### 4. Write the entity profile template
 

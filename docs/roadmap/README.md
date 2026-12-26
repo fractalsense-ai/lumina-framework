@@ -44,8 +44,8 @@ glossary routing, JSON pack and module contracts, and selective activation.
 WS8 is underway. Runtime configuration and the domain registry moved to
 schema-validated JSON in [#105](https://github.com/fractalsense-ai/lumina-framework/pull/105).
 The current slice adds schema-validated JSON for pack UI sidecars and runtime
-profiles, including an explicit YAML-to-JSON migration path that preserves
-source files and refuses destination overwrites. Tool-adapter configuration
+profiles. There is no YAML fallback or migration path because no live
+deployment holds YAML data. Tool-adapter configuration
 remains; the integrity manifest stays in place pending WS4.
 
 ### Baseline and evidence
@@ -179,7 +179,7 @@ Biz and later verticals extend it.
 
 | Area | Direction | Workstream |
 |---|---|---|
-| Configuration contracts | Pack, module, runtime, domain registry, UI, and profile configuration use JSON validated by published JSON Schemas. Runtime profile reads and writes are JSON-only; `migrate-profiles-to-json.py` validates legacy YAML, preserves sources, and refuses destination overwrites. Tool-adapter configuration remains in a later WS8 slice. | WS2 (pack manifest and module config), WS8 |
+| Configuration contracts | Pack, module, runtime, domain registry, UI, and profile configuration use JSON validated by published JSON Schemas. Runtime profile reads and writes are JSON-only. Tool-adapter configuration remains in a later WS8 slice. | WS2 (pack manifest and module config), WS8 |
 | Metadata-driven admin UI | A DocType-style metadata layer over JSON Schema defines forms, lists, field help, and layout. The admin frontend generates its views from that metadata instead of hand-built screens. | WS9 |
 | Pack and MCP builders | Deterministic builders create and configure packs, and register MCP servers, tool schemas, backing services, and capability scopes, with validation and test invocation. AI may retrieve information and suggest values; it does not control the build. | WS10 |
 | MCP capabilities | MCP is the standard interface for tool discovery and invocation, not the implementation. Lumina decides which capabilities an actor may use and which are relevant to a request; backends such as ERPNext, databases, and APIs sit behind MCP servers. | WS5 |

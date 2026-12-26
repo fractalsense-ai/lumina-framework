@@ -193,30 +193,12 @@ class TestUpdateUserPreferences:
         # load_profile was called for the target user
         ctx.persistence.save_profile.assert_called()
 
-    def test_unmigrated_yaml_blocks_update_before_any_write(self, tmp_path) -> None:
-        ctx = _make_ctx()
-        target = tmp_path / "student-001" / "education.json"
-        target.parent.mkdir()
-        target.with_suffix(".yaml").write_text("preferences: {}\n", encoding="utf-8")
-        ctx.resolve_user_profile_path = MagicMock(return_value=target)
-        with pytest.raises(HTTPException) as exc_info:
-            _run(admin_profile.execute(
-                "update_user_preferences",
-                {"updates": {"theme": "dark"}, "domain_id": "education"},
-                _student_user(),
-                ctx,
-            ))
-        assert exc_info.value.status_code == 409
-        assert "migrate-profiles-to-json.py" in exc_info.value.detail
-        ctx.persistence.save_profile.assert_not_called()
-        ctx.persistence.save_subject_profile.assert_not_called()
-
-    def test_key_lookup_migration_error_is_409(self) -> None:
+    def test_key_lookup_invalid_profile_is_409(self) -> None:
         from lumina.core.profile_config import ProfileContractError
 
         ctx = _make_ctx()
         ctx.persistence.load_profile.side_effect = ProfileContractError(
-            "Legacy YAML profile requires migration: x.yaml; run scripts/migrate-profiles-to-json.py --apply"
+            "Invalid profile x.json: preferences: [] is not of type 'object'"
         )
         with pytest.raises(HTTPException) as exc_info:
             _run(admin_profile.execute("view_my_profile", {}, _student_user(), ctx))

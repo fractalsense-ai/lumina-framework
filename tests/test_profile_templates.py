@@ -335,33 +335,6 @@ class TestEnsureUserProfile:
         # Falls back to default (student)
         assert "learning_state" in profile
 
-    def test_legacy_yaml_profile_requires_explicit_migration(self, profile_env):
-        legacy = profile_env["profiles_dir"] / "user_legacy" / "education.yaml"
-        legacy.parent.mkdir(parents=True)
-        legacy.write_text("entity_id: user_legacy\n", encoding="utf-8")
-
-        from lumina.core.profile_config import ProfileContractError
-
-        with pytest.raises(ProfileContractError, match="migrate-profiles-to-json.py --apply"):
-            _ensure_user_profile(
-                "user_legacy",
-                "education",
-                template_path=profile_env["flat_template"],
-            )
-
-    def test_legacy_flat_yaml_profile_requires_explicit_migration(self, profile_env):
-        legacy = profile_env["profiles_dir"] / "user_flat_legacy.yaml"
-        legacy.write_text("entity_id: user_flat_legacy\n", encoding="utf-8")
-
-        from lumina.core.profile_config import ProfileContractError
-
-        with pytest.raises(ProfileContractError, match="migrate-profiles-to-json.py --apply"):
-            _ensure_user_profile(
-                "user_flat_legacy",
-                "default",
-                template_path=profile_env["flat_template"],
-            )
-
 
 # ---------------------------------------------------------------------------
 # Integration: real domain-pack layer files

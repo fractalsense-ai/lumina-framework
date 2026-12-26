@@ -7,21 +7,19 @@ from pathlib import Path
 from typing import Any
 
 from lumina.api.admin_context import AdminOperationContext
-from lumina.api import config as _cfg
 from lumina.core.profile_config import ProfileContractError
 
 
 async def _load_target_profile(
     ctx: AdminOperationContext, user_id: str, domain_key: str,
 ) -> dict[str, Any]:
-    """Load a profile, refusing to treat an unmigrated YAML profile as empty."""
+    """Load a profile; an invalid profile is a 409, not an empty profile."""
     try:
         profile = await ctx.run_in_threadpool(ctx.persistence.load_profile, user_id, domain_key)
         if isinstance(profile, dict) and profile:
             return profile
         path = Path(ctx.resolve_user_profile_path(user_id, domain_key))
         if not path.is_file():
-            _cfg.reject_unmigrated_yaml_profile(path, domain_key)
             return {}
         profile = await ctx.run_in_threadpool(ctx.persistence.load_subject_profile, str(path))
     except ProfileContractError as exc:

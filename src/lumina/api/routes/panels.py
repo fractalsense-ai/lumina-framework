@@ -37,15 +37,6 @@ _Resolver = Callable[
 # Helpers
 # ─────────────────────────────────────────────────────────────
 
-def _require_migrated(path: Path, domain_key: str) -> None:
-    from lumina.core.profile_config import ProfileContractError
-
-    try:
-        _cfg.reject_unmigrated_yaml_profile(path, domain_key)
-    except ProfileContractError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
-
-
 def _load_profile(user_id: str, domain_key: str = "") -> dict[str, Any]:
     """Load a user profile.
 
@@ -65,7 +56,6 @@ def _load_profile(user_id: str, domain_key: str = "") -> dict[str, Any]:
     domain_key = domain_key or "default"
     path = _resolve_user_profile_path(user_id, domain_key)
     if not path.is_file():
-        _require_migrated(path, domain_key)
         return {}
     profile = _cfg.PERSISTENCE.load_subject_profile(str(path))
     return profile if isinstance(profile, dict) else {}
@@ -614,7 +604,6 @@ async def update_panel_data(
     if profile_file.is_file():
         profile = await run_in_threadpool(_cfg.PERSISTENCE.load_subject_profile, profile_path)
     else:
-        _require_migrated(profile_file, profile_key)
         profile = {}
     if not isinstance(profile, dict):
         profile = {}

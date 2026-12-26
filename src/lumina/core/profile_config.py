@@ -60,7 +60,7 @@ def _reject_non_json_constant(value: str) -> None:
 
 def load_profile_config(path: Path) -> dict[str, Any]:
     if path.suffix.lower() != ".json":
-        raise ProfileContractError(f"Expected JSON profile: convert {path}")
+        raise ProfileContractError(f"Expected a .json profile: {path}")
     try:
         payload = path.read_text(encoding="utf-8")
     except OSError as exc:

@@ -17,23 +17,3 @@ Filesystem and database persistence validate profiles on read and write;
 invalid JSON or a profile that violates the shared schema fails explicitly.
 Transactional state belongs in the relevant system of record, not in
 Institutional Memory.
-
-To migrate existing filesystem profile YAML files, first run a validation-only
-preview:
-
-```powershell
-python scripts/migrate-profiles-to-json.py
-```
-
-After reviewing the proposed destinations, apply the conversion explicitly:
-
-```powershell
-python scripts/migrate-profiles-to-json.py --apply
-```
-
-The migration preserves each YAML source and refuses to overwrite an existing
-JSON destination. Flat `<user>.yaml` files map to
-`<user>/default.json`; hierarchical `<user>/<domain>.yaml` files map to
-`<user>/<domain>.json`. Runtime profile loading does not fall back to YAML; an
-unmigrated profile reports the migration command rather than silently
-initializing a fresh profile.

@@ -43,19 +43,6 @@ class FilesystemPersistenceAdapter(PersistenceAdapter):
     def load_profile(self, user_id: str, domain_key: str) -> dict[str, Any] | None:
         p = self._profile_path(user_id, domain_key)
         if not p.exists():
-            legacy_paths = [p.with_suffix(".yaml")]
-            if domain_key == "default":
-                legacy_paths.append(
-                    self.repo_root / self._PROFILES_DIR_NAME / f"{p.parent.name}.yaml"
-                )
-            legacy = next((path for path in legacy_paths if path.is_file()), None)
-            if legacy is not None:
-                from lumina.core.profile_config import ProfileContractError
-
-                raise ProfileContractError(
-                    f"Legacy YAML profile requires migration: {legacy}; "
-                    "run scripts/migrate-profiles-to-json.py --apply"
-                )
             return None
         return load_profile_config(p)
 

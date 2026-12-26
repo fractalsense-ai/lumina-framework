@@ -90,7 +90,4 @@ def load_runtime_ui_config(repo_root: Path, runtime_path: Path) -> dict[str, Any
     sidecar = runtime_path.with_name("ui-config.json")
     if sidecar.is_file():
         return _load_config(sidecar, "ui-config-schema-v1.json")
-    legacy = runtime_path.with_name("ui-config.yaml")
-    if legacy.exists():
-        raise ConfigContractError(f"Expected JSON configuration: convert {legacy} to {sidecar.name}")
     return {}
