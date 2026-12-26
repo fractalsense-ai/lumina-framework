@@ -1,13 +1,13 @@
 ---
-version: 1.13.0
-last_updated: 2026-12-22
+version: 1.14.0
+last_updated: 2026-12-24
 ---
 
 # Lumina Framework Roadmap
 
-**Version:** 1.13.0
+**Version:** 1.14.0
 **Status:** Active
-**Last updated:** 2026-12-22
+**Last updated:** 2026-12-24
 
 ---
 
@@ -44,16 +44,13 @@ glossary routing, JSON pack and module contracts, and selective activation.
 WS8 is underway. Runtime configuration and the domain registry moved to
 schema-validated JSON in [#105](https://github.com/fractalsense-ai/lumina-framework/pull/105).
 [#106](https://github.com/fractalsense-ai/lumina-framework/pull/106) adds
-schema-validated JSON for pack UI sidecars and runtime profiles. There is no
-YAML fallback or migration path because no live deployment holds YAML data.
-Tool-adapter declarations are now JSON validated against
-`tool-adapter-schema-v1.json`; discovery reads only JSON and repository
-verification rejects YAML adapters. Remaining application YAML: System pack
-`admin-operations.yaml` (admin command definitions read by the SLM command
-path), `domain-role-defaults.yaml`, `system-physics.yaml`, and
-`standards/framework-tier-defaults.yaml`. Replacing `admin-operations.yaml`
-with the WS14 typed operation catalog is the prerequisite for retiring the
-SLM normalizer. The integrity manifest stays in place pending WS4.
+schema-validated JSON for pack UI sidecars and runtime profiles, and
+tool-adapter declarations are now JSON validated against
+`tool-adapter-schema-v1.json`. Because there are
+[no live deployments](#no-live-deployments), neither has a YAML fallback or
+migration path; #106 removed the profile migration script and legacy-YAML
+guards before merge. The remaining WS8 work removes YAML outright. The
+[YAML removal inventory](#yaml-removal-inventory) lists everything that is left.
 
 The December 2026 architecture review set the target runtime model: a
 UI-first, governed task loop in which the model proposes each step and Lumina
@@ -77,6 +74,27 @@ replaces it with a [typed operation catalog](#typed-operation-catalog) that
 forms, the assistant, and the scheduler share. The
 [restoration scope audit](restoration-scope-audit.md) records what each
 workstream keeps, changes, and retires across the codebase.
+
+### No live deployments
+
+Lumina began as a learning environment, and the Framework took shape during
+that learning. It has never run as a live system, so there are no deployments,
+user profiles, ledgers, or configuration to preserve. The restoration
+standardizes the Framework; it does not upgrade an installed base. That
+means:
+
+- Formats are replaced directly. There are no migration scripts, legacy
+  readers, compatibility shims, or deprecation windows.
+- Files in the repository (pack configuration, fixtures, examples) are
+  converted in place in the same change that drops the old format.
+- Tests that only guard a migration or a legacy format are deleted, not kept.
+- Existing migration code is removed when its workstream touches it. The
+  `scripts/migrate-*.py` scripts (profiles to JSON, profiles to database,
+  module-keyed profiles, module states to database, ledger tiers) all assume
+  existing data. Each is removed after confirming nothing else calls it.
+
+Compatibility work starts with the first real deployment, which is a Lumina
+Biz pilot. From then on, format changes need a migration path.
 
 ### Baseline and evidence
 
@@ -152,7 +170,7 @@ only when its listed dependencies are satisfied.
 | WS5. Governed MCP capabilities | 4 | WS2, WS3 | Add capability references and one fixture-backed business-category MCP server. | One compatible backend can be swapped without core changes. Unauthorized capabilities are absent from context and rejected on execution. A tool is activated only after [sandbox verification](#sandbox-first-tool-verification). |
 | WS6. Governed task loop and PPA | 5–6 | WS2, WS3 | Implement the [first task-loop milestone](#first-task-loop-milestone). | Deterministic workflows avoid inference, the model proposes each step and Lumina verifies it, required evidence gates completion, and interrupted tasks resume from the task workspace. |
 | WS7. Cross-domain validation and benchmarks | 7 | WS4, WS5, WS6, WS13 | Define the Guild, Biz, and enterprise provisioning scenarios, metrics, and budgets. | The scenarios pass on a pinned revision with published evidence for the Lumina Biz gate. Scenario packs and game-specific integrations live in their application repositories or external fixtures, not in Framework `model-packs/`. |
-| WS8. Configuration contracts | 2–3 | WS2 | Migrate runtime configuration and the domain registry to JSON Schema first; then publish UI, profile, and tool-adapter schemas and migrate existing user profiles. | All configuration a builder can edit is schema-validated JSON, existing profiles are migrated, profile reads and writes use JSON only, and the custom YAML configuration loader is retired. System admin operations move to WS14 rather than being converted to JSON one-for-one. |
+| WS8. Configuration contracts | 2–3 | WS2 | Migrate runtime configuration and the domain registry to JSON Schema first; then publish UI, profile, and tool-adapter schemas. | Every item in the [YAML removal inventory](#yaml-removal-inventory) is done: the Framework reads no YAML at runtime, `yaml_loader` and `yaml_converter` are gone, PyYAML is not a dependency, and the profile migration script and legacy-YAML guards are removed. System admin operations move to WS14 rather than being converted to JSON one-for-one. |
 | WS9. Metadata layer and admin UI | 2–6 | WS8, WS3, WS13, WS14 | Define a DocType-style metadata layer over the configuration schemas and render one pack-manifest form and list view from it. | Administrators can view and edit configuration through generated forms and lists, with server-side schema validation and authorization on every write. The admin console scopes every view and write to the administrator's subtree of the [enterprise hierarchy](#enterprise-administration-direction). Each page can supply page context to the chat assistant. Every WS14 catalog operation is available as a generated form, and read operations as list views. |
 | WS10. Pack and MCP builders | 4–6 | WS9, WS5 | Build a pack builder that creates a valid pack from the template through the admin UI. | A pack can be created and configured, and MCP servers registered, scoped, validated, and test-invoked, through deterministic builders; AI assistance only suggests. Generated MCP manifests are reviewable and default to read-only. |
 | WS11. App Pack packaging | 2–4 | WS8, WS5 | Convert the `template` pack to the [App Pack layout](#app-pack-layout) as a pilot, with a converter for existing packs. | `system` and `template` use the App Pack layout, Lumina loads contracts from the namespace directory, a non-Lumina Agent Plugins client can read the portable layer, and installation stays separate from activation. |
@@ -215,7 +233,7 @@ Biz and later verticals extend it.
 
 | Area | Direction | Workstream |
 |---|---|---|
-| Configuration contracts | Pack, module, runtime, domain registry, UI, and profile configuration use JSON validated by published JSON Schemas. Runtime profile reads and writes are JSON-only. Tool adapters are JSON validated against `tool-adapter-schema-v1.json`. System admin operations, role defaults, system physics, and framework tier defaults remain in later WS8 slices. | WS2 (pack manifest and module config), WS8 |
+| Configuration contracts | Pack, module, runtime, domain registry, UI, and profile configuration use JSON validated by published JSON Schemas. Runtime profile reads and writes are JSON-only, and tool adapters are JSON validated against `tool-adapter-schema-v1.json`. Everything still in YAML is listed in the [YAML removal inventory](#yaml-removal-inventory). | WS2 (pack manifest and module config), WS8 |
 | Metadata-driven admin UI | A DocType-style metadata layer over JSON Schema defines forms, lists, field help, and layout. The admin frontend generates its views from that metadata instead of hand-built screens. | WS9 |
 | Pack and MCP builders | Deterministic builders create and configure packs, and register MCP servers, tool schemas, backing services, and capability scopes, with validation and test invocation. AI may retrieve information and suggest values; it does not control the build. | WS10 |
 | MCP capabilities | MCP is the standard interface for tool discovery and invocation, not the implementation. Lumina decides which capabilities an actor may use and which are relevant to a request; backends such as ERPNext, databases, and APIs sit behind MCP servers. | WS5 |
@@ -223,6 +241,28 @@ Biz and later verticals extend it.
 
 These are direction decisions. Each workstream confirms its contracts against
 the repository before implementation.
+
+#### YAML removal inventory
+
+From a full scan of tracked files and of every `yaml` reference in `src/`.
+With [no live deployments](#no-live-deployments), each item is converted or
+deleted directly.
+
+| Item | Where | Action | WS |
+|---|---|---|---|
+| Admin operation definitions | `model-packs/system/cfg/admin-operations.yaml` | Replaced by catalog entries, not converted. | WS14 |
+| Role and tier defaults | `model-packs/system/cfg/domain-role-defaults.yaml`, `standards/framework-tier-defaults.yaml` (read by `core/domain_roles.py`) | Convert to JSON with a schema; WS13 later replaces fixed tiers with scoped capabilities. | WS8, WS13 |
+| System physics duplicate | `model-packs/system/cfg/system-physics.yaml` | Delete; `system-physics.json` is the source. Fix the comment in `core/persona_builder.py` that still points at the YAML. | WS8 |
+| Custom YAML loader | `core/yaml_loader.py`, called by `core/domain_roles.py`, `core/adapter_indexer.py`, `core/slm.py`, `ingestion/extractors.py`, `ingestion/service.py` | Delete after its callers move to JSON or retire. | WS8 |
+| PyYAML | `pyproject.toml` dependency; imported directly by `retrieval/housekeeper.py` | Remove the dependency. The housekeeper indexes JSON only. | WS8 |
+| YAML fallbacks in loaders | `core/adapter_indexer.py` (`domain-physics.yaml`), `retrieval/housekeeper.py` (`*.yaml` discovery) | Remove; only JSON is discovered or read. | WS8 |
+| Converter tool | `src/lumina/systools/yaml_converter.py`, `model-packs/system/controllers/yaml_converter.py`, the `lumina-yaml-convert` CLI entry, `docs/1-commands/yaml-to-json-converter.md` | Delete after the conversions above. | WS8 |
+| Profile migration and legacy guards | `scripts/migrate-profiles-to-json.py`, `reject_unmigrated_yaml_profile` and its callers, the legacy checks in `persistence/filesystem.py` and the UI config loader, the legacy tool-adapter warning, and their tests | Done: removed in #106 and the tool-adapter slice. | WS8 |
+| Ingestion drafts | `ingestion/service.py` and `daemon/tasks.py` carry drafts as `yaml_content` and parse them on approval | Drafts become JSON validated against the target schema. | WS8, WS12 |
+| YAML as an uploaded document type | `ingestion/extractors.py`, `ingestion/service.py`, `services/ingestion/routes.py` | Open decision: ingest YAML uploads as plain text, or drop the type. | WS8 |
+| Examples | `docs/8-admin/meta-authority-policy-template.yaml`, `examples/invite-onboarding-example.yaml` | Convert to JSON or delete. | WS8 |
+| Document integrity manifest | `docs/MANIFEST.yaml` | WS4 decides whether Git revisions replace it. | WS4 |
+| Tool-owned files | `.github/workflows/*.yml`, `.github/FUNDING.yml`, `docker-compose.test.yml` | Stay YAML; GitHub and Docker require it. | — |
 
 ### Operational contract model
 

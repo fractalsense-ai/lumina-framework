@@ -1567,7 +1567,13 @@ artifacts:
   doc_version: 1.10.0
   status: active
   last_updated: 2026-12-12
-  sha256: a31ec094f48e69833fc8870056f0ea951a0bb1801c209a3857141238a20c0a47
+  sha256: 4397090a24f12356220c0705463d4304977d4a01dbc57278095fed0bbe4cf037
+- path: docs/roadmap/restoration-scope-audit.md
+  type: doc
+  doc_version: 0.3.0
+  status: active
+  last_updated: 2026-12-24
+  sha256: d1abd8b1bdac549910f0b01c4627221f87dbd6f95f1d32b7f9b9372d288f940e
 - path: docs/roadmap/slices/01-framework-boundary.md
   type: doc
   doc_version: 1.0.0

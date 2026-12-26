@@ -1,7 +1,7 @@
 ---
 title: "Restoration Scope Audit"
-version: 0.2.0
-last_updated: 2026-12-22
+version: 0.3.0
+last_updated: 2026-12-24
 ---
 
 # Restoration Scope Audit
@@ -59,7 +59,7 @@ a head start:
 | Standards | Most | Admin command schemas, role and RBAC schemas | Turn task graph schema, action card schema | Vertical business schemas need review. |
 | Web client | Dashboard and panels | Chat entry point, plugins | Slash commands, chat action and query cards | — |
 | Tests: 151 files, 2,942 cases | 78 files (21 only rename vertical labels) | 50 rewrite, 4 move | 19 | 73 files change; each is listed below. |
-| Docs: 103 outside `slices/` | 36 | 35 update, 26 rewrite | 6 | Each is listed below. |
+| Docs: 103 outside `slices/` | 35 | 36 update, 26 rewrite | 6 | Each is listed below. |
 | Roadmap slices: 36 | 21 | 8 mark as history, 4 update | — | 3 move to Lumina Biz. |
 
 ## System and template packs
@@ -68,7 +68,13 @@ YAML still present: `system/cfg/admin-operations.yaml`,
 `system/cfg/domain-role-defaults.yaml`, `system/cfg/system-physics.yaml`
 (duplicated by `system-physics.json`), and
 `standards/framework-tier-defaults.yaml`. Both packs already use
-`pack.json`.
+`pack.json`. The roadmap's
+[YAML removal inventory](README.md#yaml-removal-inventory) covers every
+remaining YAML file and code path, including those in `src/`. Lumina has
+never had a live deployment
+([no live deployments](README.md#no-live-deployments)). Every
+migration-related verdict here is therefore "delete now", with no
+migration window.
 
 | Item | Verdict | WS | Reason |
 |---|---|---|---|
@@ -77,7 +83,7 @@ YAML still present: `system/cfg/admin-operations.yaml`,
 | `system/cfg/system-physics.yaml` | Retire | WS8 | Duplicate of `system-physics.json`; keep one JSON source. |
 | `*/controllers/nlp_pre_interpreter.py` | Retire | WS12 | Replaced by core hygiene and optional pack `hygiene.json`. |
 | `system/domain-lib/reference/command-interpreter-spec-v1.md`, `*/turn-interpretation-spec-v1.md` | Retire | WS12, WS14 | Describe retiring interpreters. |
-| `system/controllers/yaml_converter.py` | Retire | WS8 | Migration aid only; remove after the last YAML conversion. |
+| `system/controllers/yaml_converter.py` | Retire | WS8 | Remove after the in-repo YAML is converted; there is no live data to migrate. |
 | `system/controllers/runtime_adapters.py`, `template/controllers/runtime_adapters.py` | Change | WS6, WS12 | Drop interpreter and normalizer hooks; keep only contract hooks. |
 | `system/controllers/*` integrity, evidence, freeze, and log validators | Change | WS11 | Executable tools leave the pack for MCP servers or core; the pack keeps contracts. |
 | `system/domain-lib/sensors/hw_*`, `system_health` | Change | WS11 | Same: tools move out, health contracts stay. |
@@ -99,7 +105,7 @@ YAML still present: `system/cfg/admin-operations.yaml`,
 | `api/routes/ops/*.py` | Change | WS14 | Keep the handlers as the execution core; register each behind its catalog descriptor. |
 | `api/structured_content.py` | Retire | WS9, WS14 | Chat cards replaced by generated list views. |
 | `api/governance.py` | Change | WS14 | `min_role` metadata becomes catalog capability and scope. |
-| `api/config.py`, `api/models.py`, `api/server.py`, `api/middleware.py` | Change | WS6, WS8, WS13 | Drop YAML compatibility after migration, move to task models, and authorize by capability and scope. |
+| `api/config.py`, `api/models.py`, `api/server.py`, `api/middleware.py` | Change | WS6, WS8, WS13 | Remove the legacy-YAML profile guard, move to task models, and authorize by capability and scope. |
 | `auth/auth.py`, `auth/operating_context.py` | Change | WS3, WS13 | Keep identity; extend organization/site scoping into the unit hierarchy with subtree delegation. |
 | `middleware/command_schema_registry.py` | Change | WS14 | Seed of the catalog; add output schemas, effect class, capability, scope, and approval policy. |
 | `middleware/invariant_checker.py`, `output_validator.py` | Keep | WS6 | Deterministic checks for task-loop step verification. |
@@ -280,7 +286,7 @@ change.
 | `test_module_state_persistence` | 22 | Keep+L | WS6 | Per-actor module state across all adapters. |
 | `test_scoped_persistence` | 48 | Keep+L | WS5, WS13 | Three-tier ledger routing; extend to unit hierarchy. |
 | `test_profile_templates` | 23 | Keep+L | WS8 | Base → domain → role profile layering; stays separate from the configuration cascade. |
-| `test_profile_migration` | 4 | Retire | WS8 | Tests `scripts/migrate-profiles-to-json.py`; retire with the script after the migration window. |
+| `test_profile_migration` | 4 | Retire | WS8 | Tests `scripts/migrate-profiles-to-json.py`. Done: deleted with the script in #106. |
 
 ### System Log and audit
 
@@ -416,8 +422,8 @@ platform" as each document is touched.
 
 | Verdict | Documents |
 |---|---|
-| Keep | 36 |
-| Update | 35 |
+| Keep | 35 |
+| Update | 36 |
 | Rewrite | 26 |
 | Retire | 6 |
 | Total | 103 |
@@ -436,7 +442,7 @@ platform" as each document is touched.
 | `1-commands/ppa-orchestrator-demo.md` | Keep | WS6 | — |
 | `1-commands/system-log-validator.md` | Keep | WS5 | — |
 | `1-commands/verify-repo-integrity.md` | Keep | WS4 | — |
-| `1-commands/yaml-to-json-converter.md` | Retire | WS8 | Migration aid; removed with the converter. |
+| `1-commands/yaml-to-json-converter.md` | Retire | WS8 | Removed with the converter; nothing to migrate. |
 | `2-syscalls/README.md` | Update | WS6 | Index. |
 | `2-syscalls/api-routes-reference.md` | Rewrite | WS6, WS14 | Chat and role-tier command routes. |
 | `2-syscalls/lumina-api-server.md` | Rewrite | WS6, WS14 | Describes the chat turn pipeline. |
@@ -447,7 +453,7 @@ platform" as each document is touched.
 | `3-functions/persistence-adapter.md` | Keep | WS6 | — |
 | `4-formats/README.md` | Keep | — | — |
 | `4-formats/artifact-manifest-format.md` | Update | WS8 | YAML snippets to JSON. |
-| `4-formats/entity-profile-format.md` | Keep | WS8 | YAML is the migration source. |
+| `4-formats/entity-profile-format.md` | Update | WS8 | Drop the YAML migration-source wording; JSON is the only format. Done in #106. |
 | `4-formats/tool-adapter-versioning.md` | Update | WS8 | Tool adapters are JSON. |
 | `5-standards/README.md` | Keep | — | — |
 | `5-standards/adapter-naming-convention.md` | Update | WS12 | Drop interpreter adapter names. |
