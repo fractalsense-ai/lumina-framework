@@ -1,7 +1,7 @@
 """Adapter Indexer — zero-AI-compute directory scanner for tool adapters.
 
 Walks ``model-packs/*/modules/*/tool-adapters/`` directories and reads
-YAML adapter definitions, building an index keyed by adapter ID.  Also
+schema-validated JSON adapter definitions, building an index keyed by adapter ID.  Also
 discovers ``controllers/runtime_adapters.py`` and ``controllers/tool_adapters.py``
 by naming convention.
 
@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from lumina.core.config_contracts import ConfigContractError, load_tool_adapter
 from lumina.core.yaml_loader import load_yaml
 
 log = logging.getLogger(__name__)
@@ -130,11 +131,14 @@ class RouterIndex:
 # Scanning
 # ---------------------------------------------------------------------------
 
-_ADAPTER_YAML_GLOB = "*-adapter-v*.yaml"
+_ADAPTER_JSON_GLOB = "*-adapter-v*.json"
 
 
 def scan_tool_adapters(domain_pack_path: Path) -> dict[str, AdapterEntry]:
-    """Discover tool adapter YAML files under ``modules/*/tool-adapters/``.
+    """Discover tool adapter JSON files under ``modules/*/tool-adapters/``.
+
+    Each file is validated against ``standards/tool-adapter-schema-v1.json``;
+    invalid files are skipped with a warning.
 
     Parameters
     ----------
@@ -157,32 +161,23 @@ def scan_tool_adapters(domain_pack_path: Path) -> dict[str, AdapterEntry]:
         if not ta_dir.is_dir():
             continue
 
-        for yaml_path in sorted(ta_dir.glob(_ADAPTER_YAML_GLOB)):
+        for json_path in sorted(ta_dir.glob(_ADAPTER_JSON_GLOB)):
             try:
-                data = load_yaml(yaml_path)
-            except Exception as exc:
-                log.warning("Skipping unparseable adapter file %s: %s", yaml_path.name, exc)
-                continue
-
-            if not isinstance(data, dict):
-                log.warning("Adapter file %s did not parse to a mapping — skipping", yaml_path.name)
-                continue
-
-            adapter_id = data.get("id", "")
-            if not adapter_id:
-                log.warning("Adapter file %s missing 'id' field — skipping", yaml_path.name)
+                data = load_tool_adapter(json_path)
+            except ConfigContractError as exc:
+                log.warning("Skipping invalid tool adapter %s: %s", json_path.name, exc)
                 continue
 
             entry = AdapterEntry(
-                adapter_id=str(adapter_id),
-                domain_id=str(data.get("domain_id", "")),
-                module_path=str(module_dir.relative_to(domain_pack_path)),
-                tool_name=str(data.get("tool_name", yaml_path.stem)),
-                version=str(data.get("version", "0.0.0")),
+                adapter_id=str(data["id"]),
+                domain_id=str(data["domain_id"]),
+                module_path=module_dir.relative_to(domain_pack_path).as_posix(),
+                tool_name=str(data["tool_name"]),
+                version=str(data["version"]),
                 call_types=tuple(data.get("call_types") or []),
-                input_schema=data.get("input_schema") or {},
-                output_schema=data.get("output_schema") or {},
-                source_file=str(yaml_path.relative_to(domain_pack_path)),
+                input_schema=data["input_schema"],
+                output_schema=data["output_schema"],
+                source_file=json_path.relative_to(domain_pack_path).as_posix(),
             )
             result[entry.adapter_id] = entry
 

@@ -27,6 +27,6 @@ JSON schemas, data structures, and file format specifications.
 | [retrieval-index-schema-v1.json](../../retrieval/retrieval-index-schema-v1.json) | RAG retrieval index schema |
 | [artifact-manifest-format](artifact-manifest-format.md) | Format specification for `docs/MANIFEST.yaml` — the core artifact registry |
 | [entity-profile-format](entity-profile-format.md) | JSON profile structure, validation boundaries, and migration from YAML |
-| [tool-adapter-versioning](tool-adapter-versioning.md) | Version lifecycle for tool adapter YAML declarations |
+| [tool-adapter-versioning](tool-adapter-versioning.md) | Version lifecycle for tool adapter JSON declarations |
 
 All schemas are stored under [`../standards/`](../../standards/) and [`../ledger/`](../../ledger/). This index provides a navigable reference.

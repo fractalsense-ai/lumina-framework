@@ -62,10 +62,7 @@ def write_from_template(
     merged = _deep_merge(template.default_structure, validated_payload)
 
     # Serialize
-    if template.file_format == "yaml":
-        content = _to_yaml(merged)
-    else:
-        content = json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
+    content = json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
 
     # Atomic write: temp file → rename
     target_path = target_path.resolve()
@@ -109,17 +106,3 @@ def _deep_merge(base: dict[str, Any], overlay: dict[str, Any]) -> dict[str, Any]
         else:
             result[key] = value
     return result
-
-
-def _to_yaml(data: dict[str, Any]) -> str:
-    """Minimal YAML serialiser for simple nested dicts/lists/scalars.
-
-    Uses ``lumina.core.yaml_loader`` round-trip if available, otherwise
-    falls back to a compact JSON representation (still valid YAML).
-    """
-    try:
-        import yaml as _yaml  # type: ignore[import-untyped]
-        return _yaml.safe_dump(data, default_flow_style=False, sort_keys=False)
-    except ImportError:
-        # JSON is a subset of YAML — perfectly valid
-        return json.dumps(data, indent=2, ensure_ascii=False) + "\n"

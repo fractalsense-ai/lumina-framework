@@ -322,7 +322,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-12
-  sha256: 3888a82bf065dcc5349c71f2e891348cf790ef4350e110895edb5f987abe76a6
+  sha256: bb046a86ccb43742fd41b79e0e87206cbdadea2236b3f03b9ba209c790ff0588
 - path: docs/4-formats/artifact-manifest-format.md
   type: doc
   section: 4
@@ -340,10 +340,10 @@ artifacts:
 - path: docs/4-formats/tool-adapter-versioning.md
   type: doc
   section: 4
-  doc_version: 1.0.0
+  doc_version: 1.1.0
   status: active
-  last_updated: 2026-03-12
-  sha256: 3fd301c563aacfec0df4c3c3a0f663edff225e8661ff5ca3bdc0fc04668d9c9e
+  last_updated: 2026-12-19
+  sha256: d7abb85c531128cfc3eab50b9646efa17a639572f7cc628865eb05643458e0b4
 - path: docs/5-standards/README.md
   type: doc
   section: 5
@@ -354,10 +354,10 @@ artifacts:
 - path: docs/5-standards/adapter-naming-convention.md
   type: doc
   section: 5
-  doc_version: 1.0.0
+  doc_version: 1.1.0
   status: active
-  last_updated: 2026-03-20
-  sha256: 8bf17fe809725d75e2411e5840d5de6887f4e89991d368059007eb76c5d65663
+  last_updated: 2026-12-19
+  sha256: 1f18712cdbc0f0474d5f2fb70bad9f24233487e3284a5663cc825a1c8049b701
 - path: docs/5-standards/document-versioning-policy.md
   type: doc
   section: 5
@@ -427,7 +427,7 @@ artifacts:
   doc_version: 1.1.0
   status: active
   last_updated: 2026-03-18
-  sha256: edb46ba42d4d3c049a216aabd5595ea18af14fadd5609322570b497ec974787c
+  sha256: d11e63ad06f27e8b940051497a16f748d1b8b5251d959bbe143d3b757bbfe801
 - path: docs/7-concepts/domain-evidence-extension.md
   type: doc
   section: 7
@@ -448,7 +448,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-20
-  sha256: 7b6cd162ac97e9dc2d3cc20ce876a79645050dc40bcc8c7b8d659e6c9b2956da
+  sha256: ce15ce39291ce5cd90f8c1c0c26ea6844f543f3e041045b959d9fda7f56388bc
 - path: docs/8-admin/governance-dashboard.md
   type: doc
   section: 8
@@ -483,7 +483,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-04-03
-  sha256: 03526bf38d68a7fab04cefcb7623017e58a4c8f0702f57cba15feebd980d0b51
+  sha256: 8d29f31cd2e29118b957db7d38d5c3c7fb2151088320218926afc9db308861ad
 - path: docs/8-admin/logic-scraping.md
   type: doc
   section: 8
@@ -853,7 +853,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-12
-  sha256: 2126259cbc0604914053b1f123e096afe715a92d6093ece3dee8d2cf477a071b
+  sha256: 0f230cdf78ac685e75722bc7ddae786a9f27bc1dc35dd43b24a1c77150bf02fe
 - path: standards/domain-authority-track-schema-v1.json
   type: schema
   doc_version: 1.0.0
@@ -980,7 +980,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-08
-  sha256: e09ce649aeceeb16f54cddcf81f091f1254d2b7362e58a78963c9325fe498d10
+  sha256: 3acb042ae00f335f03345c95add59199eb2e0f71f8a5bf935544fb56c8e4682d
 - path: standards/state-transaction-schema-v1.json
   type: schema
   doc_version: 1.0.0
@@ -1458,7 +1458,7 @@ artifacts:
   doc_version: 0.1.0
   status: active
   last_updated: 2026-12-12
-  sha256: 4625c86b1abdc5d9abe5a44c817e4a49c7ffaf4c6b4c5d77fd571c4a3f903162
+  sha256: b662f46f8841d50e589392c60245797242880ebbbae294115b20f59d494b9cc7
 - path: model-packs/template/domain-physics.json
   type: config
   doc_version: 0.1.0
@@ -1495,12 +1495,12 @@ artifacts:
   status: active
   last_updated: 2026-12-12
   sha256: 39ceae4529ac31fcf2461c59aeafb829c94560e0e38138fc798fe1020e278c5f
-- path: model-packs/template/modules/example-module/tool-adapters/example-tool-adapter-v1.yaml
+- path: model-packs/template/modules/example-module/tool-adapters/example-tool-adapter-v1.json
   type: config
   doc_version: 0.1.0
   status: active
-  last_updated: 2026-04-17
-  sha256: 04312f71d8b52f676a657e6f366d014f10a2164b6dddf3bc376cd73b4c6e9a03
+  last_updated: 2026-12-19
+  sha256: bdc67b4bfe2d32e80a3ab8ff8d31197099d49e0c7c7213d91e12d498aa37ec4a
 - path: model-packs/template/profiles/entity.json
   type: config
   doc_version: 0.1.0
@@ -1567,7 +1567,7 @@ artifacts:
   doc_version: 1.10.0
   status: active
   last_updated: 2026-12-12
-  sha256: 857777b4000cbbea20115dca3d3729be7eb135a7dbb46d04903e07cf28c3b303
+  sha256: 89385ffe6777632e353d97c1ffd7041621b8e6f0f7c4af6a129b2e90a12e5716
 - path: docs/roadmap/slices/01-framework-boundary.md
   type: doc
   doc_version: 1.0.0

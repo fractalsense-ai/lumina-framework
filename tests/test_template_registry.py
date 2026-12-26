@@ -57,7 +57,7 @@ class TestTemplateFields:
         assert "{" in template.target_pattern  # at least one placeholder
 
     def test_valid_file_format(self, template: Template):
-        assert template.file_format in ("json", "yaml")
+        assert template.file_format == "json"
 
     def test_default_structure_is_dict(self, template: Template):
         assert isinstance(template.default_structure, dict)

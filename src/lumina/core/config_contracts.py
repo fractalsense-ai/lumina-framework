@@ -1,4 +1,4 @@
-"""Read runtime, registry, and UI JSON contracts without activating a pack."""
+"""Read runtime, registry, UI, and tool-adapter JSON contracts without activating a pack."""
 from __future__ import annotations
 
 import json
@@ -19,7 +19,7 @@ class ConfigContractError(RuntimeError):
     """A configuration document cannot be loaded."""
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=8)
 def _validator(schema_name: str) -> Draft202012Validator:
     schema = json.loads((_STANDARDS / schema_name).read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
@@ -67,6 +67,10 @@ def load_runtime_config(path: Path) -> dict[str, Any]:
 
 def load_domain_registry_config(path: Path) -> dict[str, Any]:
     return _load_config(path, "domain-registry-schema-v1.json")
+
+
+def load_tool_adapter(path: Path) -> dict[str, Any]:
+    return _load_config(path, "tool-adapter-schema-v1.json")
 
 
 def load_runtime_ui_config(repo_root: Path, runtime_path: Path) -> dict[str, Any]:

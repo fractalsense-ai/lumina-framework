@@ -177,17 +177,22 @@ def check_domain_tool_adapter_linkage(errors: list[str]) -> None:
             )
             continue
 
+        for legacy_file in sorted(adapter_dir.glob("*.y*ml")):
+            errors.append(
+                f"{legacy_file.relative_to(REPO_ROOT)}: tool adapters must be JSON; convert to .json"
+            )
+
+        from lumina.core.config_contracts import ConfigContractError, load_tool_adapter
+
         available_ids: set[str] = set()
-        for adapter_file in adapter_dir.glob("*.yaml"):
+        for adapter_file in sorted(adapter_dir.glob("*.json")):
             try:
-                adapter_cfg = load_yaml(adapter_file)
-            except Exception as exc:
-                errors.append(f"{adapter_file.relative_to(REPO_ROOT)} parse error: {exc}")
+                adapter_cfg = load_tool_adapter(adapter_file)
+            except ConfigContractError as exc:
+                errors.append(f"{adapter_file.relative_to(REPO_ROOT)}: {exc}")
                 continue
 
-            adapter_id = adapter_cfg.get("id")
-            if isinstance(adapter_id, str) and adapter_id.strip():
-                available_ids.add(adapter_id.strip())
+            available_ids.add(str(adapter_cfg["id"]).strip())
 
         for adapter_id in declared_ids:
             if adapter_id not in available_ids:
