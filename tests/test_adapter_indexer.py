@@ -169,6 +169,16 @@ class TestScanToolAdapters:
         assert result == {}
         assert "authorization" in caplog.text
 
+    @pytest.mark.parametrize("blank_id", ["", "   "])
+    def test_skips_adapter_with_blank_id(self, tmp_path: Path, caplog, blank_id: str):
+        _write_json(
+            tmp_path / "modules" / "m1" / "tool-adapters" / "blank-adapter-v1.json",
+            _adapter(id=blank_id),
+        )
+        result = scan_tool_adapters(tmp_path)
+        assert result == {}
+        assert "blank-adapter-v1.json" in caplog.text
+
     def test_to_dict(self, fake_domain_pack: Path):
         result = scan_tool_adapters(fake_domain_pack)
         entry = result["adapter/test/sample/v1"]

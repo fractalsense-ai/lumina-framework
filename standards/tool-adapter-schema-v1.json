@@ -24,6 +24,7 @@
     },
     "id": {
       "type": "string",
+      "pattern": "\\S",
       "description": "Unique adapter identifier (format: adapter/{domain-short}/{tool-name}/v{major})"
     },
     "version": {

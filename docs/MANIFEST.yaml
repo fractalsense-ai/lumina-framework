@@ -980,7 +980,7 @@ artifacts:
   doc_version: 1.0.0
   status: active
   last_updated: 2026-03-08
-  sha256: eab59ab1859646d9b0cb6c49c7805b5cb4a5cc91f1bbd48a1d14dad6a4aa843c
+  sha256: 3acb042ae00f335f03345c95add59199eb2e0f71f8a5bf935544fb56c8e4682d
 - path: standards/state-transaction-schema-v1.json
   type: schema
   doc_version: 1.0.0
