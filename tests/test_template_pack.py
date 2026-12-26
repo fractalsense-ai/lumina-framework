@@ -250,10 +250,10 @@ class TestFileExistence:
         assert (_PACK_ROOT / "cfg" / "runtime-config.json").exists()
 
     def test_domain_profile_extension_exists(self):
-        assert (_PACK_ROOT / "cfg" / "domain-profile-extension.yaml").exists()
+        assert (_PACK_ROOT / "cfg" / "domain-profile-extension.json").exists()
 
     def test_entity_profile_exists(self):
-        assert (_PACK_ROOT / "profiles" / "entity.yaml").exists()
+        assert (_PACK_ROOT / "profiles" / "entity.json").exists()
 
     def test_persona_prompt_exists(self):
         assert (_PACK_ROOT / "prompts" / "domain-persona-v1.md").exists()

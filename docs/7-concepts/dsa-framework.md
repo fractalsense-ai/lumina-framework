@@ -114,7 +114,7 @@ Each domain defines its own evidence schema and runtime pipeline (for example, a
 
 ### State Storage
 
-- The compressed state is stored in the entity profile (YAML)
+- The compressed state is stored in the entity profile (JSON)
 - A hash of the state is committed to the System Logs as part of each `TraceEvent`
 - The full state object is not stored in the System Logs (only its hash)
 

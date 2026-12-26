@@ -91,14 +91,14 @@ _register(Template(
 
 _register(Template(
     template_id="entity-profile",
-    description="New entity profile YAML",
+    description="New entity profile JSON",
     required_fields=("profile_id", "entity_name", "domain_id"),
     default_structure={
         "history": [],
         "preferences": {},
     },
-    target_pattern="model-packs/{domain_short}/profiles/{profile_id}.yaml",
-    file_format="yaml",
+    target_pattern="model-packs/{domain_short}/profiles/{profile_id}.json",
+    file_format="json",
 ))
 
 _register(Template(

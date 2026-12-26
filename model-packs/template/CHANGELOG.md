@@ -16,7 +16,7 @@ Version numbers use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `controllers/nlp_pre_interpreter.py` with Phase A stub.
 - `controllers/template_operations.py` ops dispatcher skeleton.
 - `controllers/ops/_helpers.py` with guard/profile/commitment patterns.
-- `profiles/entity.yaml` default entity profile.
-- `cfg/domain-profile-extension.yaml` domain-wide profile layer.
+- `profiles/entity.json` default entity profile.
+- `cfg/domain-profile-extension.json` domain-wide profile layer.
 - `prompts/domain-persona-v1.md` persona template.
 - `domain-lib/reference/turn-interpretation-spec-v1.md` turn interpretation schema.

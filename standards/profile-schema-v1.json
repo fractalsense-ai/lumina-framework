@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://projectlumina.org/standards/profile-schema-v1.json",
+  "schema_version": "1.0.0",
+  "last_updated": "2026-12-16",
+  "title": "Lumina Entity Profile",
+  "description": "Common profile structure. Domain packs own additional profile fields and their operational meaning.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "entity_id": { "type": ["string", "null"] },
+    "subject_id": { "type": ["string", "null"] },
+    "operator_id": { "type": ["string", "null"] },
+    "profile_id": { "type": ["string", "null"] },
+    "domain_id": { "type": ["string", "null"] },
+    "organization_id": { "type": ["string", "null"] },
+    "site_id": { "type": ["string", "null"] },
+    "display_name": { "type": ["string", "null"] },
+    "entity_name": { "type": ["string", "null"] },
+    "preferences": { "type": "object" },
+    "state": { "type": "object" },
+    "entity_state": { "type": "object" },
+    "consent": { "type": "object" },
+    "session_history": { "type": "object" },
+    "history": { "type": "array" }
+  },
+  "additionalProperties": true
+}

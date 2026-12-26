@@ -46,9 +46,9 @@ Design constraints:
 Usage::
 
     from lumina.orchestrator.ppa_orchestrator import PPAOrchestrator, load_domain_physics
-    from lumina.core.yaml_loader import load_yaml
+    from lumina.core.profile_config import load_profile_config
     domain  = load_domain_physics("model-packs/system/modules/system-core/domain-physics.json")
-    profile = load_yaml("model-packs/system/modules/system-core/operator-profile.yaml")
+    profile = load_profile_config(Path("model-packs/system/modules/system-core/operator-profile.json"))
     orch    = PPAOrchestrator(domain, profile, ledger_path="session.jsonl")
     contract, action = orch.process_turn(task_spec, evidence)
 """
@@ -167,7 +167,7 @@ class PPAOrchestrator:
         Args:
             domain_physics:  Domain physics dict (from ``load_domain_physics``).
             subject_profile: Subject profile dict (any domain; load with
-                             ``yaml_loader.load_yaml`` or equivalent).
+                             ``profile_config.load_profile_config`` or equivalent).
             ledger_path:     Path to the JSONL System Log ledger file.
             session_id:      Optional session UUID; generated if omitted.
             domain_lib_step_fn: Optional domain-lib callable with signature

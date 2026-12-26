@@ -8,7 +8,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from lumina.core.config_contracts import load_runtime_config
+from lumina.core.config_contracts import load_runtime_config, load_runtime_ui_config
 from lumina.core.module_config import load_module_config
 from lumina.core.pack_manifest import load_pack_manifest
 
@@ -145,5 +145,6 @@ def validate_pack_layout(repo_root: Path, pack_id: str) -> None:
         raise ValueError(f"Pack physics identity mismatch: {pack_id}")
     for entry_point in manifest["entry_points"].values():
         _contained(pack, entry_point, pack)
+    load_runtime_ui_config(repo_root, pack / manifest["entry_points"]["runtime_config"])
     _contained(pack, "domain-lib", pack)
     load_module_glossaries(repo_root, pack_id)

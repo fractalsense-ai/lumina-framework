@@ -30,14 +30,14 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from lumina.orchestrator.ppa_orchestrator import PPAOrchestrator, load_domain_physics  # noqa: E402
-from lumina.core.yaml_loader import load_yaml  # noqa: E402
+from lumina.core.profile_config import load_profile_config  # noqa: E402
 from lumina.systools.system_log_validator import load_ledger, verify_chain  # noqa: E402
 
 _DOMAIN_PHYSICS_PATH = (
     _REPO_ROOT / "model-packs" / "system" / "modules" / "system-core" / "domain-physics.json"
 )
 _OPTIONAL_PROFILE_PATH = (
-    _REPO_ROOT / "model-packs" / "system" / "modules" / "system-core" / "example-operator-profile.yaml"
+    _REPO_ROOT / "model-packs" / "system" / "modules" / "system-core" / "operator-profile.json"
 )
 
 _FALLBACK_PROFILE: dict[str, Any] = {
@@ -215,7 +215,7 @@ def run_demo() -> None:
     print("\nLoading optional profile from:")
     print(f"  {_OPTIONAL_PROFILE_PATH}")
     try:
-        profile = load_yaml(_OPTIONAL_PROFILE_PATH)
+        profile = load_profile_config(_OPTIONAL_PROFILE_PATH)
         if not profile.get("organization_id") or not profile.get("site_id"):
             raise ValueError("missing organization/site scope")
         print(f"  -> Subject: {profile.get('display_name', 'Unknown')}")

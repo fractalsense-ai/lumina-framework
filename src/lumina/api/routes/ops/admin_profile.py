@@ -3,10 +3,28 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from lumina.api.admin_context import AdminOperationContext
-from lumina.api import config as _cfg
+from lumina.core.profile_config import ProfileContractError
+
+
+async def _load_target_profile(
+    ctx: AdminOperationContext, user_id: str, domain_key: str,
+) -> dict[str, Any]:
+    """Load a profile; an invalid profile is a 409, not an empty profile."""
+    try:
+        profile = await ctx.run_in_threadpool(ctx.persistence.load_profile, user_id, domain_key)
+        if isinstance(profile, dict) and profile:
+            return profile
+        path = Path(ctx.resolve_user_profile_path(user_id, domain_key))
+        if not path.is_file():
+            return {}
+        profile = await ctx.run_in_threadpool(ctx.persistence.load_subject_profile, str(path))
+    except ProfileContractError as exc:
+        raise ctx.HTTPException(status_code=409, detail=str(exc)) from exc
+    return profile if isinstance(profile, dict) else {}
 
 
 async def execute(
@@ -26,18 +44,7 @@ async def execute(
         if not domain_key:
             domain_key = ctx.domain_registry.resolve_default_for_user(user_data)
 
-        # Key-based lookup first (DB or filesystem)
-        _profile = await ctx.run_in_threadpool(ctx.persistence.load_profile, caller_id, domain_key)
-
-        # Legacy fallback: flat path and hierarchical path
-        if not _profile or not isinstance(_profile, dict):
-            _hier_path = str(ctx.resolve_user_profile_path(caller_id, domain_key))
-            try:
-                _profile = await ctx.run_in_threadpool(ctx.persistence.load_subject_profile, _hier_path)
-            except Exception:
-                _profile = {}
-        if not isinstance(_profile, dict):
-            _profile = {}
+        _profile = await _load_target_profile(ctx, caller_id, domain_key)
         _prefs = _profile.get("preferences") or {}
         _modules_state = _profile.get("modules") if isinstance(_profile.get("modules"), dict) else {}
         return {
@@ -75,16 +82,7 @@ async def execute(
         if not domain_key:
             domain_key = ctx.domain_registry.resolve_default_for_user(user_data)
 
-        # Load profile — key-based first, then legacy path fallback
-        _profile = await ctx.run_in_threadpool(ctx.persistence.load_profile, target_user_id, domain_key)
-        if not _profile or not isinstance(_profile, dict):
-            _profile_path = str(ctx.resolve_user_profile_path(target_user_id, domain_key))
-            try:
-                _profile = await ctx.run_in_threadpool(ctx.persistence.load_subject_profile, _profile_path)
-            except Exception:
-                _profile = {}
-        if not isinstance(_profile, dict):
-            _profile = {}
+        _profile = await _load_target_profile(ctx, target_user_id, domain_key)
 
         _prefs = _profile.setdefault("preferences", {})
         for k, v in updates.items():

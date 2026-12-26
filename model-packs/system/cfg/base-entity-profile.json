@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../standards/profile-schema-v1.json",
+  "entity_id": null,
+  "organization_id": "<ORGANIZATION_ID>",
+  "site_id": "<SITE_ID>",
+  "domain_id": null,
+  "display_name": null,
+  "preferences": {
+    "language": "en"
+  },
+  "state": {}
+}

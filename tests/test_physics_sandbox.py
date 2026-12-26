@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 
 from lumina.auth import auth
 from lumina.persistence.adapter import NullPersistenceAdapter
-from lumina.core.yaml_loader import load_yaml as _load_yaml
+from lumina.core.profile_config import load_profile_config
 from lumina.core.domain_registry import DomainRegistry
 from lumina.core.runtime_loader import load_runtime_context
 
@@ -66,12 +66,15 @@ _VALID_TURN_DATA = {
 
 
 @pytest.fixture
-def api_module(monkeypatch: pytest.MonkeyPatch):
+def api_module(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     monkeypatch.setenv("LUMINA_RUNTIME_CONFIG_PATH", "model-packs/template/cfg/runtime-config.json")
     monkeypatch.delenv("LUMINA_DOMAIN_REGISTRY_PATH", raising=False)
     mod = _load_api_module()
     mod.PERSISTENCE = NullPersistenceAdapter()
     mod.BOOTSTRAP_MODE = True
+    import lumina.api.config as config_module
+    monkeypatch.setattr(config_module, "PERSISTENCE", mod.PERSISTENCE)
+    monkeypatch.setattr(config_module, "_PROFILES_DIR", tmp_path / "profiles")
     mod.DOMAIN_REGISTRY = DomainRegistry(
         repo_root=_REPO_ROOT,
         single_config_path="model-packs/template/cfg/runtime-config.json",
@@ -81,7 +84,7 @@ def api_module(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(auth, "JWT_SECRET", "test-secret-sandbox")
 
     def _load_scoped_profile(path):
-        profile = _load_yaml(path)
+        profile = load_profile_config(Path(path))
         if isinstance(profile, dict):
             profile["organization_id"] = "test-org"
             profile["site_id"] = "test-site"

@@ -49,7 +49,7 @@ def test_runtime_loader_loads_pack_declared_nlp_context_hook(tmp_path: Path) -> 
     (tmp_path / "global.md").write_text("Global", encoding="utf-8")
     (tmp_path / "domain.md").write_text("Domain", encoding="utf-8")
     (tmp_path / "turn.md").write_text("Turn", encoding="utf-8")
-    (tmp_path / "profile.yaml").write_text("{}", encoding="utf-8")
+    (tmp_path / "profile.json").write_text("{}", encoding="utf-8")
     (tmp_path / "physics.json").write_text(
         json.dumps({"id": "fixture", "version": "1"}),
         encoding="utf-8",
@@ -69,7 +69,7 @@ def test_runtime_loader_loads_pack_declared_nlp_context_hook(tmp_path: Path) -> 
                 "domain_system_prompt_path": "domain.md",
                 "turn_interpretation_prompt_path": "turn.md",
                 "domain_physics_path": "physics.json",
-                "subject_profile_path": "profile.yaml",
+                "subject_profile_path": "profile.json",
             },
             "adapters": {
                 key: {"module_path": "adapter.py", "callable": name}

@@ -23,7 +23,7 @@ def db(tmp_path: Path):
 
 @pytest.mark.unit
 def test_sqlite_save_subject_profile(db: SQLitePersistenceAdapter, tmp_path: Path) -> None:
-    profile_path = str(tmp_path / "profiles" / "student.yaml")
+    profile_path = str(tmp_path / "profiles" / "student.json")
     db.save_subject_profile(profile_path, {"student_id": "s1", "level": 3})
     assert Path(profile_path).exists()
 

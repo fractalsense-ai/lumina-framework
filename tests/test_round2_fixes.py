@@ -159,7 +159,7 @@ class TestSessionCloseStateFlush:
             turn_count=5,
             domain_id="acme",
             task_presented_at=0.0,
-            subject_profile_path="/fake/profile.yaml",
+            subject_profile_path="/fake/profile.json",
             module_key="domain/acme/advanced/v1",
         )
 
@@ -207,7 +207,7 @@ class TestSessionCloseStateFlush:
             turn_count=1,
             domain_id="acme",
             task_presented_at=0.0,
-            subject_profile_path="/fake/profile.yaml",
+            subject_profile_path="/fake/profile.json",
             module_key="domain/acme/advanced/v1",
         )
 

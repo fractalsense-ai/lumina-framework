@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../standards/profile-schema-v1.json",
+  "operator_id": null,
+  "domain_id": "domain/sys/system-core/v1",
+  "display_name": null,
+  "preferences": {
+    "explanation_style": "technical",
+    "language": "en"
+  },
+  "state": {}
+}

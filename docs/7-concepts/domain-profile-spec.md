@@ -139,7 +139,7 @@ model-packs/{org}/{subject-level}/
 ├── domain-physics.json          ← authoritative domain physics
 ├── tool-adapters/
 │   └── {tool-name}-adapter-v{N}.yaml
-├── entity-profile-template.yaml ← filename follows domain naming conventions
+├── entity-profile-template.json ← filename follows domain naming conventions
 ├── example-entity-{name}.yaml   ← optional test profiles
 ├── prompt-contract-schema.json
 └── CHANGELOG.md

@@ -23,14 +23,14 @@
         "turn_interpretation_prompt_path": { "$ref": "#/$defs/repository_path" },
         "multi_task_interpretation_prompt_path": { "$ref": "#/$defs/repository_path" },
         "domain_physics_path": { "$ref": "#/$defs/repository_path" },
-        "subject_profile_path": { "$ref": "#/$defs/repository_path" },
+        "subject_profile_path": { "$ref": "#/$defs/profile_path" },
         "command_translator_prompt_path": { "$ref": "#/$defs/repository_path" },
         "admin_operations_schema_path": { "$ref": "#/$defs/repository_path" },
-        "base_profile_path": { "$ref": "#/$defs/repository_path" },
-        "domain_profile_extension_path": { "$ref": "#/$defs/repository_path" },
+        "base_profile_path": { "$ref": "#/$defs/profile_path" },
+        "domain_profile_extension_path": { "$ref": "#/$defs/profile_path" },
         "profile_templates": {
           "type": "object",
-          "additionalProperties": { "$ref": "#/$defs/repository_path" }
+          "additionalProperties": { "$ref": "#/$defs/profile_path" }
         },
         "additional_specs": {
           "type": "array",
@@ -139,6 +139,12 @@
     "repository_path": {
       "type": "string",
       "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).*\\S.*$"
+    },
+    "profile_path": {
+      "allOf": [
+        { "$ref": "#/$defs/repository_path" },
+        { "pattern": "\\.json$" }
+      ]
     },
     "string_map": {
       "type": "object",

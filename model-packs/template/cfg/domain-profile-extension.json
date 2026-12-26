@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../standards/profile-schema-v1.json",
+  "consent": {
+    "accepted": false,
+    "consent_timestamp_utc": null,
+    "consent_version": null
+  },
+  "session_history": {
+    "total_sessions": 0,
+    "last_session_utc": null,
+    "total_turns": 0
+  }
+}

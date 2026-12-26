@@ -43,19 +43,21 @@ def _load_profile(user_id: str, domain_key: str = "") -> dict[str, Any]:
     Tries the key-based persistence store first (DB backend).
     Falls back to path-based loading for backward compatibility.
     """
+    from lumina.api.config import _resolve_user_profile_path
+    from lumina.core.profile_config import ProfileContractError
+
     if domain_key:
-        profile = _cfg.PERSISTENCE.load_profile(user_id, domain_key)
+        try:
+            profile = _cfg.PERSISTENCE.load_profile(user_id, domain_key)
+        except ProfileContractError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
         if profile is not None:
             return profile
-        # Fall back to path-based loading
-        from lumina.api.config import _resolve_user_profile_path
-        path = str(_resolve_user_profile_path(user_id, domain_key))
-    else:
-        path = str(Path("data/profiles") / f"{user_id}.yaml")
-    try:
-        profile = _cfg.PERSISTENCE.load_subject_profile(path)
-    except Exception:
-        profile = {}
+    domain_key = domain_key or "default"
+    path = _resolve_user_profile_path(user_id, domain_key)
+    if not path.is_file():
+        return {}
+    profile = _cfg.PERSISTENCE.load_subject_profile(str(path))
     return profile if isinstance(profile, dict) else {}
 
 
@@ -596,10 +598,12 @@ async def update_panel_data(
         raise HTTPException(status_code=422, detail="Request body must contain preference updates")
 
     from lumina.api.config import _resolve_user_profile_path
-    profile_path = str(_resolve_user_profile_path(caller_id, domain_id)) if domain_id else str(Path("data/profiles") / f"{caller_id}.yaml")
-    try:
+    profile_key = domain_id or "default"
+    profile_file = _resolve_user_profile_path(caller_id, profile_key)
+    profile_path = str(profile_file)
+    if profile_file.is_file():
         profile = await run_in_threadpool(_cfg.PERSISTENCE.load_subject_profile, profile_path)
-    except Exception:
+    else:
         profile = {}
     if not isinstance(profile, dict):
         profile = {}

@@ -5,7 +5,7 @@
     "domain_system_prompt_path": "model-packs/system/prompts/domain-persona-v1.md",
     "turn_interpretation_prompt_path": "model-packs/system/domain-lib/reference/turn-interpretation-spec-v1.md",
     "domain_physics_path": "model-packs/system/modules/system-core/domain-physics.json",
-    "subject_profile_path": "model-packs/system/modules/system-core/operator-profile.yaml",
+    "subject_profile_path": "model-packs/system/modules/system-core/operator-profile.json",
     "command_translator_prompt_path": "model-packs/system/domain-lib/reference/command-interpreter-spec-v1.md",
     "admin_operations_schema_path": "model-packs/system/cfg/admin-operations.yaml",
     "domain_roles": {

@@ -1,18 +1,17 @@
 """
 yaml-loader.py — Project Lumina Minimal YAML Loader
 
-A domain-agnostic, standard-library-only YAML loader for use by the D.S.A.
-engine and any caller that needs to load YAML-formatted profile or config
-files without an external dependency.
+A domain-agnostic, standard-library-only YAML loader for legacy configuration
+files that have not yet moved to schema-validated JSON.
 
 Usage:
     from yaml_loader import load_yaml
-    profile = load_yaml("path/to/profile.yaml")
+    config = load_yaml("path/to/legacy-config.yaml")
 
 The parser handles nested dicts, lists, block mappings as list items,
 inline sequences, scalar types
 (bool, int, float, null, string), and inline comments.  It is sufficient
-for any conforming Project Lumina profile or domain-pack YAML file.
+for the remaining YAML configuration formats.
 """
 
 from __future__ import annotations

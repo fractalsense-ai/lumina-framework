@@ -311,6 +311,30 @@ class TestUpdatePanelData:
         assert resp.status_code == 401
 
 
+@pytest.mark.integration
+class TestInvalidProfiles:
+    def test_get_reports_invalid_profile_from_key_lookup(
+        self, client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        import lumina.api.config as cfg
+        from lumina.persistence.filesystem import FilesystemPersistenceAdapter
+
+        user = _register_user(client)
+        fs = FilesystemPersistenceAdapter(repo_root=tmp_path, log_dir=tmp_path / "logs")
+        monkeypatch.setattr(cfg.PERSISTENCE, "load_profile", fs.load_profile)
+        invalid = tmp_path / "data" / "profiles" / user["user_id"] / "system.json"
+        invalid.parent.mkdir(parents=True)
+        invalid.write_text('{"preferences": []}', encoding="utf-8")
+        panels = [{"id": "prefs", "data_source": "self_preferences"}]
+        with patch(
+            "lumina.api.routes.panels._resolve_caller_layout",
+            _fake_layout_with_panels(panels, domain_id="system"),
+        ):
+            resp = client.get("/api/panels/prefs", headers=_auth_header(user["access_token"]))
+        assert resp.status_code == 409
+        assert "Invalid profile" in resp.json()["detail"]
+
+
 # ─────────────────────────────────────────────────────────────
 # DA Panel Resolvers (multi-domain)
 # ─────────────────────────────────────────────────────────────

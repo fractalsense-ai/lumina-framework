@@ -55,7 +55,7 @@ def _make_ctx() -> AdminOperationContext:
             return_value={"record_id": "role-revoke-001"}
         ),
         canonical_sha256=MagicMock(return_value="abc123"),
-        resolve_user_profile_path=MagicMock(return_value="/tmp/profile.yaml"),
+        resolve_user_profile_path=MagicMock(return_value="/tmp/profile.json"),
         has_domain_capability=MagicMock(return_value=False),
         has_escalation_capability=MagicMock(return_value=False),
     )
@@ -192,6 +192,17 @@ class TestUpdateUserPreferences:
         assert result is not None
         # load_profile was called for the target user
         ctx.persistence.save_profile.assert_called()
+
+    def test_key_lookup_invalid_profile_is_409(self) -> None:
+        from lumina.core.profile_config import ProfileContractError
+
+        ctx = _make_ctx()
+        ctx.persistence.load_profile.side_effect = ProfileContractError(
+            "Invalid profile x.json: preferences: [] is not of type 'object'"
+        )
+        with pytest.raises(HTTPException) as exc_info:
+            _run(admin_profile.execute("view_my_profile", {}, _student_user(), ctx))
+        assert exc_info.value.status_code == 409
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

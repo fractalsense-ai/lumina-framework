@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../standards/ui-config-schema-v1.json",
+  "ui_manifest": {
+    "title": "Project Lumina",
+    "subtitle": "Example Domain",
+    "domain_label": "Template",
+    "consent_heading": "Project Lumina",
+    "consent_text": "This system operates within defined domain rules. Data is processed according to the domain physics. By continuing you acknowledge the operating conditions.",
+    "consent_button_label": "I Acknowledge",
+    "placeholder_text": "Type your message...",
+    "theme": {
+      "primary": "oklch(0.45 0.12 250)",
+      "accent": "oklch(0.60 0.15 200)",
+      "background": "oklch(0.97 0.01 250)"
+    },
+    "panels": [],
+    "role_layouts": {}
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../standards/profile-schema-v1.json",
+  "preferences": {
+    "explanation_style": "standard"
+  },
+  "entity_state": {
+    "active_task_id": null,
+    "total_sessions": 0,
+    "last_session_utc": null
+  }
+}

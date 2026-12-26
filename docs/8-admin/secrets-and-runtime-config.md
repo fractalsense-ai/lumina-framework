@@ -1,11 +1,11 @@
 ---
-version: 1.3.0
+version: 1.4.0
 last_updated: 2026-12-12
 ---
 
 # secrets-and-runtime-config
 
-**Version:** 1.3.0
+**Version:** 1.4.0
 **Status:** Active
 **Last updated:** 2026-12-12
 
@@ -17,29 +17,34 @@ Production-safe runtime configuration for Project Lumina.
 
 Use environment injection for secrets in staging/production, never committed secret files.
 
-## Migrate custom YAML configurations
+## Configuration files
 
-Before upgrading, convert any custom runtime config and domain registry to
-JSON. Renaming a YAML file is not enough; the loader does not fall back to
-YAML for either contract.
+Runtime configuration, the domain registry, UI configuration, and profiles
+are JSON documents validated against published schemas. The loaders read
+only JSON; there is no YAML fallback.
 
-1. Convert each pack's runtime config to `cfg/runtime-config.json` and check
-   it against the [runtime configuration schema](../../standards/runtime-config-schema-v1.json).
-   Keep `runtime` and `adapters` as separate top-level objects. The
-   [template runtime config](../../model-packs/template/cfg/runtime-config.json)
-   is a working example.
-2. Update each pack's `pack.json` entry point, any registry
-   `runtime_config_path` references, and any scripts pointing to the old file.
-3. In multi-domain mode, convert the registry to JSON, check it against the
-   [domain registry schema](../../standards/domain-registry-schema-v1.json),
-   and update `LUMINA_DOMAIN_REGISTRY_PATH`. In single-domain mode, point
-   `LUMINA_RUNTIME_CONFIG_PATH` at the converted runtime config.
+- Each pack's runtime config is `cfg/runtime-config.json`, checked against the
+  [runtime configuration schema](../../standards/runtime-config-schema-v1.json).
+  `runtime` and `adapters` are separate top-level objects. The
+  [template runtime config](../../model-packs/template/cfg/runtime-config.json)
+  is a working example. `pack.json` names it in `entry_points.runtime_config`.
+- In multi-domain mode, `LUMINA_DOMAIN_REGISTRY_PATH` points at a registry
+  checked against the [domain registry schema](../../standards/domain-registry-schema-v1.json).
+  In single-domain mode, `LUMINA_RUNTIME_CONFIG_PATH` points at the runtime
+  config.
+- UI configuration is checked against the
+  [UI configuration schema](../../standards/ui-config-schema-v1.json). The
+  pack declares it in `entry_points.ui_config`, relative to the pack root. If
+  no UI entry point is declared, the loader looks for `ui-config.json` next to
+  the runtime config.
+- Profile templates and user profiles follow the
+  [entity profile format](../4-formats/entity-profile-format.md).
 
-Runtime resource paths and registry runtime entries remain relative to the
-repository root. `ui-config.yaml` is still discovered next to the runtime
-config, with inline top-level values taking precedence. Profiles and
-tool-adapter configuration are unchanged. The integrity manifest keeps
-its YAML format and existing checks.
+Runtime resource paths and registry runtime entries are relative to the
+repository root. Top-level `ui_manifest` and `ui` objects in the runtime
+config take precedence over their counterparts in the UI configuration; the
+loader does not merge individual fields. Tool-adapter configuration and the
+integrity manifest are still YAML; later WS8 and WS4 slices replace them.
 
 ## Runtime modes
 

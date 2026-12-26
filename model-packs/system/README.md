@@ -15,10 +15,11 @@ model-packs/system/
   cfg/
     runtime-config.json          — Full runtime config
     domain-registry.json         — Shipped System-only domain registry
+    ui-config.json               — Branding, role layouts, and dashboard metadata
   modules/
     system-core/
       domain-physics.json        — System core domain physics (glossary, permissions, topics)
-      operator-profile.yaml      — Default operator entity profile template
+      operator-profile.json      — Default operator entity profile template
   prompts/
     domain-system-override.md   — System-domain LLM persona and rendering rules
     turn-interpretation.md      — Turn classification prompt (query_type, target_component)
