@@ -1,13 +1,13 @@
 ---
-version: 1.1.0
-last_updated: 2026-04-16
+version: 2.0.0
+last_updated: 2026-12-29
 ---
 
 # document-versioning-policy(5)
 
-**Version:** 1.1.0  
+**Version:** 2.0.0  
 **Status:** Active  
-**Last updated:** 2026-04-16  
+**Last updated:** 2026-12-29  
 
 ---
 
@@ -18,19 +18,17 @@ last_updated: 2026-04-16
 ## SYNOPSIS
 
 Every artifact managed by Project Lumina must carry a version header, a status field, and a
-last-updated date. All artifacts are indexed in `docs/MANIFEST.yaml` with SHA-256 integrity
-records.
+last-updated date. Git is the revision and integrity record for every tracked artifact.
 
 ## DESCRIPTION
 
-This standard establishes the rules for versioning, status lifecycle, and hash-based integrity
+This standard establishes the rules for versioning, status lifecycle, and revision integrity
 across all artifact types in the Project Lumina repository: documentation (`docs/`),
 specifications (`specs/`), standards (`standards/`), JSON schemas, tool adapter declarations,
 and domain libraries.
 
 The goal is navigability — an AI or human reader arriving at any artifact can know exactly what
-version they are reading, whether it supersedes anything, and verify its integrity against the
-manifest.
+version they are reading, whether it supersedes anything, and trace its history in Git.
 
 ---
 
@@ -47,8 +45,9 @@ top-level heading, separated by a blank line before and after, followed by a hor
 ---
 ```
 
-For JSON schema artifacts, the equivalent metadata is carried in `docs/MANIFEST.yaml` only and
-referenced by the schema's `$id` field. No embedded header is added to JSON files.
+Markdown artifacts also carry `version` and `last_updated` in YAML frontmatter;
+`tests/test_schema_versioning.py` enforces it. JSON schema artifacts carry their version in the
+schema's `$id` field. No embedded header is added to JSON files.
 
 ---
 
@@ -88,10 +87,11 @@ When MAJOR is bumped, MINOR and PATCH reset to 0. When MINOR is bumped, PATCH re
 | `Draft` | Artifact is not yet authoritative; may change without notice. |
 | `Active` | Artifact is the current authoritative version. |
 | `Deprecated` | Artifact is superseded and will be removed at the next major version boundary. Still operable. |
-| `Superseded` | Artifact has been replaced. The `superseded_by` field in `MANIFEST.yaml` points to the replacement. |
+| `Superseded` | Artifact has been replaced. Its header links to the replacement. |
 
-A `Deprecated` or `Superseded` artifact must not be deleted. Its status header and manifest entry
-must be updated and retained until the next major version boundary.
+While the Framework has [no live deployments](../roadmap/README.md#no-live-deployments), a
+replaced artifact is deleted rather than kept as `Deprecated` or `Superseded`; Git history keeps
+the previous version.
 
 ---
 
@@ -110,41 +110,21 @@ The following table maps artifact type to the events that trigger each version b
 
 ---
 
-## HASH INTEGRITY
+## REVISIONS AND INTEGRITY
 
-Each artifact's SHA-256 hash is recorded in `docs/MANIFEST.yaml`. The hash covers the raw file
-bytes at the time of the last write.
+Git is the revision source and integrity record for repository artifacts. Git object hashes
+cover every committed file, and the commit history records who changed what and when. Branch
+protection and required reviews on `main` guard what becomes authoritative. There is no
+separate hash manifest to regenerate.
 
-Hash records follow the same philosophy as `CommitmentRecord` entries in the System Logs: the hash lives
-externally in an authoritative ledger, not embedded in the file itself — embedding would create
-a self-referential bootstrap problem.
-
-**Verification procedure:**
-
-1. Locate the artifact entry in `docs/MANIFEST.yaml` by `path`.
-2. Compute `sha256(raw_file_bytes)` of the artifact on disk.
-3. Compare against the `sha256` field in the manifest entry.
-4. A mismatch indicates the artifact was modified without a corresponding manifest update.
-
----
-
-## UPDATING THE MANIFEST
+Runtime actions are a different record: the System Log hash chain records decisions and
+evidence, separate from source revision tracking.
 
 After any artifact is modified:
 
 1. Bump the artifact's version header (PATCH/MINOR/MAJOR per rules above).
-2. Update `last_updated` in the artifact's header to today's date.
-3. Recompute the SHA-256 hash of the artifact's raw bytes.
-4. Update the corresponding entry in `docs/MANIFEST.yaml`: `doc_version`, `last_updated`, `sha256`.
-5. Update `last_updated` at the top of `docs/MANIFEST.yaml`.
-
----
-
-## FUTURE WORK
-
-A `verify-manifest-integrity` script — analogous to `verify-repo-integrity.py` — is planned to
-automate SHA-256 verification and flag stale manifest entries on commit. Until that script
-exists, manifest hashes must be updated manually whenever an artifact is modified.
+2. Update `last_updated` in the header and frontmatter to today's date.
+3. Commit the change; the commit is its revision.
 
 ---
 
@@ -162,13 +142,12 @@ The implementation follows: it catches up to the spec incrementally. A spec vers
 not require an implementation version bump, and vice versa.
 
 The root [`CHANGELOG.md`](../../CHANGELOG.md) tracks the implementation version. Specification
-changes are tracked in the spec document's own version header and in `docs/MANIFEST.yaml`.
+changes are tracked in the spec document's own version header and in Git history.
 
 ---
 
 ## SEE ALSO
 
-[artifact-manifest-format(4)](../4-formats/artifact-manifest-format.md),
 [tool-adapter-versioning(4)](../4-formats/tool-adapter-versioning.md),
 [domain-library-lifecycle(5)](domain-library-lifecycle.md),
 [verify-repo-integrity(1)](../1-commands/verify-repo-integrity.md)

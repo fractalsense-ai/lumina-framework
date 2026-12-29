@@ -340,10 +340,7 @@ _EXPECTED_DECORATED = {
     "ingestion.py": ["ingest_commit"],
     "domain.py": ["model_pack_commit", "update_domain_physics", "close_session"],
     "domain_roles.py": ["assign_domain_role", "revoke_domain_role"],
-    "admin.py": [
-        "manifest_regen",
-        "admin_command", "admin_command_resolve",
-    ],
+    "admin.py": ["admin_command", "admin_command_resolve"],
     "chat.py": ["chat"],
 }
 
@@ -491,4 +488,4 @@ class TestCommitGuardModuleStructure:
         from lumina.system_log.audit_scanner import STATE_MUTATING_ENDPOINTS
         assert len(STATE_MUTATING_ENDPOINTS) > 0
         total = sum(len(v) for v in STATE_MUTATING_ENDPOINTS.values())
-        assert total >= 20, f"Expected >=20 registered endpoints, got {total}"
+        assert total >= 19, f"Expected >=19 registered endpoints, got {total}"

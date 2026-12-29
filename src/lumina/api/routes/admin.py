@@ -26,8 +26,6 @@ from lumina.api.middleware import _bearer_scheme, get_current_user, require_auth
 from lumina.api.models import (
     AdminCommandRequest,
     CommandResolveRequest,
-    ManifestCheckResponse,
-    ManifestRegenResponse,
 )
 from lumina.core import slm as _slm_mod
 from lumina.system_log.admin_operations import (
@@ -42,7 +40,6 @@ from lumina.system_log.admin_operations import (
 from lumina.core.config_contracts import SYSTEM_RUNTIME_CONFIG, load_runtime_config
 from lumina.core.state_machine import StateTransaction, TransactionState
 from lumina.middleware.command_schema_registry import get_schema as _get_cmd_schema, validate_command
-from lumina.systools.manifest_integrity import check_manifest_report, regen_manifest_report
 from lumina.system_log.commit_guard import requires_log_commit
 from lumina.api.admin_context import AdminOperationContext
 from lumina.api.routes.ops import (
@@ -199,62 +196,6 @@ async def audit_log(
         "records": records if format == "json" else [],
         "generated_by": user_data["sub"],
     }
-
-
-# ─────────────────────────────────────────────────────────────
-# Manifest integrity
-# ─────────────────────────────────────────────────────────────
-
-
-@router.get("/api/manifest/check", response_model=ManifestCheckResponse)
-async def manifest_check(
-    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
-) -> ManifestCheckResponse:
-    current = await get_current_user(credentials)
-    user_data = require_auth(current)
-    require_role(user_data, "root", "admin", "operator", "half_operator")
-    try:
-        report = await run_in_threadpool(check_manifest_report, _cfg._REPO_ROOT)
-    except Exception as exc:
-        log.exception("Manifest integrity check failed")
-        raise HTTPException(status_code=500, detail=str(exc))
-    return ManifestCheckResponse(**report)
-
-
-@router.post("/api/manifest/regen", response_model=ManifestRegenResponse)
-@requires_log_commit
-async def manifest_regen(
-    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
-) -> ManifestRegenResponse:
-    current = await get_current_user(credentials)
-    user_data = require_auth(current)
-    require_role(user_data, "root", "admin")
-    try:
-        report = await run_in_threadpool(regen_manifest_report, _cfg._REPO_ROOT)
-    except Exception as exc:
-        log.exception("Manifest regen failed")
-        raise HTTPException(status_code=500, detail=str(exc))
-
-    event = build_trace_event(
-        session_id="admin",
-        actor_id=user_data["sub"],
-        event_type="other",
-        decision=f"manifest_regen: updated {report['updated_count']} artifact(s)",
-        evidence_summary={
-            "updated_count": report["updated_count"],
-            "missing_paths": report["missing_paths"],
-            "actor_role": user_data["role"],
-        },
-    )
-    try:
-        _cfg.PERSISTENCE.append_log_record(
-            "admin", event,
-            ledger_path=_cfg.PERSISTENCE.get_system_ledger_path("admin"),
-        )
-    except Exception:
-        log.debug("Could not write manifest_regen trace event")
-
-    return ManifestRegenResponse(**report)
 
 
 # ─────────────────────────────────────────────────────────────

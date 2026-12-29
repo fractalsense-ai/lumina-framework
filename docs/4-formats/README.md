@@ -1,13 +1,13 @@
 ---
-version: 1.0.0
-last_updated: 2026-03-20
+version: 1.0.1
+last_updated: 2026-12-29
 ---
 
 # Section 4 — Formats (Schemas & File Formats)
 
-**Version:** 1.0.0  
+**Version:** 1.0.1  
 **Status:** Active  
-**Last updated:** 2026-03-12  
+**Last updated:** 2026-12-29  
 
 ---
 
@@ -25,7 +25,6 @@ JSON schemas, data structures, and file format specifications.
 | [escalation-record-schema.json](../../ledger/escalation-record-schema.json) | EscalationRecord schema |
 | [trace-event-schema.json](../../ledger/trace-event-schema.json) | Trace event schema |
 | [retrieval-index-schema-v1.json](../../retrieval/retrieval-index-schema-v1.json) | RAG retrieval index schema |
-| [artifact-manifest-format](artifact-manifest-format.md) | Format specification for `docs/MANIFEST.yaml` — the core artifact registry |
 | [entity-profile-format](entity-profile-format.md) | JSON profile structure, validation boundaries, and migration from YAML |
 | [tool-adapter-versioning](tool-adapter-versioning.md) | Version lifecycle for tool adapter JSON declarations |
 

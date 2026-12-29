@@ -1,6 +1,6 @@
 ---
-version: 1.1.0
-last_updated: 2026-12-19
+version: 1.1.1
+last_updated: 2026-12-29
 ---
 
 > **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
@@ -8,9 +8,9 @@ last_updated: 2026-12-19
 
 # tool-adapter-versioning(4)
 
-**Version:** 1.0.0  
+**Version:** 1.1.1  
 **Status:** Active  
-**Last updated:** 2026-03-12  
+**Last updated:** 2026-12-29  
 
 ---
 
@@ -32,9 +32,8 @@ tool: acceptable inputs, expected outputs, authorization requirements, and the d
 the tool. The `version` field in the adapter JSON is a semantic version string and is the
 primary versioning identifier for that adapter.
 
-Tool adapter JSON files are **not** indexed in `docs/MANIFEST.yaml`. Each domain pack maintains its
-own `MANIFEST.yaml` at the pack root (e.g., `model-packs/education/MANIFEST.yaml`) that indexes
-the pack's adapters and domain-library modules.
+Tool adapter JSON files are versioned in Git with the pack that owns them; there is no separate
+adapter index.
 
 ---
 
@@ -65,9 +64,9 @@ adapter/{domain-short}/{tool-name}/v{major}
 ```
 
 When a MAJOR version bump occurs, the `id` must update its `v{major}` suffix (e.g.,
-`adapter/edu/hint-generator/v1` → `adapter/edu/hint-generator/v2`). The prior adapter JSON
-should be retained and its status updated to `superseded` in the pack's `MANIFEST.yaml`, with a
-`superseded_by` pointer to the new adapter path.
+`adapter/edu/hint-generator/v1` → `adapter/edu/hint-generator/v2`). While there are [no live
+deployments](../roadmap/README.md#no-live-deployments), the prior adapter JSON is replaced
+rather than retained; Git history keeps it.
 
 ---
 
@@ -88,7 +87,6 @@ commitment trigger table.
 ## SEE ALSO
 
 [tool-adapter-schema-v1.json](../../standards/tool-adapter-schema-v1.json),
-[artifact-manifest-format(4)](artifact-manifest-format.md),
 [document-versioning-policy(5)](../5-standards/document-versioning-policy.md),
 [domain-library-lifecycle(5)](../5-standards/domain-library-lifecycle.md),
 [system-log-validator(1)](../1-commands/system-log-validator.md),

@@ -1,8 +1,8 @@
 ---
 section: 7
 title: Microservice Boundaries
-version: 1.0.0
-last_updated: 2026-04-11
+version: 1.0.1
+last_updated: 2026-12-29
 ---
 
 # Microservice Boundaries
@@ -168,8 +168,6 @@ service is mounted on the **gateway** (the former `server.py`) so a single
 | POST | `/api/admin/command` | admin (root) | Stage admin command |
 | GET | `/api/admin/command/staged` | admin (root) | List staged commands |
 | POST | `/api/admin/command/{staged_id}/resolve` | admin (root) | Execute staged command |
-| GET | `/api/manifest/check` | any | Check manifest integrity |
-| POST | `/api/manifest/regen` | admin (root) | Regenerate manifest |
 | POST | `/api/sessions/{session_id}/unlock` | admin (root) | Unlock stuck session |
 
 **Source routes:** `routes/admin.py`, `routes/ops/*`

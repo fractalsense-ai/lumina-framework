@@ -1,13 +1,13 @@
 ---
-version: 1.0.0
-last_updated: 2026-03-20
+version: 1.0.1
+last_updated: 2026-12-29
 ---
 
 # domain-library-lifecycle(5)
 
-**Version:** 1.0.0  
+**Version:** 1.0.1  
 **Status:** Active  
-**Last updated:** 2026-03-12  
+**Last updated:** 2026-12-29  
 
 ---
 
@@ -60,8 +60,8 @@ can be activated.
 
 ## DOMAIN LIBRARY VERSION BUMP RULES
 
-The domain lib version is tracked in the pack's `MANIFEST.yaml` (under the relevant lib module
-paths) and in `CHANGELOG.md`.
+The domain lib version is tracked in the module's version header, in Git history, and in
+`CHANGELOG.md`.
 
 | Change | Bump Level | Notes |
 |---|---|---|
@@ -126,5 +126,4 @@ traceable lineage to that record.
 [lumina-core-v1](../../standards/lumina-core-v1.md),
 [document-versioning-policy(5)](document-versioning-policy.md),
 [system-log-validator(1)](../1-commands/system-log-validator.md),
-[artifact-manifest-format(4)](../4-formats/artifact-manifest-format.md),
 [domain-adapter-pattern(7)](../7-concepts/domain-adapter-pattern.md)

@@ -5,10 +5,9 @@
 # Steps:
 #   1. Secret hygiene check
 #   2. Repo integrity (reference-implementations/verify-repo-integrity.py)
-#   3. Manifest integrity (docs/MANIFEST.yaml hash verification)
-#   4. Orchestrator demo (optional)
-#   5. Front-end build (optional)
-#   6. Pre-integration scenarios against live API (optional)
+#   3. Orchestrator demo (optional)
+#   4. Front-end build (optional)
+#   5. Pre-integration scenarios against live API (optional)
 #
 # Usage:
 #   bash scripts/run-full-verification.sh
@@ -108,10 +107,6 @@ fi
 # ── Repo Integrity ────────────────────────────────────────────────────────────
 section "Repo Integrity"
 "$PYTHON" "reference-implementations/verify-repo-integrity.py"
-
-# ── Manifest Integrity ────────────────────────────────────────────────────────
-section "Manifest Integrity"
-"$PYTHON" -m lumina.systools.manifest_integrity check
 
 # ── Orchestrator Demo (optional) ──────────────────────────────────────────────
 if [ "$SKIP_ORCHESTRATOR_DEMO" = "false" ]; then

@@ -2907,52 +2907,6 @@
         }
       }
     },
-    "/api/manifest/check": {
-      "get": {
-        "summary": "Manifest Check",
-        "operationId": "manifest_check_api_manifest_check_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ManifestCheckResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/api/manifest/regen": {
-      "post": {
-        "summary": "Manifest Regen",
-        "operationId": "manifest_regen_api_manifest_regen_post",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ManifestRegenResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
     "/api/admin/command/staged": {
       "get": {
         "summary": "List Staged Commands",
@@ -4264,74 +4218,6 @@
           "password"
         ],
         "title": "LoginRequest"
-      },
-      "ManifestCheckResponse": {
-        "properties": {
-          "passed": {
-            "type": "boolean",
-            "title": "Passed"
-          },
-          "ok_count": {
-            "type": "integer",
-            "title": "Ok Count"
-          },
-          "pending_count": {
-            "type": "integer",
-            "title": "Pending Count"
-          },
-          "missing_count": {
-            "type": "integer",
-            "title": "Missing Count"
-          },
-          "mismatch_count": {
-            "type": "integer",
-            "title": "Mismatch Count"
-          },
-          "entries": {
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "type": "array",
-            "title": "Entries"
-          }
-        },
-        "type": "object",
-        "required": [
-          "passed",
-          "ok_count",
-          "pending_count",
-          "missing_count",
-          "mismatch_count",
-          "entries"
-        ],
-        "title": "ManifestCheckResponse"
-      },
-      "ManifestRegenResponse": {
-        "properties": {
-          "updated_count": {
-            "type": "integer",
-            "title": "Updated Count"
-          },
-          "missing_paths": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Missing Paths"
-          },
-          "manifest_path": {
-            "type": "string",
-            "title": "Manifest Path"
-          }
-        },
-        "type": "object",
-        "required": [
-          "updated_count",
-          "missing_paths",
-          "manifest_path"
-        ],
-        "title": "ManifestRegenResponse"
       },
       "PasswordResetRequest": {
         "properties": {

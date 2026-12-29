@@ -1,13 +1,13 @@
 ---
-version: 1.5.0
-last_updated: 2026-06-15
+version: 2.0.0
+last_updated: 2026-12-29
 ---
 
 # lumina-api-server(2)
 
-**Version:** 1.5.0  
+**Version:** 2.0.0  
 **Status:** Active  
-**Last updated:** 2026-06-15  
+**Last updated:** 2026-12-29  
 
 ---
 
@@ -282,26 +282,6 @@ Unfreeze a frozen session by submitting the OTP PIN issued during escalation res
 Return audit log entries. Query parameters: `actor_id`, `record_type`, `domain_id`, `limit`, `offset`.
 
 **Auth:** Bearer token required. Roles: `root`, `super_admin`, `operator`, `half_operator`.
-
----
-
-### GET /api/manifest/check
-
-Verify that all artifacts listed in `docs/MANIFEST.yaml` have matching sha256 digests on disk.
-
-**Response:** `ManifestCheckResponse` — `ok`, `mismatches` (list of `{path, expected, actual}`).
-
-**Auth:** Bearer token required. Roles: `root`, `super_admin`.
-
----
-
-### POST /api/manifest/regen
-
-Recompute sha256 digests for all artifacts in `docs/MANIFEST.yaml` and write them back to the file.
-
-**Response:** `ManifestRegenResponse` — `updated_count`, `manifest_path`.
-
-**Auth:** Bearer token required. Role: `root`.
 
 ---
 

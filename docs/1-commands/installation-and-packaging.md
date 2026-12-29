@@ -1,13 +1,13 @@
 ---
-version: 1.4.0
-last_updated: 2026-06-15
+version: 2.0.0
+last_updated: 2026-12-29
 ---
 
 # installation-and-packaging(1)
 
-**Version:** 1.4.0
+**Version:** 2.0.0
 **Status:** Active
-**Last updated:** 2026-06-15
+**Last updated:** 2026-12-29
 
 ---
 
@@ -413,8 +413,6 @@ lumina-orchestrator-demo  # run the deterministic orchestrator demo
 lumina-system-log-validate       # validate a System Log commitment record
 lumina-security-freeze    # check for exposed secrets / security hygiene
 lumina-yaml-convert       # convert YAML files to JSON
-lumina-integrity-check    # verify SHA-256 hashes for all core artifacts
-lumina-manifest-regen     # recompute and rewrite SHA-256 hashes in MANIFEST.yaml
 ```
 
 `lumina-api` starts the FastAPI server on `LUMINA_PORT` (default: `8000`).
@@ -538,17 +536,6 @@ full system-physics activation workflow.
 | `LUMINA_LOG_DIR` | Primary System Log root directory |
 | `LUMINA_CTL_DIR` | Backward-compatible fallback (deprecated — prefer `LUMINA_LOG_DIR`) |
 
-### integrity-check.ps1
-
-Verifies SHA-256 hashes for all core artifacts listed in `docs/MANIFEST.yaml`.
-Exits 0 when all recorded hashes match; exits 1 on any MISMATCH (hash changed).
-PENDING and MISSING entries produce warnings but do not fail the check.
-
-```powershell
-.\scripts\integrity-check.ps1
-.\scripts\integrity-check.ps1 -PythonExe "C:\Python312\python.exe"
-```
-
 ---
 
 ## SEE ALSO
@@ -559,21 +546,9 @@ PENDING and MISSING entries produce warnings but do not fail the check.
 - [slm-compute-distribution(7)](../7-concepts/slm-compute-distribution.md) — SLM routing architecture and weight classification
 ```
 
-### manifest-regenerate.ps1
-
-Recomputes and rewrites SHA-256 hashes in `docs/MANIFEST.yaml` in-place. Run
-after modifying any artifact listed in the manifest, or when `integrity-check.ps1`
-reports a MISMATCH.
-
-```powershell
-.\scripts\manifest-regenerate.ps1
-.\scripts\manifest-regenerate.ps1 -PythonExe "C:\Python312\python.exe"
-```
-
 ### run-full-verification.ps1
 
-End-to-end verification pipeline: secret hygiene, repo integrity, manifest
-integrity, orchestrator demo, frontend build, and pre-integration API scenarios.
+End-to-end verification pipeline: secret hygiene, repo integrity, orchestrator demo, frontend build, and pre-integration API scenarios.
 Intended for CI and pre-merge local validation.
 
 ```powershell

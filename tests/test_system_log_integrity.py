@@ -215,29 +215,6 @@ class TestLedgerSchemas:
 # ═════════════════════════════════════════════════════════════
 
 
-class TestManifestIntegrity:
-    """Verify MANIFEST.yaml hashes are current."""
-
-    def test_manifest_check_passes(self):
-        import subprocess
-        import sys
-        result = subprocess.run(
-            [sys.executable, "-m", "lumina.systools.manifest_integrity", "check"],
-            capture_output=True, text=True, timeout=30,
-            cwd=str(REPO_ROOT),
-        )
-        assert result.returncode == 0, f"Manifest check failed:\n{result.stdout}\n{result.stderr}"
-        assert "PASS" in result.stdout
-
-    def test_manifest_has_policy_doc(self):
-        import yaml
-        manifest = yaml.safe_load(
-            (REPO_ROOT / "docs" / "MANIFEST.yaml").read_text(encoding="utf-8")
-        )
-        paths = {a["path"] for a in manifest.get("artifacts", [])}
-        assert "docs/7-concepts/state-change-commit-policy.md" in paths
-
-
 # ═════════════════════════════════════════════════════════════
 # 4. Commit Guard Infrastructure
 # ═════════════════════════════════════════════════════════════
@@ -265,10 +242,10 @@ class TestCommitGuardInfrastructure:
         assert "notify_log_commit" in source
 
     def test_audit_scanner_registry_complete(self):
-        """audit_scanner registry covers at least 20 endpoints."""
+        """audit_scanner registry covers at least 19 endpoints."""
         from lumina.system_log.audit_scanner import STATE_MUTATING_ENDPOINTS
         total = sum(len(v) for v in STATE_MUTATING_ENDPOINTS.values())
-        assert total >= 20
+        assert total >= 19
 
 
 # ═════════════════════════════════════════════════════════════

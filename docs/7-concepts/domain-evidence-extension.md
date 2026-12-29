@@ -1,6 +1,6 @@
 ---
-version: "1.0.0"
-last_updated: "2026-03-15"
+version: "1.0.1"
+last_updated: "2026-12-29"
 ---
 
 > **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
@@ -8,9 +8,9 @@ last_updated: "2026-03-15"
 
 # Domain Evidence Extension — V1
 
-**Version:** 1.0.0
+**Version:** 1.0.1
 **Status:** Active
-**Last updated:** 2026-03-15
+**Last updated:** 2026-12-29
 
 ---
 
@@ -200,7 +200,7 @@ To extend the System Logs with a new domain's evidence vocabulary:
      version: "1.0"
    ```
 3. In the domain's runtime adapter, ensure `evidence_summary` objects include `_domain` and `_schema_version` envelope keys.
-4. Update `docs/MANIFEST.yaml` to register the new `evidence-schema.json`.
+4. Commit the new `evidence-schema.json` with the pack.
 
 ---
 
