@@ -77,6 +77,18 @@ Turn task graph IDs are integers scoped to one turn and are not durable keys;
 the workspace uses a runtime-issued task ID that survives restarts and model
 swaps.
 
+### Retention
+
+| Record | Default | When it starts |
+|---|---|---|
+| Task workspace (task memory) | 30 days | When the task ends and the workspace becomes inactive. |
+| Episodic records (System Log and execution history) | 1 year | When the record is written. |
+
+These are defaults; a deployment can configure them. Purging removes the
+results a workspace holds, never the decisions and evidence references the
+System Log already recorded about them. Purging episodic records must keep the
+System Log hash chain verifiable.
+
 ### First task-loop milestone
 
 One verified, read-only MCP tool produces a permitted result. A second tool
@@ -89,4 +101,4 @@ observations.
 
 ## Open decisions
 
-- Retention periods for task workspaces and episodic records.
+None. Retention periods are decided; see [retention](#retention).

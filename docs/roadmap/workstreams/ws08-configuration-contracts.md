@@ -45,11 +45,11 @@ deleted directly.
 | Profile migration and legacy guards | `scripts/migrate-profiles-to-json.py`, `reject_unmigrated_yaml_profile` and its callers, the legacy checks in `persistence/filesystem.py` and the UI config loader, the legacy tool-adapter warning, and their tests | Done: removed in #106 and the tool-adapter slice. | WS8 |
 | Tool-adapter repo checks | `model-packs/system/controllers/verify_repo.py` (`check_domain_tool_adapter_linkage`) globs `*/*/domain-physics.json`, so it misses the `modules/<module>/` layout. It also only checks `tool-adapters/` for modules that declare adapters. | Remove the `*.y*ml` rejection together with PyYAML. Fix the glob, scan adapter directories whether or not adapters are declared, and add regression cases for the standard layout. | WS8 |
 | Ingestion drafts | `ingestion/service.py` and `daemon/tasks.py` carry drafts as `yaml_content` and parse them on approval | Drafts become JSON validated against the target schema. | WS8, WS12 |
-| YAML as an uploaded document type | `ingestion/extractors.py`, `ingestion/service.py`, `services/ingestion/routes.py` | Open decision: ingest YAML uploads as plain text, or drop the type. | WS8 |
+| YAML as an uploaded document type | `ingestion/extractors.py`, `ingestion/service.py`, `services/ingestion/routes.py` | Decided: keep the type. Ingest YAML uploads as plain text and never parse them as configuration, so extraction no longer calls `yaml_loader`. | WS8 |
 | Examples | `docs/8-admin/meta-authority-policy-template.yaml`, `examples/invite-onboarding-example.yaml` | Convert to JSON or delete. | WS8 |
-| Document integrity manifest | `docs/MANIFEST.yaml` | WS4 decides whether Git revisions replace it. | WS4 |
+| Document integrity manifest | `docs/MANIFEST.yaml` | Decided: Git replaces it. Deleted with its consumers in [WS4](ws04-knowledge-revisions-and-retrieval.md#manifestyaml-replacement). | WS4 |
 | Tool-owned files | `.github/workflows/*.yml`, `.github/FUNDING.yml`, `docker-compose.test.yml` | Stay YAML; GitHub and Docker require it. | — |
 
 ## Open decisions
 
-- Whether YAML stays an accepted upload type (ingested as plain text) or is dropped.
+None. YAML stays an accepted upload type, ingested as plain text.

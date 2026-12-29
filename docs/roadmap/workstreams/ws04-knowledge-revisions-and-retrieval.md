@@ -10,11 +10,11 @@ Roadmap part: [Platform runtime](../README.md#platform-runtime). See the [workst
 
 | Field | Value |
 |---|---|
-| Status | Not started. The direction is recorded. |
+| Status | Started. Git replaces `docs/MANIFEST.yaml` (decided); the consumer inventory is below. |
 | Phases | 3 |
 | Depends on | WS2 |
-| First deliverable | Inventory `MANIFEST.yaml` consumers and identify Git revision inputs. |
-| Done when | Repository revisions drive scoped refresh, integrity responsibilities are preserved, and FTS5 is adopted or rejected based on evaluation. |
+| First deliverable | [Replace `MANIFEST.yaml`](#manifestyaml-replacement): delete it and every consumer listed below in one change. |
+| Done when | `MANIFEST.yaml` and its tooling are gone, repository revisions drive scoped refresh, integrity responsibilities are preserved, and FTS5 is adopted or rejected based on evaluation. |
 
 ## Scope
 
@@ -24,10 +24,10 @@ scales beyond flat files, and a Knowledge MCP interface for authorized
 model-driven retrieval alongside direct PPA access. Knowledge libraries keep
 their pack and module boundaries.
 
-- **Revisions:** Git becomes the revision source for repository-managed
-  knowledge and configuration. Inventory every `MANIFEST.yaml` consumer before
-  retiring document hashes, and keep execution and audit-chain evidence
-  separate from source revision tracking.
+- **Revisions:** Git is the revision source for repository-managed knowledge
+  and configuration. It replaces `docs/MANIFEST.yaml`; see
+  [the replacement](#manifestyaml-replacement). Execution and audit-chain
+  evidence stay in the System Log, separate from source revision tracking.
 - **Scoped refresh:** activate pack and module libraries lazily and invalidate
   only the affected index scopes.
 - **Exact-term retrieval:** evaluate SQLite FTS5 for scoped lexical retrieval.
@@ -38,6 +38,40 @@ their pack and module boundaries.
   moves into it automatically from logs or observations; see the
   [memory tiers](ws06-governed-task-loop-and-ppa.md#task-workspace-and-memory).
 
+## MANIFEST.yaml replacement
+
+`docs/MANIFEST.yaml` hand-tracks a SHA-256 hash, version, and status for each
+document, schema, and pack configuration file, and every edit needs a regen
+step. Git already records every file's content hash and history, so the
+manifest duplicates it. With [no live deployments](../README.md#no-live-deployments),
+the manifest and its tooling are deleted outright, without a migration.
+
+What replaces each responsibility:
+
+| Responsibility | Replacement |
+|---|---|
+| Content integrity of tracked files | Git object hashes, plus branch protection and required reviews on `main`. |
+| Revision of a document or configuration | The Git commit. Runtime revision inputs (scoped refresh) use `git rev-parse` and `git diff --name-only` against the last indexed commit. |
+| Document version and date | Document frontmatter (`version`, `last_updated`), already enforced by `tests/test_schema_versioning.py`. |
+| "Every artifact is registered" checks | Not needed: Git tracks every committed file. |
+| Audit of who changed what | Git history for source; the System Log for runtime actions. |
+
+Consumers removed in the replacement change:
+
+| Consumer | Where |
+|---|---|
+| Manifest file | `docs/MANIFEST.yaml` |
+| Integrity tool | `model-packs/system/controllers/manifest_integrity.py`, its shim `src/lumina/systools/manifest_integrity.py`, and its `controllers` entry in `model-packs/system/pack.json` |
+| CLI entry points | `lumina-integrity-check` and `lumina-manifest-regen` in `pyproject.toml` and `src/lumina/cli/cli.py` |
+| Admin API | `GET /api/manifest/check` and `POST /api/manifest/regen` in `src/lumina/api/routes/admin.py`, their response models in `src/lumina/api/models.py`, the `manifest_regen` entry in `src/lumina/system_log/audit_scanner.py`, and `docs/api-specs/gateway-openapi.json` |
+| Scripts | `scripts/integrity-check.*`, `scripts/manifest-regenerate.*`, and the manifest step in `scripts/run-full-verification.*` |
+| Tests | `tests/test_manifest_integrity.py`, `TestManifestIntegrity` in `tests/test_system_log_integrity.py`, and `TestManifestCoverage` in `tests/test_schema_versioning.py` |
+| Documentation | `docs/1-commands/integrity-check.md`, `docs/1-commands/manifest-regenerate.md`, `docs/4-formats/artifact-manifest-format.md`, `docs/5-standards/manifest-regen-policy.md`, and the manifest references in `CONTRIBUTING.md`, `README.md`, `docs/README.md`, the versioning policy, the API server, RBAC, and zero-trust docs |
+
+The `get_domain_module_manifest` admin operation and pack `pack.json`
+manifests are unrelated and stay. Historical slice documents keep their
+references to the manifest as a record of how they were delivered.
+
 ## Open decisions
 
-- Whether Git revisions replace `docs/MANIFEST.yaml`.
+None. Git replaces `docs/MANIFEST.yaml`.

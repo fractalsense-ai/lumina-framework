@@ -1567,13 +1567,13 @@ artifacts:
   doc_version: 2.0.0
   status: active
   last_updated: 2026-12-29
-  sha256: 054cc98c7bbfb47971ae79259f18ed01b5df8a9e9206d427ff0fdcd2bef70f6e
+  sha256: 3049ed61361b455eb5b18ce281ab1f86c62d2ee057141c83fc0c0a3098f9cba6
 - path: docs/roadmap/restoration-scope-audit.md
   type: doc
   doc_version: 0.4.0
   status: active
   last_updated: 2026-12-29
-  sha256: 73969d4514fc00177eaf98efa3e691dd38cdf6b6280934989ba25363cbf1704d
+  sha256: 99e35f95cb81f6f6d9afc89cf7aaa5cd9d20de0282dc2591c277350d9e88c384
 - path: docs/roadmap/slice-history.md
   type: doc
   doc_version: 1.0.0
@@ -1609,7 +1609,7 @@ artifacts:
   doc_version: 0.1.0
   status: active
   last_updated: 2026-12-29
-  sha256: c29ce5b05f8df567988b71f2b90bdcee5bee1313eaadb34eab6a8456ffde15a4
+  sha256: 1e1132129d4fc0d5b80ac117725f350d88d9010dd84b95be376ebc2f154be0d0
 - path: docs/roadmap/workstreams/ws05-governed-mcp-capabilities.md
   type: doc
   doc_version: 0.1.0
@@ -1621,7 +1621,7 @@ artifacts:
   doc_version: 0.1.0
   status: active
   last_updated: 2026-12-29
-  sha256: 5137e62c96f7f59b7825166b67c510ede420b601660fcc13da60c00aaab86094
+  sha256: 3ff8a61279731eb91c57b8fdcd7ce81890efcb5e6234c0fce591c04e04b56a78
 - path: docs/roadmap/workstreams/ws07-cross-domain-validation-and-benchmarks.md
   type: doc
   doc_version: 0.1.0
@@ -1633,7 +1633,7 @@ artifacts:
   doc_version: 0.1.0
   status: active
   last_updated: 2026-12-29
-  sha256: add357e3192f4062f4e2f8d345df9516fcbcfc2a6f487a296dffedb4a52f5e8d
+  sha256: 3fbeb9fa72f975e5a4c13e32393a24982d654b552ca8207925ec3dfae15807d6
 - path: docs/roadmap/workstreams/ws09-metadata-layer-and-admin-ui.md
   type: doc
   doc_version: 0.1.0

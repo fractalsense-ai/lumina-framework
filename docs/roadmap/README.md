@@ -100,7 +100,7 @@ are satisfied. Phases refer to the [delivery phases](#delivery-phases).
 | [WS1. Framework boundary cleanup](workstreams/ws01-framework-boundary-cleanup.md) | Scope | Done; follow-up open | 1–2 | WS0 |
 | [WS2. Scoped routing and HMVC](workstreams/ws02-scoped-routing-and-hmvc.md) | Platform runtime | Done | 2 | WS1 |
 | [WS3. Actor authority and Tool Token](workstreams/ws03-actor-authority-and-tool-token.md) | Platform runtime | Not started | 2, 4–6 | WS1 |
-| [WS4. Knowledge revisions and retrieval](workstreams/ws04-knowledge-revisions-and-retrieval.md) | Platform runtime | Not started | 3 | WS2 |
+| [WS4. Knowledge revisions and retrieval](workstreams/ws04-knowledge-revisions-and-retrieval.md) | Platform runtime | Started: MANIFEST.yaml replacement | 3 | WS2 |
 | [WS5. Governed MCP capabilities](workstreams/ws05-governed-mcp-capabilities.md) | Platform runtime | Not started | 4 | WS2, WS3 |
 | [WS6. Governed task loop and PPA](workstreams/ws06-governed-task-loop-and-ppa.md) | Platform runtime | Not started | 5–6 | WS2, WS3 |
 | [WS7. Cross-domain validation and benchmarks](workstreams/ws07-cross-domain-validation-and-benchmarks.md) | Release gate | Not started | 7 | WS4, WS5, WS6, WS13 |
@@ -404,7 +404,7 @@ only when a demonstrated requirement justifies their operational cost.
 
 | Responsibility | Existing or standard option | Direction and adoption trigger |
 |---|---|---|
-| Repository-managed document revisions | Git | Adopt as the revision source during restoration. Inventory every `MANIFEST.yaml` consumer before retiring document hashes. Keep execution and audit-chain evidence separate from source revision tracking. |
+| Repository-managed document revisions | Git | Adopted: Git replaces `docs/MANIFEST.yaml` and its hash regeneration as the revision source ([WS4](workstreams/ws04-knowledge-revisions-and-retrieval.md#manifestyaml-replacement)). Execution and audit-chain evidence stay in the System Log, separate from source revision tracking. |
 | External capability interface | MCP | Prefer MCP for tools and supporting information scoped by business category. Packs retain contracts and operational rules, and reference capabilities rather than duplicating tool implementations. Prove backend substitution without core changes. |
 | Structural validation | JSON Schema (`jsonschema`); Pydantic for API models | JSON Schema is the contract format for configuration and records, validated with the maintained `jsonschema` library instead of hand-written checks. Pack and module configuration moves from YAML to schema-validated JSON ([WS8](workstreams/ws08-configuration-contracts.md)). Pydantic stays for API request and response models. Lumina owns domain validity and progression rules. |
 | Dependency ordering | Python `graphlib` | Evaluate when restoring multi-operation execution. Replace custom ordering only if it preserves the required validation, error reporting, and deterministic behavior. |
@@ -441,9 +441,6 @@ listed under [out of Framework scope](#out-of-framework-scope) instead.
 
 | Decision | Workstream |
 |---|---|
-| Retention periods for task workspaces and episodic records. | [WS6](workstreams/ws06-governed-task-loop-and-ppa.md#open-decisions) |
-| Whether YAML stays an accepted upload type (ingested as plain text) or is dropped. | [WS8](workstreams/ws08-configuration-contracts.md#open-decisions) |
-| Whether Git revisions replace `docs/MANIFEST.yaml`. | [WS4](workstreams/ws04-knowledge-revisions-and-retrieval.md#open-decisions) |
 | Which spokes, if any, must be separate installations from the start. | [WS13](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#open-decisions) |
 | Whether business units nest without limit or to a fixed depth. | [WS13](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#open-decisions) |
 | Whether the bounded black-box snapshot remains once OpenTelemetry covers diagnostics. | — |
@@ -456,3 +453,11 @@ Decided:
   ([WS11](workstreams/ws11-app-pack-packaging.md#app-pack-layout)).
 - Lumina Guild is the primary cross-domain reference scenario
   ([release gate](#lumina-biz-release-gate)).
+- Git replaces `docs/MANIFEST.yaml` as the revision source
+  ([WS4](workstreams/ws04-knowledge-revisions-and-retrieval.md#manifestyaml-replacement)).
+- YAML stays an accepted upload type, ingested as plain text and never parsed
+  as configuration
+  ([WS8](workstreams/ws08-configuration-contracts.md#yaml-removal-inventory)).
+- Default retention: task workspaces 30 days after the task ends; episodic
+  records 1 year
+  ([WS6](workstreams/ws06-governed-task-loop-and-ppa.md#retention)).
