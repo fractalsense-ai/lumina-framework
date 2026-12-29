@@ -1,7 +1,7 @@
 ---
 title: "Restoration Scope Audit"
-version: 0.3.1
-last_updated: 2026-12-24
+version: 0.4.0
+last_updated: 2026-12-29
 ---
 
 # Restoration Scope Audit
@@ -11,7 +11,7 @@ This audit measures the Framework against the target set in the
 configuration with JSON Schema, App Packs, core input hygiene, the
 enterprise hierarchy (WS13), and the typed operation catalog (WS14). It
 sizes the work; it does not authorize removals. Each item is removed only
-when its workstream lands and its [retirement prerequisite](README.md#retirements)
+when its workstream lands and its [retirement prerequisite](workstreams/ws12-input-hygiene-and-interpreter-retirement.md#retirements)
 is met.
 
 Verdicts:
@@ -69,7 +69,7 @@ YAML still present: `system/cfg/admin-operations.yaml`,
 (duplicated by `system-physics.json`), and
 `standards/framework-tier-defaults.yaml`. Both packs already use
 `pack.json`. The roadmap's
-[YAML removal inventory](README.md#yaml-removal-inventory) covers every
+[YAML removal inventory](workstreams/ws08-configuration-contracts.md#yaml-removal-inventory) covers every
 remaining YAML file and code path, including those in `src/`. Lumina has
 never had a live deployment
 ([no live deployments](README.md#no-live-deployments)). Every
@@ -530,7 +530,7 @@ platform" as each document is touched.
 | `8-admin/reports-spec.md` | Keep | — | — |
 | `8-admin/secrets-and-runtime-config.md` | Update | WS8, WS12 | SLM configuration section. |
 | `8-admin/system-domain-operations.md` | Rewrite | WS14 | Operations become catalog entries. |
-| `roadmap/README.md` | Keep | — | Current. |
+| `roadmap/README.md` | Keep | — | Rewritten in 2.0.0 around the Framework scope boundary; workstream detail lives in `roadmap/workstreams/` and the slice index in `roadmap/slice-history.md`. |
 | `roadmap/restoration-scope-audit.md` | Keep | — | This document. |
 
 ### Roadmap slices

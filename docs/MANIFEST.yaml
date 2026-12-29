@@ -630,7 +630,7 @@ artifacts:
   doc_version: 1.2.0
   status: active
   last_updated: 2026-12-12
-  sha256: 9aa1dc3260b72d73b53fdecea0ee5c7a659d359b7febd76a28df20e08cb8f5cc
+  sha256: 569256bcb245471e8323dd8c376690570570ac42231ae27bddad23711d58e4e7
 - path: docs/7-concepts/hmvc-heritage.md
   type: doc
   section: 7
@@ -1564,16 +1564,112 @@ artifacts:
   sha256: dd516f4f918a29edd38b6f10e58380bb943ace1c1b3b8a82de3493a97f298a02
 - path: docs/roadmap/README.md
   type: doc
-  doc_version: 1.14.0
+  doc_version: 2.0.0
   status: active
-  last_updated: 2026-12-24
-  sha256: 671965926fff016473e4b8a3f5b7ac05be2750ab6b0c66f4033844cef614ae83
+  last_updated: 2026-12-29
+  sha256: 054cc98c7bbfb47971ae79259f18ed01b5df8a9e9206d427ff0fdcd2bef70f6e
 - path: docs/roadmap/restoration-scope-audit.md
   type: doc
-  doc_version: 0.3.1
+  doc_version: 0.4.0
   status: active
-  last_updated: 2026-12-24
-  sha256: 33bb356e258364338e218b0eb704c36502133de6da399d199f9689b8c21484dd
+  last_updated: 2026-12-29
+  sha256: 73969d4514fc00177eaf98efa3e691dd38cdf6b6280934989ba25363cbf1704d
+- path: docs/roadmap/slice-history.md
+  type: doc
+  doc_version: 1.0.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: 2161733e4e31388218b38cf22b003af426904cc3b6cb7f6a6e20c37f3af94602
+- path: docs/roadmap/workstreams/ws00-baseline-and-governance.md
+  type: doc
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: f4d24ea7d00eb168a1d148e4aaefa6e3566675b9bcfd91ae01ca0c230d290bfd
+- path: docs/roadmap/workstreams/ws01-framework-boundary-cleanup.md
+  type: doc
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: 48a7d0870ce7bb722cb4ee00a0ebddb317a51dcff2a8d1feff57b24e40af2631
+- path: docs/roadmap/workstreams/ws02-scoped-routing-and-hmvc.md
+  type: doc
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: 5be1937755cbc6ee2be08499ca27b479a69a5123f03d89179052cd7bdea4b9e9
+- path: docs/roadmap/workstreams/ws03-actor-authority-and-tool-token.md
+  type: doc
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: 27539f4ea1198ecb9cc65e29181aa701edade4e019197690f200c3b50b38cdbd
+- path: docs/roadmap/workstreams/ws04-knowledge-revisions-and-retrieval.md
+  type: doc
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: c29ce5b05f8df567988b71f2b90bdcee5bee1313eaadb34eab6a8456ffde15a4
+- path: docs/roadmap/workstreams/ws05-governed-mcp-capabilities.md
+  type: doc
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: f2bb406e4d49de8e7e6f5ae683d12f3bed7a5f82567fb57752b5ac342941a365
+- path: docs/roadmap/workstreams/ws06-governed-task-loop-and-ppa.md
+  type: doc
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: 5137e62c96f7f59b7825166b67c510ede420b601660fcc13da60c00aaab86094
+- path: docs/roadmap/workstreams/ws07-cross-domain-validation-and-benchmarks.md
+  type: doc
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: cbb0e9c2329198023cd8bb929b94aafa35ef88708816ae80d051cf80a9017e3a
+- path: docs/roadmap/workstreams/ws08-configuration-contracts.md
+  type: doc
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: add357e3192f4062f4e2f8d345df9516fcbcfc2a6f487a296dffedb4a52f5e8d
+- path: docs/roadmap/workstreams/ws09-metadata-layer-and-admin-ui.md
+  type: doc
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: 808602f547326cddb5284d121c1b233c54e668a0438f2cdc249ffcfddf0c0d88
+- path: docs/roadmap/workstreams/ws10-pack-and-mcp-builders.md
+  type: doc
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: 233ac594c25a89112b4be2e0a0da1efe4dc480d4951516d873b3567ee8f4124c
+- path: docs/roadmap/workstreams/ws11-app-pack-packaging.md
+  type: doc
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: 5d04b1f1b440b35502c9709985b776195b0bc4d9476f0f24d458d3e53f9ea351
+- path: docs/roadmap/workstreams/ws12-input-hygiene-and-interpreter-retirement.md
+  type: doc
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: 3d829eca366bf7b5fadc19f8a2ca3a5e89aa72678b9b37b1a04920a7796f555d
+- path: docs/roadmap/workstreams/ws13-enterprise-hierarchy-and-provisioning.md
+  type: doc
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: c61a6f4c57a8a50ad4328e9a2e76478a6d59ebf6d818889ba7a0856d9d0402f3
+- path: docs/roadmap/workstreams/ws14-typed-operation-catalog.md
+  type: doc
+  doc_version: 0.1.0
+  status: active
+  last_updated: 2026-12-29
+  sha256: 2c6dce94a4842653bbcdcfb9660ef4e7ed2a1a2c13b5ddee19c5d879dbf3665a
 - path: docs/roadmap/slices/01-framework-boundary.md
   type: doc
   doc_version: 1.0.0

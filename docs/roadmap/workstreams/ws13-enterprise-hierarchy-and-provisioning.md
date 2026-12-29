@@ -1,0 +1,92 @@
+---
+title: "WS13. Enterprise hierarchy and provisioning"
+version: 0.1.0
+last_updated: 2026-12-29
+---
+
+# WS13. Enterprise hierarchy and provisioning
+
+Roadmap part: [Administration](../README.md#administration). See the [workstream index](../README.md#workstream-index) for status across workstreams.
+
+| Field | Value |
+|---|---|
+| Status | Not started. The direction is recorded. |
+| Phases | 2–4 |
+| Depends on | WS3, WS8 |
+| First deliverable | Extend the Slice 26 organization/site model into a unit hierarchy with subtree-scoped administrator roles, using a neutral fixture enterprise. |
+| Done when | An enterprise administrator can provision a new site from a deployment template by supplying only site-specific values. Delegated administrators manage only their subtree. Policies set higher in the hierarchy cannot be weakened lower down, and every effective setting shows where it came from. |
+
+## Reference shape
+
+Illustrative example (neutral, not a real customer): an enterprise group owns
+convenience stores, a warehouse and distribution operation, hotels, and several
+casinos, one of them the flagship. Each line of business operates differently
+and has its own operations head (store ops, hotel ops, casino ops). A central
+IT group serves the whole enterprise. Casino IT separately administers gaming
+equipment and answers to its own regulatory boundary.
+
+Requirements drawn from that shape:
+
+- **Hierarchy, not a flat tenant list:** enterprise → business unit (brand or
+  line of business; units may nest) → site. This extends the Slice 26
+  `organization_id`/`site_id` model rather than replacing it.
+- **Delegated administration:** administrator roles are granted at a node and
+  apply only to that node's subtree. Central IT administers the enterprise
+  node; casino IT administers the casino unit, including its own technical
+  policy. Operations heads govern operational policy for their unit and do not
+  automatically get IT rights.
+- **Easy provisioning:** central IT creates a site from a deployment template
+  and supplies only site-specific values. Templates hold credential
+  references, never secrets.
+- **Different App Packs per unit:** each unit enables the App Packs it needs;
+  units share the Framework, not their domain configuration.
+
+## Hub and spoke
+
+The hub is the enterprise-level administration console (comparable to a
+hosting control panel's server-wide view): hierarchy, templates, App Pack
+availability, enterprise policy, and fleet health. Spokes are unit- and
+site-level consoles (comparable to a per-account panel) that show only the
+administrator's subtree. Both are generated from the WS9 metadata layer.
+
+First implementation: one deployment, logically partitioned by the hierarchy.
+Keep identifiers and policy resolution independent of the process so a spoke
+can later run as a separate installation that reports to the hub. A regulated
+environment, such as gaming equipment, may require that.
+
+## Configuration cascade versus user profile
+
+These are separate mechanisms and must not be merged:
+
+| Mechanism | Holds | Rules |
+|---|---|---|
+| Configuration cascade | Policy and settings: System → enterprise → business unit(s) → site → App Pack/module → role. | A lower level can tighten but never weaken a higher level's policy, matching the hygiene and physics rule. Each effective value records which level set it, so administrators can see why it applies. |
+| User profile | Preferences, accessibility, and competency or learning state. | Personal settings only. Never used for authorization; cannot loosen anything the cascade sets. |
+
+## Administration as governed work
+
+- Admin actions are entries in the
+  [typed operation catalog](ws14-typed-operation-catalog.md#typed-operation-catalog), rendered as forms
+  and also callable by the assistant through the same validation.
+- Scheduled and maintenance jobs (`daemon/scheduler.py`) run as governed
+  tasks under a service actor with a lease, not as unrestricted background
+  code.
+- Every administrative write is checked against the actor's subtree and
+  recorded in the audit log.
+
+## Enterprise deferred work
+
+| Item | Direction |
+|---|---|
+| Multi-installation fleet | Separate spoke installations that register with the hub, report health, and receive signed configuration. Start after WS13 works in a single deployment. |
+| Lifecycle management | Staged rollout of App Pack and configuration versions by site, drift detection against the template, and rollback. Prefer Git-backed, signed configuration history. |
+| Data synchronization | Keep synchronization in connectors and MCP services, with the system of record winning. Add reusable sync helpers only once two consumers need them. |
+| Learning engine | Built as an App Pack. The Framework supplies page context, competency fields in the user profile, and sandbox practice environments. Demographic data is opt-in through the consent mechanism. |
+| Developer experience | Pack scaffolding, local sandbox runs, and a published "time to first working integration" metric, measured in WS7. |
+| Reference applications | Lumina Guild (an established virtual economy) is the primary WS7 reference scenario. Lumina Biz follows. A trading application (paper trading only) and a home application are later reference apps and are not Framework dependencies. |
+
+## Open decisions
+
+- Which spokes, if any, must be separate installations from the start (for
+  example, a gaming-equipment environment).
+- Whether business units nest without limit or to a fixed depth.
