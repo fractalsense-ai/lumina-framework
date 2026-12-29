@@ -1,6 +1,6 @@
 ---
 title: "Restoration Scope Audit"
-version: 0.3.0
+version: 0.3.1
 last_updated: 2026-12-24
 ---
 
@@ -58,7 +58,7 @@ a head start:
 | `src/lumina` | Persistence, System Log, staging, invariants, permissions, tooling | API, session, orchestrator, daemon, config, auth | Chat turn path, SLM, NLP, ingestion interpreter, `yaml_loader` | Per module group below. |
 | Standards | Most | Admin command schemas, role and RBAC schemas | Turn task graph schema, action card schema | Vertical business schemas need review. |
 | Web client | Dashboard and panels | Chat entry point, plugins | Slash commands, chat action and query cards | — |
-| Tests: 151 files, 2,942 cases | 78 files (21 only rename vertical labels) | 50 rewrite, 4 move | 19 | 73 files change; each is listed below. |
+| Tests: 150 files, 2,936 cases | 78 files (21 only rename vertical labels) | 50 rewrite, 4 move | 18 | 72 files change; each is listed below. |
 | Docs: 103 outside `slices/` | 35 | 36 update, 26 rewrite | 6 | Each is listed below. |
 | Roadmap slices: 36 | 21 | 8 mark as history, 4 update | — | 3 move to Lumina Biz. |
 
@@ -157,7 +157,7 @@ migration window.
 
 ## Tests
 
-No pack has its own `tests/` folder yet; all 151 files live in root
+No pack has its own `tests/` folder yet; all 150 files live in root
 `tests/`. `test_adapter_indexer.py` and `test_group_libraries.py` skip
 because archived vertical packs are missing, and `test_invite_flow.py` skips
 when the SLM is unavailable.
@@ -175,12 +175,12 @@ Verdicts:
 
 | Verdict | Files | Cases in those files |
 |---|---|---|
-| Keep | 57 | 842 |
-| Keep+L | 21 | 463 |
-| Rewrite | 50 | 1,221 |
-| Retire | 19 | 295 |
+| Keep | 57 | 841 |
+| Keep+L | 21 | 461 |
+| Rewrite | 50 | 1,222 |
+| Retire | 18 | 291 |
 | Move | 4 | 121 |
-| Total | 151 | 2,942 |
+| Total | 150 | 2,936 |
 
 Case counts are the test functions in each file, before parametrization. For
 a Rewrite file the count covers the whole file, not only the cases that
@@ -204,7 +204,7 @@ change.
 | `test_staging_service` | 23 | Keep | WS14 | On-disk stage → approve lifecycle; model for the durable queue. |
 | `test_admin_daemon_ops` | 17 | Keep+L | WS14 | Daemon operation handlers stay behind catalog descriptors. |
 | `test_admin_ops` | 51 | Rewrite | WS13, WS14 | Handlers stay; 41 fixed-role assertions move to capability and subtree scope. |
-| `test_admin_ops_profile_rbac` | 26 | Rewrite | WS13 | `admin_rbac` changes from fixed tiers to scoped capabilities; profile cases keep. |
+| `test_admin_ops_profile_rbac` | 27 | Rewrite | WS13 | `admin_rbac` changes from fixed tiers to scoped capabilities; profile cases keep. |
 | `test_admin_endpoints` | 33 | Rewrite | WS13, WS14 | User and pack lifecycle endpoints move behind catalog operations with scope checks. |
 | `test_admin_operations` | 21 | Keep+L | WS14 | System Log record builders for operations; add catalog audit fields. |
 
@@ -285,8 +285,7 @@ change.
 | `test_sqlite_topup` | 36 | Keep+L | WS6 | SQLite adapter branches. |
 | `test_module_state_persistence` | 22 | Keep+L | WS6 | Per-actor module state across all adapters. |
 | `test_scoped_persistence` | 48 | Keep+L | WS5, WS13 | Three-tier ledger routing; extend to unit hierarchy. |
-| `test_profile_templates` | 23 | Keep+L | WS8 | Base → domain → role profile layering; stays separate from the configuration cascade. |
-| `test_profile_migration` | 4 | Retire | WS8 | Tests `scripts/migrate-profiles-to-json.py`. Done: deleted with the script in #106. |
+| `test_profile_templates` | 21 | Keep+L | WS8 | Base → domain → role profile layering; stays separate from the configuration cascade. |
 
 ### System Log and audit
 
@@ -373,7 +372,7 @@ change.
 | `test_ttl_manager` | 24 | Keep | WS3 | — |
 | `test_state_machine` | 51 | Keep | WS6 | State transaction kernel. |
 | `test_services_registry` | 7 | Keep | — | — |
-| `test_routes_panels` | 24 | Keep | WS9 | Panel routes, including the #106 profile guards. |
+| `test_routes_panels` | 23 | Keep | WS9 | Panel routes, including the #106 profile guards. |
 | `test_routes_dashboard` | 9 | Rewrite | WS9 | Dashboard stays; fixture points at an archived pack config. |
 
 ### Contracts and connectors

@@ -491,7 +491,7 @@ my-app-pack/
 ```
 
 `roles.json` defines which roles exist; who holds a role comes from the
-external system of record. The physical restructure follows WS8 as one step:
+external system of record. The physical restructure follows WS11 as one step:
 pilot on `template`, provide a converter, and do not keep the old layout working
 in parallel. Installing a pack, discovering it, verifying it, activating it,
 and invoking its tools are separate steps with separate checks.
