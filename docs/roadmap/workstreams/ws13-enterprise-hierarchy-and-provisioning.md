@@ -14,7 +14,7 @@ Roadmap part: [Administration](../README.md#administration). See the [workstream
 | Phases | 2–4 |
 | Depends on | WS3, WS8 |
 | First deliverable | Extend the Slice 26 organization/site model into a unit hierarchy with subtree-scoped administrator roles, using a neutral fixture enterprise. |
-| Done when | An enterprise administrator can provision a new site from a deployment template by supplying only site-specific values. Delegated administrators manage only their subtree. Policies set higher in the hierarchy cannot be weakened lower down, and every effective setting shows where it came from. The fixed role ladders (`VALID_ROLES` in `auth/auth.py` and `standards/framework-tier-defaults.yaml`) are gone, and so are `core/yaml_loader.py` and PyYAML. |
+| Done when | An enterprise administrator can provision a new site from a deployment template by supplying only site-specific values. Delegated administrators manage only their subtree. Policies set higher in the hierarchy cannot be weakened lower down, and every effective setting shows where it came from. The fixed role ladders (`VALID_ROLES` in `auth/auth.py` and `standards/framework-tier-defaults.yaml`) are gone, along with their consumers: `core/domain_roles.py`, the `/api/domain-roles/*` endpoints in `services/domain/roles_routes.py` (re-exported by `api/routes/domain_roles.py` and mounted in `api/server.py` and `services/domain/app.py`), the `audit_scanner.py` entry for that file, and `tests/test_domain_roles.py`. Role grants at hierarchy nodes replace those endpoints. `core/yaml_loader.py` and PyYAML are gone too. |
 
 ## Reference shape
 
@@ -65,8 +65,9 @@ account owners, and the users inside each account.
   head does not gain IT rights, unless both are granted.
 - **Replaces:** the global IRC-style ladder (`root` … `guest` in
   `auth/auth.py`), the generic domain tiers in
-  `standards/framework-tier-defaults.yaml` (deleted, not converted), and the
-  free-text `site_roles` in Slice 26 memberships. Enforcement is [WS3](ws03-actor-authority-and-tool-token.md).
+  `standards/framework-tier-defaults.yaml` (deleted, not converted, together
+  with `core/domain_roles.py` and the `/api/domain-roles/*` endpoints that read
+  it), and the free-text `site_roles` in Slice 26 memberships. Enforcement is [WS3](ws03-actor-authority-and-tool-token.md).
 
 ## Hub and spoke
 

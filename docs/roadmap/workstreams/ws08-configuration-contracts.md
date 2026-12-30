@@ -14,7 +14,7 @@ Roadmap part: [Platform runtime](../README.md#platform-runtime). See the [workst
 | Phases | 2–3 |
 | Depends on | WS2 |
 | First deliverable | Migrate runtime configuration and the domain registry to JSON Schema first; then publish UI, profile, and tool-adapter schemas. |
-| Done when | Every WS8 item in the [YAML removal inventory](#yaml-removal-inventory) is done. The Framework reads no YAML at runtime except `standards/framework-tier-defaults.yaml`, which [WS13](ws13-enterprise-hierarchy-and-provisioning.md#role-model) deletes instead of converting. `yaml_converter` is gone; `yaml_loader` and PyYAML are removed in the change that deletes that file. |
+| Done when | Every item the [YAML removal inventory](#yaml-removal-inventory) assigns to WS8 is done. The Framework reads no YAML at runtime except `standards/framework-tier-defaults.yaml` through `core/domain_roles.py`, and `yaml_converter` is gone. Deleting that file, `yaml_loader`, and PyYAML is a [WS13](ws13-enterprise-hierarchy-and-provisioning.md#role-model) completion criterion, not a WS8 one, so WS8 does not wait on WS13. |
 
 ## Progress
 
