@@ -83,25 +83,10 @@ class ToolRequestWithDomain(BaseModel):
     domain_id: str | None = None
 
 
-# ── System Log / Manifest ───────────────────────────────────────────
+# ── System Log ───────────────────────────────────────────
 
 class SystemLogValidateResponse(BaseModel):
     result: dict[str, Any]
-
-
-class ManifestCheckResponse(BaseModel):
-    passed: bool
-    ok_count: int
-    pending_count: int
-    missing_count: int
-    mismatch_count: int
-    entries: list[dict[str, Any]]
-
-
-class ManifestRegenResponse(BaseModel):
-    updated_count: int
-    missing_paths: list[str]
-    manifest_path: str
 
 
 # ── Auth ─────────────────────────────────────────────────────

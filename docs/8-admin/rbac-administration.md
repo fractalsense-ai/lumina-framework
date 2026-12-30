@@ -1,13 +1,13 @@
 ---
-version: 1.1.0
-last_updated: 2026-04-11
+version: 2.0.0
+last_updated: 2026-12-29
 ---
 
 # RBAC Administration
 
-**Version:** 1.3.0
+**Version:** 2.0.0
 **Status:** Active
-**Last updated:** 2026-04-11
+**Last updated:** 2026-12-29
 
 ---
 
@@ -237,36 +237,6 @@ When a user has domain roles, their JWT carries a `domain_roles` claim:
     "domain/edu/algebra-level-1/v1": "teaching_assistant"
   }
 }
-```
-
-## Manifest Integrity
-
-The manifest integrity systools apply role-based restrictions separate from the module-level octal
-permission model. These are system-level operations that act on `docs/MANIFEST.yaml` directly.
-
-| Operation | API Endpoint | Permission | Allowed Roles |
-|-----------|--------------|------------|---------------|
-| Check integrity (read) | `GET /api/manifest/check` | Read (r) | `root`, `admin`, `operator`, `half_operator` |
-| Regenerate hashes (write) | `POST /api/manifest/regen` | Write (w) | `root`, `admin` |
-
-The `half_operator` role may inspect the manifest (read) but may **not** regenerate hashes (write). Regen
-is a write operation that modifies `docs/MANIFEST.yaml` — it is restricted to roles with authoring
-authority (`root` and `admin`).
-
-All `POST /api/manifest/regen` calls are recorded as a System Log `TraceEvent` on the `_admin` ledger for
-full auditability.
-
-From the command line, any authenticated user in an allowed role may also invoke the systools
-directly:
-
-```bash
-# Check (half_operator-accessible)
-lumina-integrity-check
-python -m lumina.systools.manifest_integrity check
-
-# Regen (root / admin only)
-lumina-manifest-regen
-python -m lumina.systools.manifest_integrity regen
 ```
 
 ## Discovery Operations

@@ -1,15 +1,15 @@
 ---
 section: 2
 title: API Routes Reference
-version: 1.0.0
-last_updated: 2026-04-11
+version: 2.0.0
+last_updated: 2026-12-29
 ---
 
 # API Routes Reference
 
-**Version:** 1.0.0
+**Version:** 2.0.0
 **Status:** Active
-**Last updated:** 2026-04-11
+**Last updated:** 2026-12-29
 
 ---
 
@@ -254,13 +254,6 @@ The `/api/model-pack/*` routes are primary. `/api/domain-pack/*` remains as a de
 | Method | Path | Track | Roles | Description |
 |--------|------|-------|-------|-------------|
 | GET | `/api/audit/log` | any | root, super_admin, operator, half_operator | Scoped audit log entries |
-
-### Manifest Integrity
-
-| Method | Path | Track | Roles | Description |
-|--------|------|-------|-------|-------------|
-| GET | `/api/manifest/check` | any | root, super_admin | Verify artifact SHA-256 hashes |
-| POST | `/api/manifest/regen` | system | root | Regenerate manifest hashes |
 
 ### HITL Admin Commands
 

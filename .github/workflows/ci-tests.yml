@@ -24,7 +24,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           # Install package in editable mode with all extras so `lumina` is
-          # importable by tests and by subprocess calls (e.g. manifest_integrity).
+          # importable by tests and by subprocess calls (e.g. verify_repo).
           # The `providers` extra brings in openai + anthropic for provider tests.
           python -m pip install -e '.[providers,sqlite,passwords,nlp,math,retrieval,calendar,dev]'
           # Explicitly install/verify numpy because multiple test modules import

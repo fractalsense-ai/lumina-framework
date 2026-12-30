@@ -1,13 +1,13 @@
 ---
-version: 1.0.0
-last_updated: 2026-03-20
+version: 1.0.1
+last_updated: 2026-12-29
 ---
 
 # State-Change Commit Policy
 
-**Version:** 1.0.0
+**Version:** 1.0.1
 **Status:** Active
-**Last updated:** 2026-03-20
+**Last updated:** 2026-12-29
 
 ---
 
@@ -113,7 +113,6 @@ cause this test to fail.
 | `domain_roles` | `assign_domain_role` | CommitmentRecord |
 | `domain_roles` | `revoke_domain_role` | CommitmentRecord |
 | `admin` | `resolve_escalation` | CommitmentRecord |
-| `admin` | `manifest_regen` | CommitmentRecord |
 | `admin` | `admin_command` | CommitmentRecord |
 | `admin` | `admin_command_resolve` | CommitmentRecord |
 | `chat` | `chat` | TraceEvent |

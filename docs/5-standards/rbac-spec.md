@@ -1,6 +1,6 @@
 ---
-version: "2.0.0"
-last_updated: "2026-04-21"
+version: "2.0.1"
+last_updated: "2026-12-29"
 ---
 
 > **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
@@ -8,9 +8,9 @@ last_updated: "2026-04-21"
 
 # Role-Based Access Control (RBAC) Specification — V2
 
-**Version:** 2.0.0
+**Version:** 2.0.1
 **Status:** Active
-**Last updated:** 2026-04-21
+**Last updated:** 2026-12-29
 
 ---
 
@@ -160,8 +160,6 @@ These are the **recommended** defaults when a Domain Authority creates a new mod
 | `GET /api/system-log/validate` | Read (r) | Viewing System Log integrity data is a read operation |
 | Domain pack authoring | Write (w) | Creating or modifying domain-physics files |
 | System Log record review | Read (r) | Audit trail inspection |
-| `GET /api/manifest/check` | Read (r) | Manifest integrity inspection — read-only; accessible to auditors |
-| `POST /api/manifest/regen` | Write (w) | Rewriting artifact hashes modifies the version-control manifest |
 
 ---
 

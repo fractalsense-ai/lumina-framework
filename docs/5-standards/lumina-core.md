@@ -1,6 +1,6 @@
 ---
-version: "1.1.0"
-last_updated: "2026-03-13"
+version: "1.1.1"
+last_updated: "2026-12-29"
 ---
 
 > **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
@@ -8,9 +8,9 @@ last_updated: "2026-03-13"
 
 # Lumina Core V1 — Meta Specification
 
-**Version:** 1.1.0  
+**Version:** 1.1.1  
 **Status:** Active  
-**Last updated:** 2026-03-013
+**Last updated:** 2026-12-29
 
 ---
 
@@ -259,7 +259,7 @@ Before publishing a domain pack or implementation:
 - [ ] Every declared `tool_adapters` ID resolves to an existing tool adapter contract file
 - [ ] Material module policy updates include version bump, YAML->JSON regeneration, and System Log hash commitment before activation
 - [ ] `docs/` directory contains required sections (`1-commands/`, `3-functions/`, `7-concepts/`) with `README.md` in each
-- [ ] Domain doc files are tracked in `docs/MANIFEST.yaml` and pass integrity check
+- [ ] Domain doc files are committed to Git and carry `version` and `last_updated` frontmatter
 
 ---
 

@@ -10,7 +10,6 @@
     "controller": [
       "controllers/runtime_adapters.py",
       "controllers/tool_adapters.py",
-      "controllers/manifest_integrity.py",
       "controllers/verify_repo.py",
       "controllers/yaml_converter.py",
       "controllers/system_log_validator.py",

@@ -1,15 +1,15 @@
 ---
 section: 7
 title: Parallel Authority Tracks
-version: 1.0.0
-last_updated: 2026-04-11
+version: 1.0.1
+last_updated: 2026-12-29
 ---
 
 # Parallel Authority Tracks
 
-**Version:** 1.0.0
+**Version:** 1.0.1
 **Status:** Active
-**Last updated:** 2026-04-11
+**Last updated:** 2026-12-29
 
 ---
 
@@ -103,7 +103,6 @@ enforces scope at the boundary.
 |----------|--------|-------------------|
 | `GET /api/system-log/records` | DA reads log records | Filtered to DA's `governed_modules` only |
 | `GET /api/domains` | DA lists registered domains | Returns metadata only, no write access |
-| `GET /api/manifest/check` | DA checks manifest integrity | Read-only, no modification |
 
 ### System → Domain (administrative)
 

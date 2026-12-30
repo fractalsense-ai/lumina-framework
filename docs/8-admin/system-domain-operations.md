@@ -1,13 +1,13 @@
 ---
-version: 1.0.0
-last_updated: 2026-03-20
+version: 2.0.0
+last_updated: 2026-12-29
 ---
 
 # system-domain-operations
 
-**Version:** 1.1.0  
+**Version:** 2.0.0  
 **Status:** Active  
-**Last updated:** 2026-03-16  
+**Last updated:** 2026-12-29  
 
 ---
 
@@ -161,21 +161,12 @@ record_id: <uuid>
 If the hash is already committed, the script is idempotent and reports
 `Status: already committed`.
 
-### 4 — Regenerate manifest
-
-```powershell
-.\.venv\Scripts\lumina-manifest-regen.exe
-```
-
-This recomputes SHA-256 values for all tracked artifacts including the updated
-`cfg/system-physics.json` and `standards/system-physics-schema-v1.json`.
-
 ### Rollback procedure
 
 To revert to a previous physics version:
 
 1. Restore the previous `cfg/system-physics.yaml` from version control.
-2. Rerun steps 2–4 above.
+2. Rerun steps 2–3 above.
 3. Append a `system_physics_rollback` CommitmentRecord to the system log
    manually (schema: `ledger/commitment-record-schema.json`).
 4. Document the rollback reason in the governance audit log.

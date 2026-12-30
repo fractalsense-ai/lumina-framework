@@ -100,7 +100,7 @@ are satisfied. Phases refer to the [delivery phases](#delivery-phases).
 | [WS1. Framework boundary cleanup](workstreams/ws01-framework-boundary-cleanup.md) | Scope | Done; follow-up open | 1–2 | WS0 |
 | [WS2. Scoped routing and HMVC](workstreams/ws02-scoped-routing-and-hmvc.md) | Platform runtime | Done | 2 | WS1 |
 | [WS3. Actor authority and Tool Token](workstreams/ws03-actor-authority-and-tool-token.md) | Platform runtime | Not started | 2, 4–6 | WS1 |
-| [WS4. Knowledge revisions and retrieval](workstreams/ws04-knowledge-revisions-and-retrieval.md) | Platform runtime | Started: MANIFEST.yaml replacement | 3 | WS2 |
+| [WS4. Knowledge revisions and retrieval](workstreams/ws04-knowledge-revisions-and-retrieval.md) | Platform runtime | Started: MANIFEST.yaml replaced by Git | 3 | WS2 |
 | [WS5. Governed MCP capabilities](workstreams/ws05-governed-mcp-capabilities.md) | Platform runtime | Not started | 4 | WS2, WS3 |
 | [WS6. Governed task loop and PPA](workstreams/ws06-governed-task-loop-and-ppa.md) | Platform runtime | Not started | 5–6 | WS2, WS3 |
 | [WS7. Cross-domain validation and benchmarks](workstreams/ws07-cross-domain-validation-and-benchmarks.md) | Release gate | Not started | 7 | WS4, WS5, WS6, WS13 |

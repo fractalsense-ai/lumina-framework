@@ -1,6 +1,6 @@
 ---
 title: "WS4. Knowledge revisions and retrieval"
-version: 0.1.0
+version: 0.2.0
 last_updated: 2026-12-29
 ---
 
@@ -10,10 +10,10 @@ Roadmap part: [Platform runtime](../README.md#platform-runtime). See the [workst
 
 | Field | Value |
 |---|---|
-| Status | Started. Git replaces `docs/MANIFEST.yaml` (decided); the consumer inventory is below. |
+| Status | Phase 1 done: Git replaced `docs/MANIFEST.yaml` and its tooling were removed. Scoped refresh and FTS5 evaluation remain. |
 | Phases | 3 |
 | Depends on | WS2 |
-| First deliverable | [Replace `MANIFEST.yaml`](#manifestyaml-replacement): delete it and every consumer listed below in one change. |
+| First deliverable | Done: [`MANIFEST.yaml` replacement](#manifestyaml-replacement). Next: Git-revision-driven scoped refresh. |
 | Done when | `MANIFEST.yaml` and its tooling are gone, repository revisions drive scoped refresh, integrity responsibilities are preserved, and FTS5 is adopted or rejected based on evaluation. |
 
 ## Scope
@@ -56,7 +56,7 @@ What replaces each responsibility:
 | "Every artifact is registered" checks | Not needed: Git tracks every committed file. |
 | Audit of who changed what | Git history for source; the System Log for runtime actions. |
 
-Consumers removed in the replacement change:
+Consumers removed in the replacement change (doc references were also removed from the API route, RBAC, authority-track, commit-policy, evidence-extension, adapter-versioning, domain-library, and system-operations docs):
 
 | Consumer | Where |
 |---|---|

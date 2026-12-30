@@ -1,13 +1,13 @@
 ---
-version: 1.0.0
-last_updated: 2026-03-20
+version: 1.0.1
+last_updated: 2026-12-29
 ---
 
 # Lumina Framework — Documentation Index
 
-**Version:** 1.0.0  
+**Version:** 1.0.1  
 **Status:** Active  
-**Last updated:** 2026-03-12  
+**Last updated:** 2026-12-29  
 
 ---
 
@@ -59,10 +59,6 @@ servers rather than copied into each pack.
 
 ## Versioning
 
-All artifacts in this repository are versioned with semver headers, status fields, and
-SHA-256 integrity records. See [document-versioning-policy(5)](5-standards/document-versioning-policy.md)
+All artifacts in this repository are versioned with semver headers and status fields, and
+Git history is their revision record. See [document-versioning-policy(5)](5-standards/document-versioning-policy.md)
 for the full rules.
-
-The machine-readable artifact index is at [MANIFEST.yaml](MANIFEST.yaml). AI agents and
-automated tooling should read the manifest first to discover current artifact versions,
-verify integrity, and follow `superseded_by` pointers before reading any artifact.

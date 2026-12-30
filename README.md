@@ -210,7 +210,7 @@ If you're new to Lumina's architecture, start with [`docs/7-concepts/README.md`]
 
 For current development priorities, see the [Framework restoration roadmap](docs/roadmap/README.md#framework-restoration-current-priority), including what must be verified before Lumina Biz work resumes.
 
-All artifacts are versioned with semver headers, status fields, and SHA-256 integrity records. See [`docs/MANIFEST.yaml`](docs/MANIFEST.yaml) for the machine-readable artifact index.
+All artifacts are versioned with semver headers and status fields; Git history is the revision record. See [document-versioning-policy(5)](docs/5-standards/document-versioning-policy.md).
 
 ---
 

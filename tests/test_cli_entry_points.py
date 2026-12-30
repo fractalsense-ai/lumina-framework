@@ -12,8 +12,6 @@ from lumina.cli.cli import (
     _run_systool,
     api,
     system_log_validate,
-    integrity_check,
-    manifest_regen,
     orchestrator_demo,
     security_freeze,
     verify,
@@ -123,51 +121,3 @@ def test_yaml_convert_delegates(monkeypatch: pytest.MonkeyPatch) -> None:
     yaml_convert()
     assert calls == ["yaml_converter.py"]
 
-
-# ── integrity_check() ─────────────────────────────────────────────────────────
-
-
-@pytest.mark.unit
-def test_integrity_check_patches_argv_and_delegates(monkeypatch: pytest.MonkeyPatch) -> None:
-    import sys
-
-    argv_seen: list[list[str]] = []
-
-    def fake_run_systool(script: str) -> None:
-        argv_seen.append(sys.argv[:])
-
-    monkeypatch.setattr(cli_mod, "_run_systool", fake_run_systool)
-    integrity_check()
-    assert argv_seen[0][1] == "check"
-
-
-@pytest.mark.unit
-def test_integrity_check_restores_argv_on_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    import sys
-
-    original_argv = sys.argv[:]
-
-    def raise_fn(script: str) -> None:
-        raise RuntimeError("boom")
-
-    monkeypatch.setattr(cli_mod, "_run_systool", raise_fn)
-    with pytest.raises(RuntimeError, match="boom"):
-        integrity_check()
-    assert sys.argv == original_argv
-
-
-# ── manifest_regen() ──────────────────────────────────────────────────────────
-
-
-@pytest.mark.unit
-def test_manifest_regen_patches_argv_with_regen(monkeypatch: pytest.MonkeyPatch) -> None:
-    import sys
-
-    argv_seen: list[list[str]] = []
-
-    def fake_run_systool(script: str) -> None:
-        argv_seen.append(sys.argv[:])
-
-    monkeypatch.setattr(cli_mod, "_run_systool", fake_run_systool)
-    manifest_regen()
-    assert argv_seen[0][1] == "regen"

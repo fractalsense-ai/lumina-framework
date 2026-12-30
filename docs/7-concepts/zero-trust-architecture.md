@@ -1,13 +1,13 @@
 ---
-version: 1.0.0
-last_updated: 2026-03-20
+version: 1.1.1
+last_updated: 2026-12-29
 ---
 
 # Zero-Trust Architecture
 
-**Version:** 1.1.0
+**Version:** 1.1.1
 **Status:** Active
-**Last updated:** 2026-03-15
+**Last updated:** 2026-12-29
 
 ---
 
@@ -66,7 +66,7 @@ NIST Special Publication 800-207 defines seven tenets of zero-trust architecture
 | **2. All communication is secured regardless of network location** | Communications should be secured and authenticated independent of network location | All API calls require JWT Bearer tokens; `LUMINA_JWT_SECRET` is a required runtime secret; no unauthenticated endpoint exists (including bootstrap mode which uses a scoped token) |
 | **3. Access to individual resources is granted on a per-session basis** | Resource access is granted per-session using the minimum privileges necessary | JWT tokens carry role claims; `require_role()` enforces minimum privilege per endpoint; session pseudonymous IDs are scoped; policy commitment gate is evaluated at session start, not once at login |
 | **4. Access is determined by dynamic policy** | Access to resources is determined by dynamic policy including the state of client identity, application, and the requested resource | `check_permission()` resolves four-step dynamic permission: root bypass, then owner check, then group check, then ACL override — each session evaluates all four against the current loaded state |
-| **5. Monitor and measure integrity of all assets** | The enterprise monitors and measures the integrity and security posture of all owned assets | `validate_log_chain` checks SHA-256 hash-chain integrity across all System Log records; `lumina-integrity-check` verifies SHA-256 of all repo artifacts against `docs/MANIFEST.yaml`; system physics hash is injected per turn |
+| **5. Monitor and measure integrity of all assets** | The enterprise monitors and measures the integrity and security posture of all owned assets | `validate_log_chain` checks SHA-256 hash-chain integrity across all System Log records; Git object hashes and protected-branch review cover repository artifacts; system physics hash is injected per turn |
 | **6. Authentication and authorization are strictly enforced before access** | All resource authentication and authorization is dynamic and strictly enforced before access is allowed | `get_current_user()` runs before every protected handler; `require_auth()` and `require_role()` are non-optional decorators; no handler bypasses auth via a trusted-caller exception |
 | **7. Collect information to improve security posture** | Collect as much information as possible about assets, infrastructure, and communications | System Log collects structured telemetry on every decision (not transcript content — see Principle 2: Measurement, Not Surveillance); escalation records are permanent; provenance metadata links every turn to the domain physics hash and system physics hash at that moment |
 
@@ -85,7 +85,7 @@ The OWASP Top 10 identifies the most critical web application security risks. Th
 | **A05 — Security Misconfiguration** | Missing auth, open defaults, exposed debug endpoints | `LUMINA_JWT_SECRET` is required at startup — the server will not start without it; `LUMINA_BOOTSTRAP_MODE` must be explicitly enabled and disables policy enforcement, making its activation auditable; domain registry requires explicit `default_domain` — no silent defaults |
 | **A06 — Vulnerable and Outdated Components** | Dependencies with known CVEs | spaCy is a soft dependency with a complete graceful fallback — its absence does not degrade security posture; no runtime secrets in source code or dependency manifests; dependency list is minimal and explicit in `requirements.txt` |
 | **A07 — Identification and Authentication Failures** | Weak credentials, broken token handling, session fixation | JWT tokens carry `exp` (expiration) and `role` claims; `refresh` endpoint for token renewal; Argon2id password hashing (memory-hard, resists GPU and ASIC brute-force) with bcrypt and SHA-256 fallbacks; `get_current_user()` validates signature and expiration on every request, not just login |
-| **A08 — Software and Data Integrity Failures** | Unsigned updates, tampered artifacts, insecure deserialization | `docs/MANIFEST.yaml` carries SHA-256 for every repo artifact; `lumina-integrity-check` verifies them at any time; System Log hash-chain detects record tampering post-commit; domain physics is hash-committed before sessions execute — a modified file is detectable before it causes harm |
+| **A08 — Software and Data Integrity Failures** | Unsigned updates, tampered artifacts, insecure deserialization | Git object hashes cover every repository artifact, and protected-branch review controls what reaches `main`; System Log hash-chain detects record tampering post-commit; domain physics is hash-committed before sessions execute — a modified file is detectable before it causes harm |
 | **A09 — Security Logging and Monitoring Failures** | Insufficient logs, undetected breaches, no alerts | System Log is the audit backbone: every decision, escalation, and tool call is logged in an append-only, hash-chained record; `validate_log_chain` exposes chain integrity on demand; system-level System Log (separate from domain System Logs) captures system operations; escalation records require human authority acknowledgment |
 | **A10 — Server-Side Request Forgery (SSRF)** | Input causes server to make unauthorized outbound requests | Outbound calls are made only through explicitly declared tool adapters registered in domain physics — no free-form URL construction from user input; core engine makes no outbound network calls; LLM API endpoint is a single configured provider URL, not user-controlled |
 
