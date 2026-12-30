@@ -1,7 +1,7 @@
 ---
 title: "Restoration Scope Audit"
-version: 0.3.1
-last_updated: 2026-12-24
+version: 0.4.0
+last_updated: 2026-12-29
 ---
 
 # Restoration Scope Audit
@@ -11,7 +11,7 @@ This audit measures the Framework against the target set in the
 configuration with JSON Schema, App Packs, core input hygiene, the
 enterprise hierarchy (WS13), and the typed operation catalog (WS14). It
 sizes the work; it does not authorize removals. Each item is removed only
-when its workstream lands and its [retirement prerequisite](README.md#retirements)
+when its workstream lands and its [retirement prerequisite](workstreams/ws12-input-hygiene-and-interpreter-retirement.md#retirements)
 is met.
 
 Verdicts:
@@ -69,7 +69,7 @@ YAML still present: `system/cfg/admin-operations.yaml`,
 (duplicated by `system-physics.json`), and
 `standards/framework-tier-defaults.yaml`. Both packs already use
 `pack.json`. The roadmap's
-[YAML removal inventory](README.md#yaml-removal-inventory) covers every
+[YAML removal inventory](workstreams/ws08-configuration-contracts.md#yaml-removal-inventory) covers every
 remaining YAML file and code path, including those in `src/`. Lumina has
 never had a live deployment
 ([no live deployments](README.md#no-live-deployments)). Every
@@ -391,7 +391,7 @@ change.
 |---|---|---|---|---|
 | `test_cli_entry_points` | 12 | Keep | WS4 | — |
 | `test_cli_tools` | 9 | Keep | WS4 | — |
-| `test_manifest_integrity` | 20 | Keep | WS4 | YAML hits are `docs/MANIFEST.yaml` itself. |
+| `test_manifest_integrity` | 20 | Retire | WS4 | Git replaces `docs/MANIFEST.yaml`. |
 | `test_security_freeze` | 15 | Keep | WS4 | — |
 | `test_verify_repo` | 30 | Keep | WS4 | — |
 | `test_verify_repo_checkers` | 21 | Keep | WS4 | — |
@@ -433,11 +433,11 @@ platform" as each document is touched.
 | `1-commands/README.md` | Update | WS14 | Index follows the list-* changes. |
 | `1-commands/daemon-tasks.md` | Update | WS6 | Jobs run as governed tasks. |
 | `1-commands/installation-and-packaging.md` | Rewrite | WS11, WS12 | 27 SLM and 5 pre-interpreter references; App Pack install. |
-| `1-commands/integrity-check.md` | Keep | WS4 | YAML hits are the manifest file. |
+| `1-commands/integrity-check.md` | Retire | WS4 | Git replaces `docs/MANIFEST.yaml`. |
 | `1-commands/list-commands.md` | Rewrite | WS14 | Becomes catalog discovery. |
 | `1-commands/list-domains.md` | Rewrite | WS14 | Read-only catalog operation. |
 | `1-commands/list-modules.md` | Rewrite | WS14 | Read-only catalog operation. |
-| `1-commands/manifest-regenerate.md` | Keep | WS4 | — |
+| `1-commands/manifest-regenerate.md` | Retire | WS4 | Git replaces `docs/MANIFEST.yaml`. |
 | `1-commands/ppa-orchestrator-demo.md` | Keep | WS6 | — |
 | `1-commands/system-log-validator.md` | Keep | WS5 | — |
 | `1-commands/verify-repo-integrity.md` | Keep | WS4 | — |
@@ -451,7 +451,7 @@ platform" as each document is touched.
 | `3-functions/permissions.md` | Update | WS13 | Capability scope. |
 | `3-functions/persistence-adapter.md` | Keep | WS6 | — |
 | `4-formats/README.md` | Keep | — | — |
-| `4-formats/artifact-manifest-format.md` | Update | WS8 | YAML snippets to JSON. |
+| `4-formats/artifact-manifest-format.md` | Retire | WS4 | Git replaces `docs/MANIFEST.yaml`. |
 | `4-formats/entity-profile-format.md` | Update | WS8 | Drop the YAML migration-source wording; JSON is the only format. Done in #106. |
 | `4-formats/tool-adapter-versioning.md` | Update | WS8 | Tool adapters are JSON. |
 | `5-standards/README.md` | Keep | — | — |
@@ -460,7 +460,7 @@ platform" as each document is touched.
 | `5-standards/domain-library-lifecycle.md` | Update | WS11 | Domain libraries in App Packs. |
 | `5-standards/global-system-prompt.md` | Rewrite | WS6 | Conversational base prompt; becomes assistant guidance for page-launched tasks. |
 | `5-standards/lumina-core.md` | Update | WS8, WS1 | YAML and vertical examples. |
-| `5-standards/manifest-regen-policy.md` | Keep | WS4 | YAML hits are the manifest file. |
+| `5-standards/manifest-regen-policy.md` | Retire | WS4 | Git replaces `docs/MANIFEST.yaml`. |
 | `5-standards/orchestrator-system-prompt.md` | Update | WS1 | 18 learning-vertical examples. |
 | `5-standards/rbac-spec.md` | Rewrite | WS13 | Fixed tiers become hierarchy-scoped capabilities. |
 | `5-standards/system-log.md` | Keep | WS5 | — |
@@ -530,7 +530,7 @@ platform" as each document is touched.
 | `8-admin/reports-spec.md` | Keep | — | — |
 | `8-admin/secrets-and-runtime-config.md` | Update | WS8, WS12 | SLM configuration section. |
 | `8-admin/system-domain-operations.md` | Rewrite | WS14 | Operations become catalog entries. |
-| `roadmap/README.md` | Keep | — | Current. |
+| `roadmap/README.md` | Keep | — | Rewritten in 2.0.0 around the Framework scope boundary; workstream detail lives in `roadmap/workstreams/` and the slice index in `roadmap/slice-history.md`. |
 | `roadmap/restoration-scope-audit.md` | Keep | — | This document. |
 
 ### Roadmap slices

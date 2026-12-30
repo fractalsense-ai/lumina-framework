@@ -31,7 +31,7 @@ not to the file that declares them. See the
 [runtime schema](../../standards/runtime-config-schema-v1.json),
 [registry schema](../../standards/domain-registry-schema-v1.json),
 [UI schema](../../standards/ui-config-schema-v1.json), and
-[deployment guide](../8-admin/secrets-and-runtime-config.md#migrate-custom-yaml-configurations).
+[deployment guide](../8-admin/secrets-and-runtime-config.md#configuration-files).
 
 ## Progressive access
 
