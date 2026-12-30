@@ -1,6 +1,6 @@
 {
   "id": "domain/sys/system-core/v1",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "domain": "system",
   "label": "Lumina System Core",
   "description": "System-administration domain covering Lumina OS internals: System Log, RBAC, domain physics, domain packs, system physics, policy gates, and operational monitoring.",
