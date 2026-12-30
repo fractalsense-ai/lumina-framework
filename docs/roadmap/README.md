@@ -1,11 +1,11 @@
 ---
-version: 2.1.1
+version: 2.2.0
 last_updated: 2026-12-30
 ---
 
 # Lumina Framework Roadmap
 
-**Version:** 2.1.1
+**Version:** 2.2.0
 **Status:** Active
 **Last updated:** 2026-12-30
 
@@ -21,7 +21,8 @@ platform**. This roadmap covers only what the Framework itself must provide:
 - the App Pack contract that applications install against.
 
 Business features belong to App Packs and to applications built on the
-Framework, such as Lumina Biz.
+Framework, such as Lumina Biz (its form is an
+[open decision](#open-decisions)).
 
 The Framework is configuration-driven. Developers and administrators work
 through published contracts and generated interfaces, much like Frappe; custom
@@ -200,7 +201,7 @@ Biz pilot. From then on, format changes need a migration path.
 | Module | A bounded context inside a pack, activated only when needed. |
 | App Pack | A portable, installable bundle of contracts, schemas, UI views, and tool references for a user-facing domain. It replaces the term "model pack"; physical paths change in WS11. |
 | System Pack | Lumina's internal governance pack (`model-packs/system/`). |
-| Lumina Biz | A separate application built on the Framework. It owns business App Packs, BI, forecasting, scheduling, dashboards, and integrations such as ERPNext. |
+| Lumina Biz | Business App Packs, BI, forecasting, scheduling, dashboards, and integrations such as ERPNext, built on the Framework. Planned as a separate application; whether it stays one is an [open decision](#open-decisions). |
 
 ---
 
@@ -445,6 +446,8 @@ listed under [out of Framework scope](#out-of-framework-scope) instead.
 | Which spokes, if any, must be separate installations from the start. | [WS13](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#open-decisions) |
 | Whether business units nest without limit or to a fixed depth. | [WS13](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#open-decisions) |
 | Whether the bounded black-box snapshot remains once OpenTelemetry covers diagnostics. | — |
+| Which App Packs each hierarchy node is entitled to, and how entitlements pass down. Like hosting-panel packages, a parent grants a set of App Packs (and limits) that a child can use or narrow but never widen; for example, an enterprise allows a POS pack and a maple-production pack, and the c-store unit sees only the POS pack. | [WS13](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#open-decisions), [WS11](workstreams/ws11-app-pack-packaging.md#open-decisions) |
+| Whether Lumina Biz stays a separate application now that App Packs are the extension mechanism. Options: a repository of business App Packs and deployment templates, separate repositories per pack family, or a product name for a curated bundle of packs. | [Release gate](#lumina-biz-release-gate) |
 
 Decided:
 

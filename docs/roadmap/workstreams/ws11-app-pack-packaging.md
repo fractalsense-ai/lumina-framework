@@ -1,7 +1,7 @@
 ---
 title: "WS11. App Pack packaging"
-version: 0.1.0
-last_updated: 2026-12-29
+version: 0.2.0
+last_updated: 2026-12-30
 ---
 
 # WS11. App Pack packaging
@@ -45,3 +45,9 @@ external system of record. The physical restructure is a single step:
 pilot on `template`, provide a converter, and do not keep the old layout working
 in parallel. Installing a pack, discovering it, verifying it, activating it,
 and invoking its tools are separate steps with separate checks.
+
+## Open decisions
+
+- **Entitlement check at activation.** Activation must confirm that the
+  target node is entitled to the App Pack. The entitlement model itself is
+  a [WS13 open decision](ws13-enterprise-hierarchy-and-provisioning.md#open-decisions).
