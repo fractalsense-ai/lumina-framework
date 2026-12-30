@@ -35,14 +35,14 @@ deleted directly.
 
 | Item | Where | Action | WS |
 |---|---|---|---|
-| Admin operation definitions | `model-packs/system/cfg/admin-operations.yaml`, read only by `core/slm.py` | Not converted. The SLM is unused, so `slm.py` stops reading the file in WS8 and uses its built-in fallback list. The file stays as WS14's checklist until catalog entries replace it. | WS8, WS14 |
+| Admin operation definitions | `model-packs/system/cfg/admin-operations.yaml`, read by the SLM admin-command parser in `core/slm.py` and by its command validation in `model-packs/system/controllers/tool_adapters.py` | Not converted. No deployment runs an SLM, and WS14 replaces the admin-command parser, so in WS8 both readers stop reading the file; `slm.py` uses its built-in fallback list. The rest of `core/slm.py` stays until [WS12](ws12-input-hygiene-and-interpreter-retirement.md) and WS14 retire it. The file stays as WS14's checklist until catalog entries replace it. | WS8, WS14 |
 | Unused role defaults | `model-packs/system/cfg/domain-role-defaults.yaml` | Delete; nothing reads it. | WS8 |
 | Fixed tier ladder | `standards/framework-tier-defaults.yaml`, read by `core/domain_roles.py` | Not converted. WS13 replaces fixed tiers with [roles granted at hierarchy nodes](ws13-enterprise-hierarchy-and-provisioning.md#role-model) and deletes the file. | WS13 |
 | System physics duplicate | `model-packs/system/cfg/system-physics.yaml` | Delete; `system-physics.json` is the source. Fix the comment in `core/persona_builder.py` that still points at the YAML. | WS8 |
-| Custom YAML loader | `core/yaml_loader.py`, called by `core/domain_roles.py`, `core/adapter_indexer.py`, `core/slm.py`, `ingestion/extractors.py`, `ingestion/service.py` | WS8 removes every other caller. `core/domain_roles.py` keeps it until WS13 deletes the tier file; delete the loader then. | WS8, WS13 |
-| PyYAML | `pyproject.toml` dependency; imported directly by `retrieval/housekeeper.py` | The housekeeper indexes JSON only (WS8). Remove the dependency together with `yaml_loader`. | WS8, WS13 |
+| Custom YAML loader | `core/yaml_loader.py`, called by `core/domain_roles.py`, `core/adapter_indexer.py`, `core/slm.py`, `ingestion/extractors.py`, `ingestion/service.py`, and the uncalled `load_yaml` helper in `model-packs/system/controllers/verify_repo.py` | WS8 removes every other caller and deletes the uncalled helper. `core/domain_roles.py` keeps it until WS13 deletes the tier file; delete the loader then. | WS8, WS13 |
+| PyYAML | `pyproject.toml` dependency; imported directly by `retrieval/housekeeper.py` and `model-packs/system/controllers/tool_adapters.py` | The housekeeper indexes JSON only, and `tool_adapters.py` stops parsing `admin-operations.yaml` (both WS8). Remove the dependency together with `yaml_loader`. | WS8, WS13 |
 | YAML fallbacks in loaders | `core/adapter_indexer.py` (`domain-physics.yaml`), `retrieval/housekeeper.py` (`*.yaml` discovery) | Remove; only JSON is discovered or read. | WS8 |
-| Converter tool | `src/lumina/systools/yaml_converter.py`, `model-packs/system/controllers/yaml_converter.py`, the `lumina-yaml-convert` CLI entry, `docs/1-commands/yaml-to-json-converter.md` | Delete after the conversions above. | WS8 |
+| Converter tool | `src/lumina/systools/yaml_converter.py`, `model-packs/system/controllers/yaml_converter.py`, the `lumina-yaml-convert` CLI entry, `docs/1-commands/yaml-to-json-converter.md`, and the YAML-to-JSON step in `model-packs/template/README.md` | Delete after the conversions above. | WS8 |
 | Profile migration and legacy guards | `scripts/migrate-profiles-to-json.py`, `reject_unmigrated_yaml_profile` and its callers, the legacy checks in `persistence/filesystem.py` and the UI config loader, the legacy tool-adapter warning, and their tests | Done: removed in #106 and the tool-adapter slice. | WS8 |
 | Tool-adapter repo checks | `model-packs/system/controllers/verify_repo.py` (`check_domain_tool_adapter_linkage`) globs `*/*/domain-physics.json`, so it misses the `modules/<module>/` layout. It also only checks `tool-adapters/` for modules that declare adapters. | Remove the `*.y*ml` rejection together with PyYAML. Fix the glob, scan adapter directories whether or not adapters are declared, and add regression cases for the standard layout. | WS8 |
 | Ingestion drafts | `ingestion/service.py` and `daemon/tasks.py` carry drafts as `yaml_content` and parse them on approval | Drafts become JSON validated against the target schema. | WS8, WS12 |
@@ -55,4 +55,4 @@ deleted directly.
 
 None. YAML stays an accepted upload type, ingested as plain text. Files the
 redesign replaces are not converted: WS13 deletes the fixed tier ladder, and
-the unused SLM stops reading `admin-operations.yaml`.
+the SLM admin-command parser and its validation stop reading `admin-operations.yaml`.

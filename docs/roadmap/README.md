@@ -468,6 +468,7 @@ Decided:
 - The fixed tier ladder in `standards/framework-tier-defaults.yaml` is not
   converted; WS13 deletes it when roles granted at hierarchy nodes replace it
   ([WS13](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#role-model)).
-- The unused SLM stops reading `admin-operations.yaml` in WS8; the file is not
+- The SLM admin-command parser and its validation stop reading
+  `admin-operations.yaml` in WS8; no deployment runs an SLM, the file is not
   converted, and WS14's catalog replaces it
   ([WS8](workstreams/ws08-configuration-contracts.md#yaml-removal-inventory)).
