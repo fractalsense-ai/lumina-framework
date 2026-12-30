@@ -1,13 +1,13 @@
 ---
-version: 2.0.0
-last_updated: 2026-12-29
+version: 2.0.1
+last_updated: 2026-12-30
 ---
 
 # document-versioning-policy(5)
 
-**Version:** 2.0.0  
+**Version:** 2.0.1  
 **Status:** Active  
-**Last updated:** 2026-12-29  
+**Last updated:** 2026-12-30  
 
 ---
 
@@ -46,8 +46,9 @@ top-level heading, separated by a blank line before and after, followed by a hor
 ```
 
 Markdown artifacts also carry `version` and `last_updated` in YAML frontmatter;
-`tests/test_schema_versioning.py` enforces it. JSON schema artifacts carry their version in the
-schema's `$id` field. No embedded header is added to JSON files.
+`tests/test_schema_versioning.py` enforces it. JSON schema artifacts carry top-level
+`schema_version` (SemVer) and `last_updated` (`YYYY-MM-DD`), also enforced by that test module;
+`$id` identifies the schema. No Markdown-style header is added to JSON files.
 
 ---
 
