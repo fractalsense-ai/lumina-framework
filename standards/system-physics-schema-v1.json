@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://projectlumina.org/standards/system-physics-schema-v1.json",
-  "schema_version": "1.0.0",
-  "last_updated": "2026-03-20",
+  "schema_version": "1.1.0",
+  "last_updated": "2026-12-30",
   "title": "System Physics Schema V1",
-  "description": "JSON Schema for Project Lumina System Physics documents. Defines the structured SOP for the top-level Conversational Interface (CI) layer \u2014 the invariants, standing orders, escalation triggers, and output contract that govern the CI regardless of which domain is active. Derived from YAML source (cfg/system-physics.yaml); the compiled JSON form's SHA-256 hash is committed to the system log before operational activation.",
+  "description": "JSON Schema for Project Lumina System Physics documents. Defines the structured SOP for the top-level Conversational Interface (CI) layer \u2014 the invariants, standing orders, escalation triggers, and output contract that govern the CI regardless of which domain is active. The document (model-packs/system/cfg/system-physics.json) is edited directly; its SHA-256 hash is committed to the system log before operational activation.",
   "type": "object",
   "required": [
     "id",
@@ -39,6 +39,10 @@
     "description": {
       "type": "string",
       "description": "Human-readable description of this system physics document's scope and purpose"
+    },
+    "universal_base_identity": {
+      "type": "string",
+      "description": "Identity statement that precedes every system prompt. Mirrored by UNIVERSAL_BASE_IDENTITY in src/lumina/core/persona_builder.py."
     },
     "system_identity": {
       "type": "object",

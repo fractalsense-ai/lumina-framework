@@ -66,8 +66,7 @@ model-packs/
 │   ├── cfg/
 │   │   ├── runtime-config.json  ← defaults, tool policies, deterministic templates
 │   │   ├── domain-registry.json ← registered packs (system-only by default)
-│   │   ├── system-physics.yaml  (source — human-authored)
-│   │   └── system-physics.json  (derived — machine-authoritative)
+│   │   └── system-physics.json  ← global CI policy (source, schema-validated)
 │   ├── controllers/            ← runtime adapter, NLP pre-interpreter, tool adapters
 │   ├── domain-lib/
 │   │   ├── reference/          ← interpretation schemas and command specs

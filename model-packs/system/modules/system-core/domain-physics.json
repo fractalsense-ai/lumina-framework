@@ -208,7 +208,7 @@
     { "term": "ctl",                "definition": "System Logs — the append-only, hash-chained record of all domain-session trace events and commitment records." },
     { "term": "commitment_record",  "definition": "A System Log record that marks a durable system decision: domain-physics activation, role change, escalation, or daemon batch outcome." },
     { "term": "trace_event",        "definition": "A single LLM-driven turn record in the System Logs, capturing input evidence, state delta, and the system-physics hash active at the time." },
-    { "term": "system_physics",     "definition": "The machine-readable global invariant layer (cfg/system-physics.yaml / .json) that constrains every domain session regardless of which domain is active." },
+    { "term": "system_physics",     "definition": "The machine-readable global invariant layer (model-packs/system/cfg/system-physics.json) that constrains every domain session regardless of which domain is active." },
     { "term": "domain_physics",     "definition": "A domain-pack JSON file defining the module's topics, glossary, standing orders, escalation conditions, and artifacts." },
     { "term": "domain_pack",        "definition": "A self-contained module bundle (cfg, prompts, domain-lib, controllers, modules) that implants a domain into the Lumina runtime." },
     { "term": "admin",              "definition": "A role with authoring rights over one or more governed modules; highest ceiling for domain-scoped operations." },

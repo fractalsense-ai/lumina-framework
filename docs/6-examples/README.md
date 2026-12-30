@@ -1,13 +1,13 @@
 ---
-version: 1.0.0
-last_updated: 2026-03-20
+version: 1.0.1
+last_updated: 2026-12-30
 ---
 
 # Section 6 — Examples
 
-**Version:** 1.0.0  
+**Version:** 1.0.1  
 **Status:** Active  
-**Last updated:** 2026-03-12  
+**Last updated:** 2026-12-30  
 
 ---
 
@@ -17,7 +17,6 @@ fixtures.
 
 | Example | Description |
 |---------|-------------|
-| [invite-onboarding](../../examples/invite-onboarding-example.yaml) | Full invite → setup-password → login onboarding flow |
 | [examples index](../../examples/README.md) | Full examples directory listing |
 
 Retired learning-pack traces and escalation samples are preserved in the
