@@ -1,5 +1,5 @@
 schema_version: 1.0.0
-last_updated: 2026-12-26
+last_updated: 2026-12-29
 artifacts:
 - path: docs/5-standards/manifest-regen-policy.md
   type: doc
@@ -1564,10 +1564,16 @@ artifacts:
   sha256: dd516f4f918a29edd38b6f10e58380bb943ace1c1b3b8a82de3493a97f298a02
 - path: docs/roadmap/README.md
   type: doc
-  doc_version: 1.10.0
+  doc_version: 1.14.0
   status: active
-  last_updated: 2026-12-12
-  sha256: 89385ffe6777632e353d97c1ffd7041621b8e6f0f7c4af6a129b2e90a12e5716
+  last_updated: 2026-12-24
+  sha256: 671965926fff016473e4b8a3f5b7ac05be2750ab6b0c66f4033844cef614ae83
+- path: docs/roadmap/restoration-scope-audit.md
+  type: doc
+  doc_version: 0.3.1
+  status: active
+  last_updated: 2026-12-24
+  sha256: 33bb356e258364338e218b0eb704c36502133de6da399d199f9689b8c21484dd
 - path: docs/roadmap/slices/01-framework-boundary.md
   type: doc
   doc_version: 1.0.0
