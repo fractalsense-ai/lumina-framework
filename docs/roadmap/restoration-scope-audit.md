@@ -131,7 +131,7 @@ migration window.
 | `ingestion/service.py`, `extractors.py`, `retrieval/*` | Change | WS5, WS8, WS12 | Apply hygiene at ingress, drop YAML parsing, keep raw chat out of institutional memory. |
 | `system_log/*` | Keep | WS5 | Audit backbone; add catalog audit records. |
 | `systools/*`, `cli/`, `lib/`, `tools/` | Keep | WS4 | Integrity and verification tooling; `yaml_converter` retires with WS8. |
-| `connector_routing/` | Change | WS5, WS10 | Becomes capability binding resolution keyed by hierarchy node; keep its precedence and reason codes and wire it into capability execution ([WS5](workstreams/ws05-governed-mcp-capabilities.md#capability-contracts-and-integrations)). |
+| `connector_routing/` | Change | WS5, WS10 | Becomes capability binding resolution keyed by hierarchy node; keep its precedence and reason codes and wire it into capability execution. It reads node-owned connection and binding records and has no authority to change them ([WS5](workstreams/ws05-governed-mcp-capabilities.md#capability-contracts-and-integrations)). |
 
 ## Standards
 

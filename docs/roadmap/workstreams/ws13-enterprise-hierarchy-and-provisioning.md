@@ -75,7 +75,12 @@ account owners, and the users inside each account.
 Decided in the [package model](../README.md#package-model):
 
 - A service instance (a running ERPNext, Odoo, or database) and the
-  connections to it belong to one hierarchy node. Managing the instance is IT
+  connections to it belong to one hierarchy node: the node whose work uses
+  it. The enterprise node owns enterprise-wide connections; a c-store unit
+  owns its PDI and 7shifts connections; a maple-production unit owns its
+  production-equipment connection. Connection records are control-plane
+  resources; the [WS5 router](ws05-governed-mcp-capabilities.md#connection-records-and-routing)
+  only reads them. Managing the instance is IT
   authority at that node; it does not grant access to the instance's data.
 - A node may bind capabilities to a connection owned by an ancestor only when
   the owner explicitly shares it down the subtree. Example: central IT shares
