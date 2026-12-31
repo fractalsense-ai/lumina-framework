@@ -63,8 +63,8 @@ verification path for all kinds.
 | Required capabilities | `app` | Capability contracts it needs, each required or optional. A specific provider may be named when necessary. |
 | Provided capabilities | `integration` | Capability contracts it implements, with the connector manifest. |
 | Connection schema | `integration` | JSON Schema for connection settings; credentials appear only as secret references. |
-| Lifecycle operations | `service` | The lifecycle operations it supports, each a [WS14](ws14-typed-operation-catalog.md) typed operation. |
-| Signature | `service` (required); others optional | Publisher signature checked against approved publishers. |
+| Installation requirements | `service` | Resources it needs (install location, port, a new or existing database, storage), the releases it offers, health checks, and any optional upgrade, backup, or uninstall support. Lumina's provisioning steps are [WS14](ws14-typed-operation-catalog.md) typed operations. |
+| Signature | `service` (required); others optional | Publisher signature checked against publishers the platform operator approved. Community sources are allowed for every kind after verification. |
 
 `standards/pack-manifest-schema-v1.json` is the starting point; it has
 identity, version, modules, and entry points today, and none of the fields

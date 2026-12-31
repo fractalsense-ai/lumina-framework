@@ -80,10 +80,12 @@ Decided in the [package model](../README.md#package-model):
 - A node may bind capabilities to a connection owned by an ancestor only when
   the owner explicitly shares it down the subtree. Example: central IT shares
   its ERPNext with the c-store unit, while the casino unit binds its own
-  instance. Siblings never see each other's connections.
+  instance. Sharing is a per-connection setting, off by default. Siblings
+  never see each other's connections.
 - Revoking an entitlement deactivates the dependent activations and bindings
-  first. Decommissioning a managed instance requires a backup operation and a
-  retention decision; an external instance is only disconnected.
+  first. Decommissioning a managed instance requires a retention decision,
+  and a backup first when the installer supports one; an external instance is
+  only disconnected.
 
 ## Hub and spoke
 
@@ -124,7 +126,7 @@ These are separate mechanisms and must not be merged:
 |---|---|
 | Multi-installation fleet | Separate spoke installations that register with the hub, report health, and receive signed configuration. Start after WS13 works in a single deployment. |
 | Lifecycle management | Staged rollout of App Pack and configuration versions by site, drift detection against the template, and rollback. Prefer Git-backed, signed configuration history. |
-| Service lifecycle runner | Runs service-package lifecycle operations in isolation, outside the Framework process, with least privilege and secrets resolved only by the runner. Starts after WS13 and WS14. See the [package model](../README.md#package-model). |
+| Service lifecycle runner | Runs a service package's installer in isolation, outside the Framework process, with least privilege and secrets resolved only by the runner. Starts after WS13 and WS14. See the [package model](../README.md#package-model). |
 | Data synchronization | Keep synchronization in connectors and MCP services, with the system of record winning. Add reusable sync helpers only once two consumers need them. |
 | Learning engine | Built as an App Pack. The Framework supplies page context, competency fields in the user profile, and sandbox practice environments. Demographic data is opt-in through the consent mechanism. |
 | Developer experience | Pack scaffolding, local sandbox runs, and a published "time to first working integration" metric, measured in WS7. |

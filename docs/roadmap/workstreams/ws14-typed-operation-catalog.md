@@ -46,10 +46,13 @@ Three entry points share the catalog and its validation:
 | Staged commands held in memory (`_STAGED_COMMANDS`) | A durable approval queue, modeled on the on-disk lifecycle in `staging/staging_service.py`. |
 | Query results returned as chat cards | List views generated from the output schema. |
 
-Service packages declare their lifecycle operations (preflight, install,
-configure, start, stop, health check, backup, restore, upgrade, uninstall) as
-catalog entries in this same form. They run in the isolated service lifecycle
-runner, not in the Framework process; destructive and privileged ones require
+Installing self-hosted software uses catalog entries of this form for
+Lumina's part only: authorize the install, provision the requested resources
+(install location, port, database, storage), select the release, start the
+installer in the isolated service lifecycle runner, and run health checks.
+The installer owns the installation procedure, and the application's own setup
+belongs to its users. Upgrade, backup, and uninstall entries exist only when
+the installer declares them. Privileged and destructive entries require
 approval. See the [package model](../README.md#package-model).
 
 The [restoration scope audit](../restoration-scope-audit.md) lists what each

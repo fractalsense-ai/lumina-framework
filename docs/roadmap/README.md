@@ -203,7 +203,7 @@ Biz pilot. From then on, format changes need a migration path.
 | App Pack | A package of kind `app`: a portable, installable bundle of contracts, schemas, UI views, and capability references for a user-facing domain. It replaces the term "model pack"; physical paths change in WS11. |
 | System Pack | Lumina's internal governance pack (`model-packs/system/`), kind `system`. |
 | Integration package | A package of kind `integration`: connects Lumina to one external system (ERPNext, Odoo, 7shifts, a game API) through an MCP server and provides capabilities. It replaces the Slice 30 "business system connector". |
-| Service package | A package of kind `service`: declares lifecycle operations (install, configure, start, health check, backup, upgrade, uninstall) for self-hosted software. Optional; hosted SaaS systems have none. |
+| Service package | A package of kind `service`: the installer for self-hosted software. It declares the resources it needs (install location, port, database, storage), the releases it offers, and its health checks. Optional; hosted SaaS systems have none. |
 | Capability contract | A versioned, namespaced operation contract such as `inventory.read@1` with input and output JSON Schemas. App Packs depend on capability contracts, not on providers. |
 | Lumina Biz | Business App Packs, BI, forecasting, scheduling, dashboards, and integrations such as ERPNext, built on the Framework. Planned as a separate application; whether it stays one is an [open decision](#open-decisions). |
 
@@ -385,14 +385,30 @@ The objects are separate and each has its own authority:
   A pack may still depend on a specific provider when it has to.
 - A node may bind to a connection its ancestor owns only when the owner
   explicitly shares it down the subtree (for example, central IT's shared
-  ERPNext). Sibling nodes never see each other's connections.
-- Service lifecycle steps are WS14 typed operations, run by an isolated
-  runner outside the Framework process. The model may propose one; Lumina
-  validates it, and privileged steps need administrator approval. The model
-  never composes installation commands.
-- Trust: service packages must be signed by an approved publisher. App and
-  integration packages need an approved source and a pinned commit. Git
-  integrity alone does not establish publisher trust.
+  ERPNext). Sharing is a per-connection setting, off by default. Sibling
+  nodes never see each other's connections.
+- Installation has three owners, as in a hosting control panel:
+  - **Lumina authorizes and initiates it.** An administrator selects the
+    release and provisions the resources the service package asks for:
+    install location, port, a new or existing database, and storage. Lumina
+    then runs the package's health checks.
+  - **The installer owns the procedure.** It runs in an isolated runner
+    outside the Framework process.
+  - **The node's users own the application afterwards.** Setup and
+    configuration inside ERPNext belong to its users; Lumina does not manage
+    them.
+
+  Each Lumina step is a [WS14](workstreams/ws14-typed-operation-catalog.md)
+  typed operation: the model may propose one, Lumina validates it, and an
+  administrator approves it. The model never composes installation commands.
+  Upgrade, backup, and uninstall are offered only when the installer declares
+  them.
+- Trust: community sources are allowed for every kind once a package passes
+  verification. Service packages must also be signed by a publisher the
+  platform operator has approved, because installers run with host privileges
+  that sandbox fixtures cannot fully check. App and integration packages need
+  an approved source and a pinned commit. Git integrity alone does not
+  establish publisher trust.
 
 | Scenario | Path |
 |---|---|
@@ -501,7 +517,7 @@ listed under [out of Framework scope](#out-of-framework-scope) instead.
 | Vector storage adapters (WS4) | Keep scoped `.npz` plus `metadata.json` storage behind a clean interface. Evaluate `sqlite-vec` or LanceDB only when measurements show a scope has outgrown it. |
 | Architecture vocabulary | Standardize architecture docs on design by contract, control plane and data plane, bounded contexts, and observation space (PPA) and action space (MCP). |
 | Enterprise fleet and lifecycle | Multi-installation spokes, staged rollout, drift detection, and rollback. See [WS13 deferred work](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#enterprise-deferred-work). |
-| Service lifecycle runner | The isolated runner that executes service-package lifecycle operations (install, upgrade, backup, restore, uninstall), plus publisher signing and package catalogs from official, community, and private Git sources. Starts after WS13 and WS14. See the [package model](#package-model). |
+| Service lifecycle runner | The isolated runner that executes a service package's installer, and its upgrade, backup, or uninstall steps where the installer declares them, plus publisher signing and package catalogs from official, community, and private Git sources. Starts after WS13 and WS14. See the [package model](#package-model). |
 
 ---
 
@@ -544,7 +560,9 @@ Decided:
   ([WS8](workstreams/ws08-configuration-contracts.md#yaml-removal-inventory)).
 - Package model: one package contract with kinds `system`, `template`,
   `app`, `integration`, and `service`; pack-declared, versioned capability
-  contracts; connections shared down the subtree only explicitly; signed
-  service packages; and governed installation of self-hosted software
-  through an isolated runner, deferred until after WS13 and WS14
+  contracts; connections shared down the subtree only explicitly (off by
+  default); community sources allowed after verification, with signed
+  service packages; and installation of self-hosted software that Lumina
+  authorizes and initiates, the installer performs in an isolated runner,
+  and the users configure afterwards, deferred until after WS13 and WS14
   ([package model](#package-model)).
