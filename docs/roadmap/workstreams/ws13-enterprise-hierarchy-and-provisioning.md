@@ -1,7 +1,7 @@
 ---
 title: "WS13. Enterprise hierarchy and provisioning"
-version: 0.3.0
-last_updated: 2026-12-30
+version: 0.4.0
+last_updated: 2026-12-31
 ---
 
 # WS13. Enterprise hierarchy and provisioning
@@ -70,6 +70,21 @@ account owners, and the users inside each account.
   with `core/domain_roles.py` and the `/api/domain-roles/*` endpoints that read
   it), and the free-text `site_roles` in Slice 26 memberships. Enforcement is [WS3](ws03-actor-authority-and-tool-token.md).
 
+## Service instances and connections
+
+Decided in the [package model](../README.md#package-model):
+
+- A service instance (a running ERPNext, Odoo, or database) and the
+  connections to it belong to one hierarchy node. Managing the instance is IT
+  authority at that node; it does not grant access to the instance's data.
+- A node may bind capabilities to a connection owned by an ancestor only when
+  the owner explicitly shares it down the subtree. Example: central IT shares
+  its ERPNext with the c-store unit, while the casino unit binds its own
+  instance. Siblings never see each other's connections.
+- Revoking an entitlement deactivates the dependent activations and bindings
+  first. Decommissioning a managed instance requires a backup operation and a
+  retention decision; an external instance is only disconnected.
+
 ## Hub and spoke
 
 The hub is the enterprise-level administration console (comparable to a
@@ -109,6 +124,7 @@ These are separate mechanisms and must not be merged:
 |---|---|
 | Multi-installation fleet | Separate spoke installations that register with the hub, report health, and receive signed configuration. Start after WS13 works in a single deployment. |
 | Lifecycle management | Staged rollout of App Pack and configuration versions by site, drift detection against the template, and rollback. Prefer Git-backed, signed configuration history. |
+| Service lifecycle runner | Runs service-package lifecycle operations in isolation, outside the Framework process, with least privilege and secrets resolved only by the runner. Starts after WS13 and WS14. See the [package model](../README.md#package-model). |
 | Data synchronization | Keep synchronization in connectors and MCP services, with the system of record winning. Add reusable sync helpers only once two consumers need them. |
 | Learning engine | Built as an App Pack. The Framework supplies page context, competency fields in the user profile, and sandbox practice environments. Demographic data is opt-in through the consent mechanism. |
 | Developer experience | Pack scaffolding, local sandbox runs, and a published "time to first working integration" metric, measured in WS7. |

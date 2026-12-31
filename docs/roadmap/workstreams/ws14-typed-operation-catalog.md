@@ -1,7 +1,7 @@
 ---
 title: "WS14. Typed operation catalog"
-version: 0.1.0
-last_updated: 2026-12-29
+version: 0.2.0
+last_updated: 2026-12-31
 ---
 
 # WS14. Typed operation catalog
@@ -45,6 +45,12 @@ Three entry points share the catalog and its validation:
 | `/api/command`, `/api/domain/command`, `/api/admin/command` with fixed role tiers | One endpoint; each operation's capability and scope decide access (WS13). |
 | Staged commands held in memory (`_STAGED_COMMANDS`) | A durable approval queue, modeled on the on-disk lifecycle in `staging/staging_service.py`. |
 | Query results returned as chat cards | List views generated from the output schema. |
+
+Service packages declare their lifecycle operations (preflight, install,
+configure, start, stop, health check, backup, restore, upgrade, uninstall) as
+catalog entries in this same form. They run in the isolated service lifecycle
+runner, not in the Framework process; destructive and privileged ones require
+approval. See the [package model](../README.md#package-model).
 
 The [restoration scope audit](../restoration-scope-audit.md) lists what each
 workstream keeps, changes, and retires across code, packs, standards, tests,

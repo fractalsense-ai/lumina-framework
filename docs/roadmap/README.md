@@ -1,13 +1,13 @@
 ---
-version: 2.2.0
-last_updated: 2026-12-30
+version: 2.3.0
+last_updated: 2026-12-31
 ---
 
 # Lumina Framework Roadmap
 
-**Version:** 2.2.0
+**Version:** 2.3.0
 **Status:** Active
-**Last updated:** 2026-12-30
+**Last updated:** 2026-12-31
 
 ---
 
@@ -134,8 +134,8 @@ mechanism; they do not build the sites.
 | WHM (server administration) | Enterprise console: provisioning, deployment templates, the enterprise → business unit → site hierarchy, delegated administrators, and the configuration cascade. | WS13, WS9 |
 | cPanel (account administration) | Unit and site consoles generated from metadata: users, roles, installed App Packs, and configuration within the limits the enterprise allows. | WS9, WS13 |
 | WHM API | Typed operation catalog shared by forms, the assistant, and the scheduler. | WS14 |
-| One-click installer catalog | App Pack catalog: install, sandbox verification, and activation, plus builders for packs and MCP servers. | WS11, WS5, WS10 |
-| Hosted applications | **Not the Framework.** Lumina Biz, business App Packs, BI, forecasting, scheduling, and reference scenarios such as Lumina Guild. | — |
+| One-click installer catalog | Package catalog of approved, pinned [packages](#package-model): App Packs, integration packages that connect existing systems, and service packages that install self-hosted software such as ERPNext through governed lifecycle operations. Plus builders for packs and MCP servers. | WS11, WS5, WS13, WS14, WS10 |
+| Hosted applications | **Not the Framework.** Lumina Biz, business App Packs, BI, forecasting, scheduling, and reference scenarios such as Lumina Guild. Systems of record such as ERPNext, Odoo, or 7shifts are hosted software too: the Framework can install them (service packages) and connect them (integration packages), but does not build them. | — |
 
 The Framework ships exactly two packs:
 
@@ -199,8 +199,12 @@ Biz pilot. From then on, format changes need a migration path.
 | Lumina Framework | A domain-independent, local-first **governed intelligence platform** (in full, a governed intelligence infrastructure platform). Deterministic code outside the model enforces authorization, invariants, hygiene, and tool execution (control plane); the model reasons over the context it is given (data plane). The intelligence is a property of the assembled system, not of the model alone. This replaces the "neuro-symbolic" label. |
 | Domain | The real-world environment Lumina operates in, such as a business, home, or farm. |
 | Module | A bounded context inside a pack, activated only when needed. |
-| App Pack | A portable, installable bundle of contracts, schemas, UI views, and tool references for a user-facing domain. It replaces the term "model pack"; physical paths change in WS11. |
-| System Pack | Lumina's internal governance pack (`model-packs/system/`). |
+| Package | The unit Lumina installs from a pinned Git revision. One contract with a `kind`: `system`, `template`, `app`, `integration`, or `service`. See the [package model](#package-model). |
+| App Pack | A package of kind `app`: a portable, installable bundle of contracts, schemas, UI views, and capability references for a user-facing domain. It replaces the term "model pack"; physical paths change in WS11. |
+| System Pack | Lumina's internal governance pack (`model-packs/system/`), kind `system`. |
+| Integration package | A package of kind `integration`: connects Lumina to one external system (ERPNext, Odoo, 7shifts, a game API) through an MCP server and provides capabilities. It replaces the Slice 30 "business system connector". |
+| Service package | A package of kind `service`: declares lifecycle operations (install, configure, start, health check, backup, upgrade, uninstall) for self-hosted software. Optional; hosted SaaS systems have none. |
+| Capability contract | A versioned, namespaced operation contract such as `inventory.read@1` with input and output JSON Schemas. App Packs depend on capability contracts, not on providers. |
 | Lumina Biz | Business App Packs, BI, forecasting, scheduling, dashboards, and integrations such as ERPNext, built on the Framework. Planned as a separate application; whether it stays one is an [open decision](#open-decisions). |
 
 ---
@@ -340,9 +344,70 @@ The contract has four rules:
   ([WS5](workstreams/ws05-governed-mcp-capabilities.md)).
 - Lumina's mandatory checks never depend on portable hooks.
 
+### Package model
+
+Decided. App Packs are one kind of package. All packages share one contract
+(the WS11 manifest) with a `kind` field; there is one package manager, not one
+per kind.
+
+| Kind | Purpose | Example |
+|---|---|---|
+| `system` | Framework governance. Ships with the Framework; cannot be replaced or installed by others. | System pack |
+| `template` | Approved shapes for new packages. Ships with the Framework. | Template pack |
+| `app` | Domain functionality. Requires capabilities. | Inventory, guild management |
+| `integration` | Connects one external system through an MCP server. Provides capabilities. | ERPNext, Odoo, 7shifts |
+| `service` | Lifecycle operations for self-hosted software. Optional. | Self-hosted ERPNext, PostgreSQL |
+
+ERPNext therefore ships as an integration package and, for organizations that
+self-host it, an optional service package. A hosted product such as 7shifts
+has only an integration package.
+
+The objects are separate and each has its own authority:
+
+| Object | Meaning | Changed by |
+|---|---|---|
+| Package | A definition at a pinned Git revision | Publisher |
+| Catalog entry | A package version approved for this installation | Platform operator |
+| Entitlement | A node may use a package ([open decision](#open-decisions)) | Administrator at or above the node, narrowing only |
+| Activation | A package is active at a node | Node administrator, if entitled |
+| Service instance | A running system, either managed by a service package or external | IT administrator at the owning node |
+| Connection | An endpoint plus a secret reference to one service instance | IT administrator at the owning node |
+| Capability binding | Which connection serves a capability at a node | Node administrator |
+| Execution | A capability call | Actor holding a lease and an operational role |
+
+- Each step is a separate grant. Entitlement does not activate, activation
+  does not bind, binding does not grant execution, and IT authority over a
+  service instance does not grant access to its data.
+- App Packs depend on capability contracts, not on providers, so swapping
+  ERPNext for Odoo changes only a binding. Providers are not assumed
+  interchangeable because operation names match: a provider must pass the
+  capability contract's conformance suite ([WS10](workstreams/ws10-pack-and-mcp-builders.md)).
+  A pack may still depend on a specific provider when it has to.
+- A node may bind to a connection its ancestor owns only when the owner
+  explicitly shares it down the subtree (for example, central IT's shared
+  ERPNext). Sibling nodes never see each other's connections.
+- Service lifecycle steps are WS14 typed operations, run by an isolated
+  runner outside the Framework process. The model may propose one; Lumina
+  validates it, and privileged steps need administrator approval. The model
+  never composes installation commands.
+- Trust: service packages must be signed by an approved publisher. App and
+  integration packages need an approved source and a pinned commit. Git
+  integrity alone does not establish publisher trust.
+
+| Scenario | Path |
+|---|---|
+| Existing ERPNext | Register an external service instance, add a connection, bind capabilities. No service package. |
+| New ERPNext for a small business | Service package installs a managed instance; then the same steps as above. Installing and binding are separate approvals. |
+| Several ERPNext instances | Each owning node has its own instance and connection; bindings resolve per node. |
+| SaaS with no installer | Integration package only. |
+| Replace a provider | Change the binding; App Packs and core are unchanged. |
+
 | Workstream | What it delivers |
 |---|---|
-| [WS11](workstreams/ws11-app-pack-packaging.md) | The App Pack layout, conversion of the `system` and `template` packs, and the install and activation steps. |
+| [WS11](workstreams/ws11-app-pack-packaging.md) | The App Pack layout, the shared package manifest and its `kind` field, conversion of the `system` and `template` packs, and the install and activation steps. |
+| [WS5](workstreams/ws05-governed-mcp-capabilities.md) | Capability contracts, integration packages, node-scoped connections, and capability bindings. |
+| [WS13](workstreams/ws13-enterprise-hierarchy-and-provisioning.md) | Entitlements, service instance ownership, and sharing connections down the subtree. |
+| [WS14](workstreams/ws14-typed-operation-catalog.md) | Service lifecycle operations as typed operations. |
 
 ---
 
@@ -436,6 +501,7 @@ listed under [out of Framework scope](#out-of-framework-scope) instead.
 | Vector storage adapters (WS4) | Keep scoped `.npz` plus `metadata.json` storage behind a clean interface. Evaluate `sqlite-vec` or LanceDB only when measurements show a scope has outgrown it. |
 | Architecture vocabulary | Standardize architecture docs on design by contract, control plane and data plane, bounded contexts, and observation space (PPA) and action space (MCP). |
 | Enterprise fleet and lifecycle | Multi-installation spokes, staged rollout, drift detection, and rollback. See [WS13 deferred work](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#enterprise-deferred-work). |
+| Service lifecycle runner | The isolated runner that executes service-package lifecycle operations (install, upgrade, backup, restore, uninstall), plus publisher signing and package catalogs from official, community, and private Git sources. Starts after WS13 and WS14. See the [package model](#package-model). |
 
 ---
 
@@ -476,3 +542,9 @@ Decided:
   `admin-operations.yaml` in WS8; no deployment runs an SLM, the file is not
   converted, and WS14's catalog replaces it
   ([WS8](workstreams/ws08-configuration-contracts.md#yaml-removal-inventory)).
+- Package model: one package contract with kinds `system`, `template`,
+  `app`, `integration`, and `service`; pack-declared, versioned capability
+  contracts; connections shared down the subtree only explicitly; signed
+  service packages; and governed installation of self-hosted software
+  through an isolated runner, deferred until after WS13 and WS14
+  ([package model](#package-model)).

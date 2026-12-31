@@ -1,7 +1,7 @@
 ---
 title: "WS11. App Pack packaging"
-version: 0.2.0
-last_updated: 2026-12-30
+version: 0.3.0
+last_updated: 2026-12-31
 ---
 
 # WS11. App Pack packaging
@@ -14,7 +14,7 @@ Roadmap part: [App Pack contract](../README.md#app-pack-contract). See the [work
 | Phases | 2–4 |
 | Depends on | WS8, WS5 |
 | First deliverable | Convert the `template` pack to the [App Pack layout](#app-pack-layout) as a pilot, with a converter for existing packs. |
-| Done when | `system` and `template` use the App Pack layout, Lumina loads contracts from the namespace directory, a non-Lumina Agent Plugins client can read the portable layer, and installation stays separate from activation. |
+| Done when | `system` and `template` use the App Pack layout, the package manifest declares a [`kind`](#package-kinds-and-manifest-fields), Lumina loads contracts from the namespace directory, a non-Lumina Agent Plugins client can read the portable layer, and installation stays separate from activation. |
 
 ## App Pack layout
 
@@ -45,6 +45,30 @@ external system of record. The physical restructure is a single step:
 pilot on `template`, provide a converter, and do not keep the old layout working
 in parallel. Installing a pack, discovering it, verifying it, activating it,
 and invoking its tools are separate steps with separate checks.
+
+## Package kinds and manifest fields
+
+Decided in the [package model](../README.md#package-model). Every package uses
+this layout and one manifest (`ai.example/pack.json`); the `kind` field
+selects which optional sections apply. There is one installer and one
+verification path for all kinds.
+
+| Field | Applies to | Purpose |
+|---|---|---|
+| `kind` | All | `system`, `template`, `app`, `integration`, or `service`. |
+| Identity, version, publisher | All | Who published it and which version. |
+| Framework compatibility | All | The Framework versions it supports. |
+| Source and pinned revision | All | The Git source and commit it was installed from. |
+| Package dependencies | All | Other packages it needs, by version range. |
+| Required capabilities | `app` | Capability contracts it needs, each required or optional. A specific provider may be named when necessary. |
+| Provided capabilities | `integration` | Capability contracts it implements, with the connector manifest. |
+| Connection schema | `integration` | JSON Schema for connection settings; credentials appear only as secret references. |
+| Lifecycle operations | `service` | The lifecycle operations it supports, each a [WS14](ws14-typed-operation-catalog.md) typed operation. |
+| Signature | `service` (required); others optional | Publisher signature checked against approved publishers. |
+
+`standards/pack-manifest-schema-v1.json` is the starting point; it has
+identity, version, modules, and entry points today, and none of the fields
+above.
 
 ## Open decisions
 
