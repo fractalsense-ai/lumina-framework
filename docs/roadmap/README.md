@@ -253,6 +253,13 @@ earlier SLM pre-pass is retired in WS12). When a step needs inference, it
 declares an inference profile, and the router resolves it to an endpoint the
 node has bound ([inference resources](#inference-resources)).
 
+This pipeline executes the harness; it does not define it. What an actor and
+the assistant may see and do comes from the configured environment (see the
+[overview](#overview)), resolved here for the authenticated actor, scope, and
+runtime availability at request time. The pipeline holds no capabilities,
+permissions, or policies of its own, so a configuration change takes effect on
+the next request without any separate AI configuration.
+
 | Workstream | What it delivers |
 |---|---|
 | [WS2](workstreams/ws02-scoped-routing-and-hmvc.md) | Scoped glossary routing, HMVC pack and module contracts, and selective activation. |
