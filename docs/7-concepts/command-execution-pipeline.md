@@ -1,13 +1,13 @@
 ---
-version: 1.1.0
-last_updated: 2026-03-30
+version: 1.1.1
+last_updated: 2026-12-30
 ---
 
 # Command Execution Pipeline
 
-**Version:** 1.1.0
+**Version:** 1.1.1
 **Status:** Active
-**Last updated:** 2026-03-30
+**Last updated:** 2026-12-30
 
 ---
 
@@ -28,7 +28,7 @@ and what each stage guarantees.
 
 ## The SOP Model — Physics Files as Standing Orders
 
-Physics files (`system-physics.yaml`, `domain-physics.json`) are **standing
+Physics files (`system-physics.json`, `domain-physics.json`) are **standing
 orders** and **escalation routes**, not execution authorities.
 
 A standing order defines:
@@ -136,7 +136,7 @@ The Human-in-the-Loop (HITL) review gate is **universal**. No domain, role, or
 runtime condition may bypass it for state-changing operations. This is
 enforced by:
 
-- `system-physics.yaml` invariant `no_direct_execution` (severity: `critical`)
+- `system-physics.json` invariant `no_direct_execution` (severity: `critical`)
 - `ci_output_contract.proposal_approval_requirement: hitl_required_before_execution`
 - The admin staging pipeline (`src/lumina/api/routes/admin.py`), which holds
   proposals in a `staged_commands` store (TTL 300 s) until a system-level user
@@ -192,7 +192,7 @@ intent. This is the same TM/SOP separation that governs all domain pack componen
 ## References
 
 - [`ai-governance-principles(7)`](ai-governance-principles.md) — principle-level rationale for deterministic gates, ledgering, and HITL authority
-- [`cfg/system-physics.yaml`](../../cfg/system-physics.yaml) — invariant `no_direct_execution`; `ci_output_contract` execution policy fields
+- [`system-physics.json`](../../model-packs/system/cfg/system-physics.json) — invariant `no_direct_execution`; `ci_output_contract` execution policy fields
 - [`standards/system-physics-schema-v1.json`](../../standards/system-physics-schema-v1.json) — JSON schema for `ci_output_contract`
 - [`standards/domain-physics-schema-v1.json`](../../standards/domain-physics-schema-v1.json) — `execution_policy` property schema
 - [`specs/dsa-framework-v1.md`](../../specs/dsa-framework-v1.md) — Action Constraints, "may NOT" list

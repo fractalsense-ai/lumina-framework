@@ -1,11 +1,11 @@
 ---
-version: 2.1.0
+version: 2.1.1
 last_updated: 2026-12-30
 ---
 
 # Lumina Framework Roadmap
 
-**Version:** 2.1.0
+**Version:** 2.1.1
 **Status:** Active
 **Last updated:** 2026-12-30
 
@@ -71,7 +71,8 @@ core.
   tool-adapter declarations in
   [#107](https://github.com/fractalsense-ai/lumina-framework/pull/107). Because
   there are [no live deployments](#no-live-deployments), none of these keeps a
-  YAML fallback or migration path. The remaining work removes YAML outright;
+  YAML fallback or migration path. A first cleanup PR deleted the duplicate
+  `system-physics.yaml` and three unused YAML files. The remaining work removes YAML outright;
   the [YAML removal inventory](workstreams/ws08-configuration-contracts.md#yaml-removal-inventory)
   lists what is left.
 

@@ -33,7 +33,7 @@ log = logging.getLogger("lumina.persona-builder")
 
 # ── Universal Base Identity ───────────────────────────────────
 #
-# Source of truth: model-packs/system/cfg/system-physics.yaml  »  universal_base_identity
+# Source of truth: model-packs/system/cfg/system-physics.json  »  universal_base_identity
 # Compiled render: docs/5-standards/global-system-prompt.md
 #
 # This string MUST precede every system prompt in the codebase.
