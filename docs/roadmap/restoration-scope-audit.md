@@ -1,7 +1,7 @@
 ---
 title: "Restoration Scope Audit"
-version: 0.4.0
-last_updated: 2026-12-29
+version: 0.4.1
+last_updated: 2026-12-30
 ---
 
 # Restoration Scope Audit
@@ -79,7 +79,8 @@ migration window.
 | Item | Verdict | WS | Reason |
 |---|---|---|---|
 | `system/cfg/admin-operations.yaml` | Retire | WS14 | Natural-language parameter strings written for the SLM. Replaced by catalog entries. |
-| `system/cfg/domain-role-defaults.yaml`, `standards/framework-tier-defaults.yaml` | Change | WS8, WS13 | Convert to JSON and replace fixed tiers with capabilities scoped to the hierarchy. |
+| `system/cfg/domain-role-defaults.yaml` | Retire | WS8 | Nothing reads it. |
+| `standards/framework-tier-defaults.yaml` | Retire | WS13 | Not converted; replaced by [roles granted at hierarchy nodes](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#role-model). |
 | `system/cfg/system-physics.yaml` | Retire | WS8 | Duplicate of `system-physics.json`; keep one JSON source. |
 | `*/controllers/nlp_pre_interpreter.py` | Retire | WS12 | Replaced by core hygiene and optional pack `hygiene.json`. |
 | `system/domain-lib/reference/command-interpreter-spec-v1.md`, `*/turn-interpretation-spec-v1.md` | Retire | WS12, WS14 | Describe retiring interpreters. |
@@ -116,7 +117,7 @@ migration window.
 | `orchestrator/ppa_orchestrator.py`, `contract_drafter.py`, `knowledge_retriever.py` | Change | WS6 | Packet assembly stays; turn-based inputs become task-loop inputs. |
 | `orchestrator/actor_resolver.py`, `system_log_writer.py`, `escalation_policy.py` | Change | WS13, WS14 | Add service actors, hierarchy scope, and catalog audit records. |
 | `persistence/*` | Keep | WS6, WS14 | Backs the task workspace and approval queue. |
-| `core/yaml_loader.py` | Retire | WS8 | After its callers (`domain_roles`, `adapter_indexer`, `ingestion`, `slm`) move to JSON. |
+| `core/yaml_loader.py` | Retire | WS8, WS13 | WS8 removes the `adapter_indexer`, `ingestion`, `slm`, and `verify_repo` callers; the loader is deleted with `domain_roles`' tier file in WS13. |
 | `core/slm.py` | Retire | WS12, WS14 | SLM admin-command parsing and physics interpretation. |
 | `core/slm_ppa_worker.py` | Change | WS6, WS12 | Remove retired work; remaining enrichment runs as governed tasks. |
 | `core/nlp.py` | Retire | WS12 | Glossary-first and spaCy routing that serves the pre-pass. |

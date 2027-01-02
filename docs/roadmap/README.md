@@ -1,13 +1,13 @@
 ---
-version: 2.0.0
-last_updated: 2026-12-29
+version: 2.1.0
+last_updated: 2026-12-30
 ---
 
 # Lumina Framework Roadmap
 
-**Version:** 2.0.0
+**Version:** 2.1.0
 **Status:** Active
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 ---
 
@@ -461,3 +461,14 @@ Decided:
 - Default retention: task workspaces 30 days after the task ends; episodic
   records 1 year
   ([WS6](workstreams/ws06-governed-task-loop-and-ppa.md#retention)).
+- Role model: Framework-owned administrative roles granted at hierarchy nodes,
+  operational roles declared by App Packs, IT and operations authority kept
+  separate, and one installation can host one or several enterprises
+  ([WS13](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#role-model)).
+- The fixed tier ladder in `standards/framework-tier-defaults.yaml` is not
+  converted; WS13 deletes it when roles granted at hierarchy nodes replace it
+  ([WS13](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#role-model)).
+- The SLM admin-command parser and its validation stop reading
+  `admin-operations.yaml` in WS8; no deployment runs an SLM, the file is not
+  converted, and WS14's catalog replaces it
+  ([WS8](workstreams/ws08-configuration-contracts.md#yaml-removal-inventory)).

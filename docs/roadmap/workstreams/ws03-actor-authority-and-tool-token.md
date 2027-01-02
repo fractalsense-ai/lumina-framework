@@ -1,7 +1,7 @@
 ---
 title: "WS3. Actor authority and Tool Token"
-version: 0.1.0
-last_updated: 2026-12-29
+version: 0.1.1
+last_updated: 2026-12-30
 ---
 
 # WS3. Actor authority and Tool Token
@@ -22,6 +22,10 @@ Begin WS3 contract work once the boundary and routing contracts are aligned, so
 later MCP, PPA, and admin UI changes use the same authority model. Directions
 recorded in the [infrastructure adoption review](../README.md#infrastructure-adoption-review):
 
+- **Authority model:** an actor's authority is the set of roles granted at
+  hierarchy nodes ([WS13 role model](ws13-enterprise-hierarchy-and-provisioning.md#role-model)).
+  A check resolves the grants on the target node and its ancestors; there is
+  no global role ladder.
 - **Authorization policy:** implement token-scoped enforcement first. Keep
   identity, scope, and policy decisions distinct from domain physics and
   invariants. Add OPA only if policy complexity or deployment needs justify it.
