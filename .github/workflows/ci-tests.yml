@@ -31,7 +31,6 @@ jobs:
           # it directly during collection; fail fast if wheel resolution regresses.
           python -m pip install --only-binary=:all: "numpy>=1.26.0"
           python -c "import numpy as np; print('numpy', np.__version__)"
-          python -m spacy download en_core_web_sm
 
       - name: Secret hygiene check
         run: bash scripts/check-local-secret-hygiene.sh
