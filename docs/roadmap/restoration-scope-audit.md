@@ -1,7 +1,7 @@
 ---
 title: "Restoration Scope Audit"
-version: 0.4.1
-last_updated: 2026-12-30
+version: 0.5.0
+last_updated: 2026-12-31
 ---
 
 # Restoration Scope Audit
@@ -131,7 +131,7 @@ migration window.
 | `ingestion/service.py`, `extractors.py`, `retrieval/*` | Change | WS5, WS8, WS12 | Apply hygiene at ingress, drop YAML parsing, keep raw chat out of institutional memory. |
 | `system_log/*` | Keep | WS5 | Audit backbone; add catalog audit records. |
 | `systools/*`, `cli/`, `lib/`, `tools/` | Keep | WS4 | Integrity and verification tooling; `yaml_converter` retires with WS8. |
-| `connector_routing/` | Change | WS5, WS10 | Align with MCP capability servers. |
+| `connector_routing/` | Change | WS5, WS10 | Becomes capability binding resolution keyed by hierarchy node; keep its precedence and reason codes and wire it into capability execution. It reads node-owned connection and binding records and has no authority to change them ([WS5](workstreams/ws05-governed-mcp-capabilities.md#capability-contracts-and-integrations)). |
 
 ## Standards
 
@@ -141,7 +141,8 @@ migration window.
 | `turn-task-graph-schema-v1.json` | Retire | WS6 | Replaced by execution traces and task workspace records. |
 | `role-definition`, `rbac-permission`, `domain-role`, `capability-route-policy` schemas | Change | WS13, WS14 | Add hierarchy scope and delegation; drop fixed tiers. |
 | `action-card-schema-v1.json` | Retire | WS9 | Chat cards replaced by generated views. |
-| `business-*` and `wellness-intervention` schemas | Review | WS1 | Vertical shapes; keep only provider-neutral contracts in core. |
+| `business-system-connector-manifest`, `connector-registry-entry`, `connector-*` schemas | Change | WS5 | Become the integration-package manifest and node-scoped connection record; drop the closed vertical `capability_namespace` enum ([WS5](workstreams/ws05-governed-mcp-capabilities.md#capability-contracts-and-integrations)). |
+| Other `business-*` and `wellness-intervention` schemas | Review | WS1 | Vertical shapes; keep only provider-neutral contracts in core. |
 | Evidence, escalation, System Log, trace, commitment, and state-transaction schemas | Keep | WS6, WS14 | Bind to task and operation audit records. |
 | Pack, module, runtime, registry, UI, profile, and tool-adapter schemas | Keep | WS8, WS11 | Current JSON contracts; extend for App Packs. |
 

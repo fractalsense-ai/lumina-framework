@@ -411,7 +411,7 @@
       "kind": "glossary_term",
       "domain_id": "system",
       "detail": {
-        "definition": "The machine-readable global invariant layer (cfg/system-physics.yaml / .json) that constrains every domain session regardless of which domain is active.",
+        "definition": "The machine-readable global invariant layer (model-packs/system/cfg/system-physics.json) that constrains every domain session regardless of which domain is active.",
         "aliases": []
       }
     },
