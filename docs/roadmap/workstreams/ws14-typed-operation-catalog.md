@@ -1,7 +1,7 @@
 ---
 title: "WS14. Typed operation catalog"
-version: 0.1.0
-last_updated: 2026-12-29
+version: 0.2.0
+last_updated: 2026-12-31
 ---
 
 # WS14. Typed operation catalog
@@ -45,6 +45,15 @@ Three entry points share the catalog and its validation:
 | `/api/command`, `/api/domain/command`, `/api/admin/command` with fixed role tiers | One endpoint; each operation's capability and scope decide access (WS13). |
 | Staged commands held in memory (`_STAGED_COMMANDS`) | A durable approval queue, modeled on the on-disk lifecycle in `staging/staging_service.py`. |
 | Query results returned as chat cards | List views generated from the output schema. |
+
+Installing self-hosted software uses catalog entries of this form for
+Lumina's part only: authorize the install, provision the requested resources
+(install location, port, database, storage), select the release, start the
+installer in the isolated service lifecycle runner, and run health checks.
+The installer owns the installation procedure, and the application's own setup
+belongs to its users. Upgrade, backup, and uninstall entries exist only when
+the installer declares them. Privileged and destructive entries require
+approval. See the [package model](../README.md#package-model).
 
 The [restoration scope audit](../restoration-scope-audit.md) lists what each
 workstream keeps, changes, and retires across code, packs, standards, tests,

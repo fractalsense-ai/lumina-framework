@@ -1,7 +1,7 @@
 ---
 title: "Restoration Scope Audit"
-version: 0.4.1
-last_updated: 2026-12-30
+version: 0.6.0
+last_updated: 2027-01-02
 ---
 
 # Restoration Scope Audit
@@ -55,7 +55,7 @@ a head start:
 | Area | Keep | Change | Retire | Notes |
 |---|---|---|---|---|
 | System and template packs | — | Most | Pre-interpreters, interpreter specs, `admin-operations.yaml` | Pack layout moves to App Packs (WS11). |
-| `src/lumina` | Persistence, System Log, staging, invariants, permissions, tooling | API, session, orchestrator, daemon, config, auth | Chat turn path, SLM, NLP, ingestion interpreter, `yaml_loader` | Per module group below. |
+| `src/lumina` | Persistence, System Log, staging, invariants, permissions, tooling | API, session, orchestrator, daemon, config, auth | Chat turn path, SLM, NLP pre-pass, ingestion interpreter, `yaml_loader` | Per module group below. |
 | Standards | Most | Admin command schemas, role and RBAC schemas | Turn task graph schema, action card schema | Vertical business schemas need review. |
 | Web client | Dashboard and panels | Chat entry point, plugins | Slash commands, chat action and query cards | — |
 | Tests: 150 files, 2,936 cases | 78 files (21 only rename vertical labels) | 50 rewrite, 4 move | 18 | 72 files change; each is listed below. |
@@ -107,6 +107,8 @@ migration window.
 | `api/structured_content.py` | Retire | WS9, WS14 | Chat cards replaced by generated list views. |
 | `api/governance.py` | Change | WS14 | `min_role` metadata becomes catalog capability and scope. |
 | `api/config.py`, `api/models.py`, `api/server.py`, `api/middleware.py` | Change | WS6, WS8, WS13 | Remove the legacy-YAML profile guard, move to task models, and authorize by capability and scope. |
+| `api/llm.py` | Change | WS5, WS6 | Keep the provider adapters; replace the process-wide `LUMINA_LLM_PROVIDER` with inference-profile binding resolution ([WS5](workstreams/ws05-governed-mcp-capabilities.md#inference-capabilities)). |
+| `retrieval/embedder.py` and embedding settings in `api/config.py` | Change | WS4 | Default to in-process MiniLM; Ollama becomes an optional `inference.embed@1` binding. |
 | `auth/auth.py`, `auth/operating_context.py` | Change | WS3, WS13 | Keep identity; extend organization/site scoping into the unit hierarchy with subtree delegation. |
 | `middleware/command_schema_registry.py` | Change | WS14 | Seed of the catalog; add output schemas, effect class, capability, scope, and approval policy. |
 | `middleware/invariant_checker.py`, `output_validator.py` | Keep | WS6 | Deterministic checks for task-loop step verification. |
@@ -120,7 +122,7 @@ migration window.
 | `core/yaml_loader.py` | Retire | WS8, WS13 | WS8 removes the `adapter_indexer`, `ingestion`, `slm`, and `verify_repo` callers; the loader is deleted with `domain_roles`' tier file in WS13. |
 | `core/slm.py` | Retire | WS12, WS14 | SLM admin-command parsing and physics interpretation. |
 | `core/slm_ppa_worker.py` | Change | WS6, WS12 | Remove retired work; remaining enrichment runs as governed tasks. |
-| `core/nlp.py` | Retire | WS12 | Glossary-first and spaCy routing that serves the pre-pass. |
+| `core/nlp.py` | Change | WS2, WS4 | Keep `classify_domain` (lexical passes plus a MiniLM fallback replacing the spaCy pass) and `search_domain` as on-demand retrieval. Remove spaCy, `split_sentences`, and `tokenize`. See [resolution order](workstreams/ws02-scoped-routing-and-hmvc.md#resolution-order). |
 | `core/runtime_loader.py`, `persona_builder.py` | Change | WS6, WS12 | Remove turn-interpretation prompts and normalizer hooks. |
 | `core/config_contracts.py`, `module_config.py`, `profile_config.py`, `policy_validation.py` | Change | WS8, WS13 | Add the tighten-only configuration cascade, separate from the user profile. |
 | `core/pack_*`, `domain_registry.py`, `route_compiler.py`, `knowledge_index.py`, `adapter_indexer.py` | Change | WS4, WS11 | Keep scoped routing; adapt to App Pack layout. |
@@ -131,7 +133,7 @@ migration window.
 | `ingestion/service.py`, `extractors.py`, `retrieval/*` | Change | WS5, WS8, WS12 | Apply hygiene at ingress, drop YAML parsing, keep raw chat out of institutional memory. |
 | `system_log/*` | Keep | WS5 | Audit backbone; add catalog audit records. |
 | `systools/*`, `cli/`, `lib/`, `tools/` | Keep | WS4 | Integrity and verification tooling; `yaml_converter` retires with WS8. |
-| `connector_routing/` | Change | WS5, WS10 | Align with MCP capability servers. |
+| `connector_routing/` | Change | WS5, WS10 | Becomes capability binding resolution keyed by hierarchy node; keep its precedence and reason codes and wire it into capability execution. It reads node-owned connection and binding records and has no authority to change them ([WS5](workstreams/ws05-governed-mcp-capabilities.md#capability-contracts-and-integrations)). |
 
 ## Standards
 
@@ -141,7 +143,8 @@ migration window.
 | `turn-task-graph-schema-v1.json` | Retire | WS6 | Replaced by execution traces and task workspace records. |
 | `role-definition`, `rbac-permission`, `domain-role`, `capability-route-policy` schemas | Change | WS13, WS14 | Add hierarchy scope and delegation; drop fixed tiers. |
 | `action-card-schema-v1.json` | Retire | WS9 | Chat cards replaced by generated views. |
-| `business-*` and `wellness-intervention` schemas | Review | WS1 | Vertical shapes; keep only provider-neutral contracts in core. |
+| `business-system-connector-manifest`, `connector-registry-entry`, `connector-*` schemas | Change | WS5 | Become the integration-package manifest and node-scoped connection record; drop the closed vertical `capability_namespace` enum ([WS5](workstreams/ws05-governed-mcp-capabilities.md#capability-contracts-and-integrations)). |
+| Other `business-*` and `wellness-intervention` schemas | Review | WS1 | Vertical shapes; keep only provider-neutral contracts in core. |
 | Evidence, escalation, System Log, trace, commitment, and state-transaction schemas | Keep | WS6, WS14 | Bind to task and operation audit records. |
 | Pack, module, runtime, registry, UI, profile, and tool-adapter schemas | Keep | WS8, WS11 | Current JSON contracts; extend for App Packs. |
 
@@ -251,7 +254,7 @@ change.
 |---|---|---|---|---|
 | `test_multi_task_turn_interpreter` | 16 | Retire | WS6, WS12 | Turn interpreter and turn task graph schema; replaced by one-step proposal tests. |
 | `test_pipeline_fix` | 10 | Retire | WS6, WS12 | Turn interpretation and governance SLM routing in the chat pipeline. |
-| `test_nlp` | 26 | Retire | WS12 | `core/nlp.py` primitives and domain classifier; replaced by core hygiene tests. |
+| `test_nlp` | 26 | Rewrite | WS2 | Keep domain classifier tests; drop spaCy primitive tests; add resolution-order, degradation, and no-model-on-deterministic-path tests. |
 | `test_nlp_extended` | 7 | Retire | WS12 | Same module, error paths. |
 | `test_nlp_context_hooks` | 4 | Retire | WS12 | `_apply_nlp_context_enrichment` in the chat pipeline. |
 | `test_domain_lib_reference_specs` | 7 | Retire | WS12 | Validates turn and command interpreter spec files that retire. |
@@ -597,8 +600,9 @@ Some items must change together or in sequence:
 2. Task workspace and task-loop entry point land before the chat turn
    pipeline, session task initialization, and the turn interpreter are
    removed.
-3. Core hygiene lands before the NLP pre-interpreters, `nlp_preprocessor`,
-   and `core/nlp.py` are removed.
+3. Core hygiene lands before the NLP pre-interpreters and `nlp_preprocessor`
+   are removed. spaCy leaves `core/nlp.py` only after the MiniLM fallback
+   passes routing accuracy and regression tests.
 4. The last YAML callers move to JSON before `yaml_loader` and
    `yaml_converter` are removed.
 5. Daemon jobs run under a service actor before their SLM task paths are

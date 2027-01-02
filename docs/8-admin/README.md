@@ -1,13 +1,13 @@
 ---
-version: 1.1.0
-last_updated: 2026-04-16
+version: 1.1.1
+last_updated: 2026-12-30
 ---
 
 # Section 8 — Administration
 
-**Version:** 1.1.0  
+**Version:** 1.1.1  
 **Status:** Active  
-**Last updated:** 2026-04-16  
+**Last updated:** 2026-12-30  
 
 ---
 
@@ -26,7 +26,6 @@ Governance, RBAC configuration, audit policy, and operational procedures.
 | [reports-spec](reports-spec.md) | Report generation specification |
 | [admin-command-schemas](admin-command-schemas.md) | Admin command schema reference |
 | [air-gapped-admin-architecture](air-gapped-admin-architecture.md) | Air-gapped administration architecture |
-| [meta-authority-policy](meta-authority-policy-template.yaml) | Policy template for auth and role assignments |
 | [GOVERNANCE](../../GOVERNANCE.md) | Top-level governance document |
 | [daemon-batch-processing](daemon-batch-processing.md) | Daemon batch processing: glossary expansion/pruning, knowledge graph rebuild, proposal-based review *(moved from Section 7)* |
 | [governance-dashboard](governance-dashboard.md) | DA governance dashboard: overview telemetry, escalation queue, ingestion review, daemon batch panel *(moved from Section 7)* |

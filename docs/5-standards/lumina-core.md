@@ -1,6 +1,6 @@
 ---
-version: "1.1.1"
-last_updated: "2026-12-29"
+version: "1.1.2"
+last_updated: "2026-12-30"
 ---
 
 > **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
@@ -8,9 +8,9 @@ last_updated: "2026-12-29"
 
 # Lumina Core V1 — Meta Specification
 
-**Version:** 1.1.1  
+**Version:** 1.1.2  
 **Status:** Active  
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 ---
 
@@ -103,15 +103,14 @@ The system layer must include the following artifacts:
 
 | Artifact | Required | Schema |
 |----------|----------|--------|
-| `cfg/system-physics.yaml` | Yes | [`system-physics-schema-v1.json`](system-physics-schema-v1.json) |
-| `cfg/system-physics.json` | Yes (derived) | Same schema |
-| `specs/global-system-prompt-v1.md` | Yes (rendered view) | Derived from `cfg/system-physics.yaml`; must not diverge |
+| `model-packs/system/cfg/system-physics.json` | Yes | [`system-physics-schema-v1.json`](../../standards/system-physics-schema-v1.json) |
+| [`global-system-prompt.md`](global-system-prompt.md) | Yes (rendered view) | Derived from `system-physics.json`; must not diverge |
 
-`cfg/system-physics.json` is the compiled form of the YAML source. Its SHA-256 hash is what gets committed to the system log via a `CommitmentRecord (system_physics_activation)`. The markdown rendering in `specs/global-system-prompt-v1.md` is kept for human readability but is **not** the source of truth.
+`system-physics.json` is the source and is edited directly. Its SHA-256 hash is what gets committed to the system log via a `CommitmentRecord (system_physics_activation)`. The markdown rendering in `global-system-prompt.md` is kept for human readability but is **not** the source of truth.
 
 ### 2.1 System Physics Requirements
 
-A conformant `cfg/system-physics.yaml` must declare:
+A conformant `system-physics.json` must declare:
 
 - `id`: globally unique identifier (format: `system/{org}/{name}/v{major}`)
 - `version`: semver string
@@ -128,7 +127,7 @@ The system layer maintains its **own System Log**, separate from domain/session 
 
 - Storage path convention: `LUMINA_LOG_DIR/system/` (or equivalent configured path)
 - System Log must be append-only and hash-chained, same as domain/session CTLs
-- Every activation of a new `cfg/system-physics.json` requires a `CommitmentRecord` with `commitment_type: system_physics_activation` and `subject_hash` set to the SHA-256 of the compiled JSON before it takes effect
+- Every activation of a new `cfg/system-physics.json` requires a `CommitmentRecord` with `commitment_type: system_physics_activation` and `subject_hash` set to the SHA-256 of the JSON before it takes effect
 - Rollbacks require `commitment_type: system_physics_rollback`
 
 ### 2.3 Cross-Ledger Hash Reference
@@ -140,8 +139,7 @@ This creates an auditable cross-reference chain: any domain System Log record ca
 ```
 Domain System Log TraceEvent.metadata.system_physics_hash
   └─► System System Log CommitmentRecord.subject_hash  (system_physics_activation)
-        └─► cfg/system-physics.json  (compiled, SHA-256 verified)
-              └─► cfg/system-physics.yaml  (YAML source, human-authored)
+        └─► model-packs/system/cfg/system-physics.json  (source, SHA-256 verified)
 ```
 
 ### 2.4 Novel Synthesis Telemetry
@@ -237,9 +235,8 @@ This meta-specification itself is versioned. Breaking changes to this specificat
 Before publishing a domain pack or implementation:
 
 **System Layer**
-- [ ] `cfg/system-physics.yaml` validates against `system-physics-schema-v1.json`
-- [ ] `cfg/system-physics.json` (compiled form) is present and its SHA-256 matches a `CommitmentRecord (system_physics_activation)` in the system log
-- [ ] `specs/global-system-prompt-v1.md` reflects the current `ci_output_contract` in `cfg/system-physics.yaml`
+- [ ] `system-physics.json` validates against `system-physics-schema-v1.json`, and its SHA-256 matches a `CommitmentRecord (system_physics_activation)` in the system log
+- [ ] `global-system-prompt.md` reflects the current `ci_output_contract` in `system-physics.json`
 - [ ] System Log is append-only and hash-chained
 - [ ] Domain/session `TraceEvent` records include `system_physics_hash` in `metadata`
 

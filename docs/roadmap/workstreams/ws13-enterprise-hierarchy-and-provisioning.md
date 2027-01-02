@@ -1,7 +1,7 @@
 ---
 title: "WS13. Enterprise hierarchy and provisioning"
-version: 0.2.0
-last_updated: 2026-12-30
+version: 0.5.0
+last_updated: 2027-01-02
 ---
 
 # WS13. Enterprise hierarchy and provisioning
@@ -39,7 +39,8 @@ Requirements drawn from that shape:
   and supplies only site-specific values. Templates hold credential
   references, never secrets.
 - **Different App Packs per unit:** each unit enables the App Packs it needs;
-  units share the Framework, not their domain configuration.
+  units share the Framework, not their domain configuration. Which packs a
+  unit may enable is an [open decision](#open-decisions) (entitlements).
 
 ## Role model
 
@@ -68,6 +69,31 @@ account owners, and the users inside each account.
   `standards/framework-tier-defaults.yaml` (deleted, not converted, together
   with `core/domain_roles.py` and the `/api/domain-roles/*` endpoints that read
   it), and the free-text `site_roles` in Slice 26 memberships. Enforcement is [WS3](ws03-actor-authority-and-tool-token.md).
+
+## Service instances and connections
+
+Decided in the [package model](../README.md#package-model):
+
+- A service instance (a running ERPNext, Odoo, or database) and the
+  connections to it belong to one hierarchy node: the node whose work uses
+  it. The enterprise node owns enterprise-wide connections; a c-store unit
+  owns its PDI and 7shifts connections; a maple-production unit owns its
+  production-equipment connection. Connection records are control-plane
+  resources; the [WS5 router](ws05-governed-mcp-capabilities.md#connection-records-and-routing)
+  only reads them. Managing the instance is IT
+  authority at that node; it does not grant access to the instance's data.
+- Inference deployments are service instances and inference endpoints are
+  connections, owned, shared, and revoked the same way
+  ([inference resources](../README.md#inference-resources)).
+- A node may bind capabilities to a connection owned by an ancestor only when
+  the owner explicitly shares it down the subtree. Example: central IT shares
+  its ERPNext with the c-store unit, while the casino unit binds its own
+  instance. Sharing is a per-connection setting, off by default. Siblings
+  never see each other's connections.
+- Revoking an entitlement deactivates the dependent activations and bindings
+  first. Decommissioning a managed instance requires a retention decision,
+  and a backup first when the installer supports one; an external instance is
+  only disconnected.
 
 ## Hub and spoke
 
@@ -108,6 +134,7 @@ These are separate mechanisms and must not be merged:
 |---|---|
 | Multi-installation fleet | Separate spoke installations that register with the hub, report health, and receive signed configuration. Start after WS13 works in a single deployment. |
 | Lifecycle management | Staged rollout of App Pack and configuration versions by site, drift detection against the template, and rollback. Prefer Git-backed, signed configuration history. |
+| Service lifecycle runner | Runs a service package's installer in isolation, outside the Framework process, with least privilege and secrets resolved only by the runner. It also collects host facts on local or authorized remote targets for the compatibility assessment. Starts after WS13 and WS14. See the [package model](../README.md#package-model). |
 | Data synchronization | Keep synchronization in connectors and MCP services, with the system of record winning. Add reusable sync helpers only once two consumers need them. |
 | Learning engine | Built as an App Pack. The Framework supplies page context, competency fields in the user profile, and sandbox practice environments. Demographic data is opt-in through the consent mechanism. |
 | Developer experience | Pack scaffolding, local sandbox runs, and a published "time to first working integration" metric, measured in WS7. |
@@ -118,3 +145,14 @@ These are separate mechanisms and must not be merged:
 - Which spokes, if any, must be separate installations from the start (for
   example, a gaming-equipment environment).
 - Whether business units nest without limit or to a fixed depth.
+- **App Pack entitlements.** Which App Packs each node may install and
+  activate, and how that passes down the hierarchy. This is the hosting-panel
+  "package": the platform operator defines what an enterprise may use, and
+  each administrator can hand down only what they were given, narrowed but
+  never widened. Example: an enterprise whose units are a casino, a c-store
+  operation, and a maple-production company allows a POS pack and a
+  maple-production pack; the c-store unit is entitled only to the POS pack.
+  To decide: whether entitlements are part of the tighten-only configuration
+  cascade or a separate grant, whether they carry limits (sites, users,
+  capabilities), and how [WS11](ws11-app-pack-packaging.md#open-decisions)
+  activation checks them.

@@ -1,13 +1,13 @@
 ---
-version: 2.1.0
-last_updated: 2026-12-30
+version: 2.4.0
+last_updated: 2027-01-02
 ---
 
 # Lumina Framework Roadmap
 
-**Version:** 2.1.0
+**Version:** 2.4.0
 **Status:** Active
-**Last updated:** 2026-12-30
+**Last updated:** 2027-01-02
 
 ---
 
@@ -21,11 +21,29 @@ platform**. This roadmap covers only what the Framework itself must provide:
 - the App Pack contract that applications install against.
 
 Business features belong to App Packs and to applications built on the
-Framework, such as Lumina Biz.
+Framework, such as Lumina Biz (its form is an
+[open decision](#open-decisions)).
 
 The Framework is configuration-driven. Developers and administrators work
 through published contracts and generated interfaces, much like Frappe; custom
 code is the exception, not the default.
+
+**The configured environment is the AI harness.** The hierarchy, activated
+packages, capability contracts and bindings, roles, entitlements, policies,
+and available inference resources together define what each actor can see
+and do. When AI is enabled, the assistant works inside that same
+configuration, resolved for the authenticated actor at request time. There is
+no separate AI configuration to build or keep in sync, and the model is never
+the source of permissions or boundaries. A package defines a capability once;
+people (through forms), automation (through the scheduler), and the assistant
+all use that one definition.
+
+**AI is optional.** Every deployment must run without generative AI or an
+external inference service. Forms, deterministic workflows, administration,
+and retrieval work without one. Inference adds reasoning where an
+administrator enables it; it is never a dependency of the Framework or of an
+App Pack's required functions. The aim is to make AI infrastructure
+accessible without making it mandatory.
 
 The roadmap has five parts:
 
@@ -71,7 +89,8 @@ core.
   tool-adapter declarations in
   [#107](https://github.com/fractalsense-ai/lumina-framework/pull/107). Because
   there are [no live deployments](#no-live-deployments), none of these keeps a
-  YAML fallback or migration path. The remaining work removes YAML outright;
+  YAML fallback or migration path. A first cleanup PR deleted the duplicate
+  `system-physics.yaml` and three unused YAML files. The remaining work removes YAML outright;
   the [YAML removal inventory](workstreams/ws08-configuration-contracts.md#yaml-removal-inventory)
   lists what is left.
 
@@ -132,8 +151,8 @@ mechanism; they do not build the sites.
 | WHM (server administration) | Enterprise console: provisioning, deployment templates, the enterprise → business unit → site hierarchy, delegated administrators, and the configuration cascade. | WS13, WS9 |
 | cPanel (account administration) | Unit and site consoles generated from metadata: users, roles, installed App Packs, and configuration within the limits the enterprise allows. | WS9, WS13 |
 | WHM API | Typed operation catalog shared by forms, the assistant, and the scheduler. | WS14 |
-| One-click installer catalog | App Pack catalog: install, sandbox verification, and activation, plus builders for packs and MCP servers. | WS11, WS5, WS10 |
-| Hosted applications | **Not the Framework.** Lumina Biz, business App Packs, BI, forecasting, scheduling, and reference scenarios such as Lumina Guild. | — |
+| One-click installer catalog | Package catalog of approved, pinned [packages](#package-model): App Packs, integration packages that connect existing systems, and service packages that install self-hosted software such as ERPNext through governed lifecycle operations. Plus builders for packs and MCP servers. | WS11, WS5, WS13, WS14, WS10 |
+| Hosted applications | **Not the Framework.** Lumina Biz, business App Packs, BI, forecasting, scheduling, and reference scenarios such as Lumina Guild. Systems of record such as ERPNext, Odoo, or 7shifts are hosted software too: the Framework can install them (service packages) and connect them (integration packages), but does not build them. | — |
 
 The Framework ships exactly two packs:
 
@@ -197,9 +216,14 @@ Biz pilot. From then on, format changes need a migration path.
 | Lumina Framework | A domain-independent, local-first **governed intelligence platform** (in full, a governed intelligence infrastructure platform). Deterministic code outside the model enforces authorization, invariants, hygiene, and tool execution (control plane); the model reasons over the context it is given (data plane). The intelligence is a property of the assembled system, not of the model alone. This replaces the "neuro-symbolic" label. |
 | Domain | The real-world environment Lumina operates in, such as a business, home, or farm. |
 | Module | A bounded context inside a pack, activated only when needed. |
-| App Pack | A portable, installable bundle of contracts, schemas, UI views, and tool references for a user-facing domain. It replaces the term "model pack"; physical paths change in WS11. |
-| System Pack | Lumina's internal governance pack (`model-packs/system/`). |
-| Lumina Biz | A separate application built on the Framework. It owns business App Packs, BI, forecasting, scheduling, dashboards, and integrations such as ERPNext. |
+| Package | The unit Lumina installs from a pinned Git revision. One contract with a `kind`: `system`, `template`, `app`, `integration`, or `service`. See the [package model](#package-model). |
+| App Pack | A package of kind `app`: a portable, installable bundle of contracts, schemas, UI views, and capability references for a user-facing domain. It replaces the term "model pack"; physical paths change in WS11. |
+| System Pack | Lumina's internal governance pack (`model-packs/system/`), kind `system`. |
+| Integration package | A package of kind `integration`: connects Lumina to one external system (ERPNext, Odoo, 7shifts, a game API) through an MCP server and provides capabilities. It replaces the Slice 30 "business system connector". |
+| Service package | A package of kind `service`: the installer for self-hosted software. It declares the resources it needs (install location, port, database, storage), the releases it offers, and its health checks. Optional; hosted SaaS systems have none. |
+| Capability contract | A versioned, namespaced operation contract such as `inventory.read@1` with input and output JSON Schemas. App Packs depend on capability contracts, not on providers. |
+| Inference resources | The inference runtime (software that serves models), model artifact (weights and their metadata), inference deployment (a runtime serving models on allocated resources), and inference endpoint (the registered interface consumers call). Each has its own lifecycle. See [inference resources](#inference-resources). |
+| Lumina Biz | Business App Packs, BI, forecasting, scheduling, dashboards, and integrations such as ERPNext, built on the Framework. Planned as a separate application; whether it stays one is an [open decision](#open-decisions). |
 
 ---
 
@@ -222,6 +246,23 @@ A request passes through the runtime in this order:
    capabilities (WS5) it needs; Lumina checks authority, schema, and contract
    rules before executing the step (WS6).
 5. Record decisions and state changes in the System Log.
+
+Steps 1–3 and Lumina's checks in step 4 are deterministic. Routing resolves
+scope from structured context first (page, workflow, event, or API metadata),
+then glossary and keyword matching, and uses MiniLM similarity only when those
+are insufficient ([resolution order](workstreams/ws02-scoped-routing-and-hmvc.md#resolution-order)).
+Knowledge retrieval is separate and runs only when a step needs it. No
+generative model pre-processes input (the earlier SLM pre-pass is retired in
+WS12), and spaCy is not part of the core request path. When a step needs inference, it
+declares an inference profile, and the router resolves it to an endpoint the
+node has bound ([inference resources](#inference-resources)).
+
+This pipeline executes the harness; it does not define it. What an actor and
+the assistant may see and do comes from the configured environment (see the
+[overview](#overview)), resolved here for the authenticated actor, scope, and
+runtime availability at request time. The pipeline holds no capabilities,
+permissions, or policies of its own, so a configuration change takes effect on
+the next request without any separate AI configuration.
 
 | Workstream | What it delivers |
 |---|---|
@@ -338,9 +379,164 @@ The contract has four rules:
   ([WS5](workstreams/ws05-governed-mcp-capabilities.md)).
 - Lumina's mandatory checks never depend on portable hooks.
 
+### Package model
+
+Decided. App Packs are one kind of package. All packages share one contract
+(the WS11 manifest) with a `kind` field; there is one package manager, not one
+per kind.
+
+| Kind | Purpose | Example |
+|---|---|---|
+| `system` | Framework governance. Ships with the Framework; cannot be replaced or installed by others. | System pack |
+| `template` | Approved shapes for new packages. Ships with the Framework. | Template pack |
+| `app` | Domain functionality. Requires capabilities. | Inventory, guild management |
+| `integration` | Connects one external system through an MCP server. Provides capabilities. | ERPNext, Odoo, 7shifts |
+| `service` | Lifecycle operations for self-hosted software. Optional. | Self-hosted ERPNext, PostgreSQL |
+
+ERPNext therefore ships as an integration package and, for organizations that
+self-host it, an optional service package. A hosted product such as 7shifts
+has only an integration package.
+
+The objects are separate and each has its own authority:
+
+| Object | Meaning | Changed by |
+|---|---|---|
+| Package | A definition at a pinned Git revision | Publisher |
+| Catalog entry | A package version approved for this installation | Platform operator |
+| Entitlement | A node may use a package ([open decision](#open-decisions)) | Administrator at or above the node, narrowing only |
+| Activation | A package is active at a node | Node administrator, if entitled |
+| Service instance | A running system, either managed by a service package or external | IT administrator at the owning node |
+| Connection | An endpoint plus a secret reference to one service instance | IT administrator at the owning node |
+| Capability binding | Which connection serves a capability at a node | Node administrator |
+| Execution | A capability call | Actor holding a lease and an operational role |
+
+- Each step is a separate grant. Entitlement does not activate, activation
+  does not bind, binding does not grant execution, and IT authority over a
+  service instance does not grant access to its data.
+- App Packs depend on capability contracts, not on providers, so swapping
+  ERPNext for Odoo changes only a binding. Providers are not assumed
+  interchangeable because operation names match: a provider must pass the
+  capability contract's conformance suite ([WS10](workstreams/ws10-pack-and-mcp-builders.md)).
+  A pack may still depend on a specific provider when it has to.
+- A node may bind to a connection its ancestor owns only when the owner
+  explicitly shares it down the subtree (for example, central IT's shared
+  ERPNext). Sharing is a per-connection setting, off by default. Sibling
+  nodes never see each other's connections.
+- Installation has three owners, as in a hosting control panel:
+  - **Lumina authorizes and initiates it.** An administrator selects the
+    release and provisions the resources the service package asks for:
+    install location, port, a new or existing database, and storage. Lumina
+    then runs the package's health checks.
+  - **The installer owns the procedure.** It runs in an isolated runner
+    outside the Framework process.
+  - **The node's users own the application afterwards.** Setup and
+    configuration inside ERPNext belong to its users; Lumina does not manage
+    them.
+
+  Each Lumina step is a [WS14](workstreams/ws14-typed-operation-catalog.md)
+  typed operation: the model may propose one, Lumina validates it, and an
+  administrator approves it. The model never composes installation commands.
+  Upgrade, backup, and uninstall are offered only when the installer declares
+  them.
+- Trust: community sources are allowed for every kind once a package passes
+  verification. Service packages must also be signed by a publisher the
+  platform operator has approved, because installers run with host privileges
+  that sandbox fixtures cannot fully check. App and integration packages need
+  an approved source and a pinned commit. Git integrity alone does not
+  establish publisher trust.
+
+| Scenario | Path |
+|---|---|
+| Existing ERPNext | Register an external service instance, add a connection, bind capabilities. No service package. |
+| New ERPNext for a small business | Service package installs a managed instance; then the same steps as above. Installing and binding are separate approvals. |
+| Several ERPNext instances | Each owning node has its own instance and connection; bindings resolve per node. |
+| SaaS with no installer | Integration package only. |
+| Replace a provider | Change the binding; App Packs and core are unchanged. |
+
 | Workstream | What it delivers |
 |---|---|
-| [WS11](workstreams/ws11-app-pack-packaging.md) | The App Pack layout, conversion of the `system` and `template` packs, and the install and activation steps. |
+| [WS11](workstreams/ws11-app-pack-packaging.md) | The App Pack layout, the shared package manifest and its `kind` field, conversion of the `system` and `template` packs, and the install and activation steps. |
+| [WS5](workstreams/ws05-governed-mcp-capabilities.md) | Capability contracts, integration packages, node-scoped connections, and capability bindings. |
+| [WS13](workstreams/ws13-enterprise-hierarchy-and-provisioning.md) | Entitlements, service instance ownership, and sharing connections down the subtree. |
+| [WS14](workstreams/ws14-typed-operation-catalog.md) | Service lifecycle operations as typed operations. |
+
+### Inference resources
+
+Decided. Inference is provisioned and consumed through the package model, not
+through a separate AI subsystem or installer.
+
+| Concept | Package-model object | Notes |
+|---|---|---|
+| Inference runtime (for example vLLM, llama.cpp, Ollama) | `service` package | Examples, not Framework dependencies. Installed like any self-hosted software. |
+| Model artifact | Model artifact record | Weights, version, format, quantization, licence, declared capabilities, and a content hash. Acquired and verified separately from the runtime. Not a package kind. |
+| Inference deployment | Service instance | A runtime serving one or more model artifacts on allocated resources, owned by a node. |
+| Inference endpoint | Connection | Managed deployments, existing self-hosted servers, and commercial providers all register the same way. Lumina need not manage the host. |
+| Inference as a capability | Capability contract | For example `inference.generate@1` and `inference.embed@1`. |
+| Which endpoint serves a step | Capability binding per inference profile | Resolved by the router ([WS5](workstreams/ws05-governed-mcp-capabilities.md#inference-capabilities)). |
+
+- **Separate lifecycles.** A model can change without reinstalling the
+  runtime, the runtime can change without changing the endpoint consumers
+  use, and an endpoint can be registered without Lumina managing its host.
+  Changing a provider or model changes only bindings; App Packs, capability
+  contracts, integrations, and governance configuration stay as they are.
+- **Inference profiles.** A step declares the profile it needs, such as
+  `light`, `standard`, or `heavy`, and a minimum context length. A node
+  administrator binds each profile to an endpoint, so tasks that need little
+  reasoning go to smaller local models. The router resolves the binding
+  deterministically; no model chooses a model. Profile selection is not a
+  preprocessing stage and does not change routing.
+- **AI-optional packs.** App Packs list inference capabilities as optional
+  unless a function cannot exist without them. A pack such as a
+  convenience-store bundle installs and runs its required functions with no
+  inference binding; its AI-enhanced functions turn on when a binding is
+  added, without reinstalling anything.
+- **Inference access is its own grant.** Permission to call an inference
+  endpoint grants no access to records, MCP servers, capability contracts,
+  App Pack functions, tool execution, or administrative operations.
+- **Embeddings run in process by default.** MiniLM runs through
+  sentence-transformers, so retrieval needs no external service. An external
+  embedding endpoint is optional, bound through `inference.embed@1`.
+- **AI-assisted development is governed.** Packs, MCP servers, schemas, and
+  tests drafted with AI are proposals. They go through the same verification,
+  signing, approval, and installation path as any package; the model never
+  grants itself capabilities, permissions, or deployment authority.
+
+**Host discovery and compatibility assessment** are reusable for every
+service package, not only inference:
+
+- Discovery collects host facts deterministically: operating system, kernel,
+  and architecture; CPU and instruction sets; total, available, and
+  allocated memory; GPU, VRAM, drivers, and acceleration backends; storage
+  capacity and media; container runtime; installed dependencies; existing
+  services and allocations; and current utilization. It runs on the local
+  host or an authorized remote target through the service lifecycle runner
+  ([deferred work](#deferred-work)).
+- Service packages declare hardware requirements with their other
+  installation requirements. Model artifacts declare parameter count, format,
+  quantization, context length, and memory needs, including runtime and KV
+  cache overhead and CPU/GPU offloading support.
+- A deterministic assessment compares the requirements with the discovered
+  facts, existing allocations, expected concurrency, required headroom, and
+  policy, and explains its result as one of: **Recommended**,
+  **Compatible**, **Potentially unstable**, **Not advisable**, or
+  **Incompatible**. Unknown or unverified facts are shown as unknown, never as
+  a recommendation. A model never decides whether mandatory requirements are
+  met.
+- Guided deployment: select a target, run discovery, review the assessed
+  runtime and model options, choose one, review its requirements and limits,
+  approve, monitor progress, verify health and a test inference, and register
+  the endpoint. Each Lumina step is a WS14 typed operation. The installer
+  prepares the environment, acquires and verifies the model, and configures
+  and starts the service, with version pinning, secret references, failure
+  recovery, and rollback where it declares them.
+
+| Workstream | What it delivers |
+|---|---|
+| [WS4](workstreams/ws04-knowledge-revisions-and-retrieval.md) | In-process MiniLM embeddings as the default. |
+| [WS5](workstreams/ws05-governed-mcp-capabilities.md#inference-capabilities) | Inference capability contracts, profile bindings, and provider adapters behind them. |
+| [WS6](workstreams/ws06-governed-task-loop-and-ppa.md) | Per-step inference profiles and the no-inference path. |
+| [WS11](workstreams/ws11-app-pack-packaging.md#package-kinds-and-manifest-fields) | Hardware requirements in the manifest and the model artifact record. |
+| [WS13](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#service-instances-and-connections) | Inference deployments and endpoints owned and shared like other service instances and connections. |
 
 ---
 
@@ -385,7 +581,7 @@ schemas likewise require review before implementation.
 | Phase | Work | Evidence required to exit |
 |---|---|---|
 | 1. Establish the baseline | Review the three candidate diffs against Framework main, inventory existing runtime and test coverage, and reconcile overlapping slice status. | Pin the baseline commit and test results. For each patch, record what already exists and what needs integration or replacement. |
-| 2. Restore scoped packs and routing | Integrate only the missing behavior from the earlier patches: scoped glossary routing, declarative HMVC pack/module contracts, and selective activation. Authenticate the actor and mint a Tool Token before spaCy triage and MiniLM glossary routing. | Route to the right pack and module without loading unrelated knowledge, modules, or capabilities. Ambiguity must not broaden access; selection never grants authority. |
+| 2. Restore scoped packs and routing | Integrate only the missing behavior from the earlier patches: scoped glossary routing, declarative HMVC pack/module contracts, and selective activation. Authenticate the actor and mint a Tool Token before routing; routing uses structured context and glossary matching first, with MiniLM as a conditional fallback. | Route to the right pack and module without loading unrelated knowledge, modules, or capabilities. Ambiguity must not broaden access; selection never grants authority. |
 | 3. Separate knowledge versioning from runtime evidence | Use Git as the revision source for repository-managed knowledge and configuration. Activate pack/module libraries lazily and invalidate only affected index scopes. Retire redundant document-version tracking only after its consumers are accounted for. | A knowledge change refreshes affected scopes without a full rebuild. Source revisions remain distinct from execution evidence; this roadmap change does not remove current integrity checks. |
 | 4. Standardize governed capabilities | Use MCP as the preferred external interface. Packs declare capability references rather than duplicate native tools; cross-domain calls use the owning domain's API. External systems remain authoritative for their data, with Frappe/ERPNext optional. | Swap a compatible MCP backend without modifying core orchestration. Denied capabilities are absent from generated context and rejected at execution; connector discovery alone never authorizes invocation. |
 | 5. Restore invariant-driven PPA | Use standing orders, current state, and invariant requirements to resolve what an operation still needs. Execute established workflows deterministically. Build a just-in-time Prompt Packet Assembly (PPA) payload for each inference step, using page context, relevant knowledge, and capabilities authorized by the Tool Token. | An established workflow makes zero reasoning-model calls. Each inference step excludes unrelated context and unauthorized tools. Missing required evidence prevents progression. |
@@ -418,7 +614,7 @@ only when a demonstrated requirement justifies their operational cost.
 | App Pack packaging | Agent Plugins (`plugin.json`, `mcp.json`, `skills/`) | Adopt as the portable outer layer of an App Pack (WS11). Lumina-specific contracts live in a reverse-domain namespace directory. Installation is not activation, and Lumina's mandatory checks never depend on portable hooks. |
 | Tool and service authorization | OAuth 2.1 / short-lived JWT | Lumina issues short-lived, scoped tool leases for internal invocation (WS3). Protected HTTP MCP servers use the MCP authorization flow separately. Credentials never enter model context. |
 | Mathematical computation | SymPy, NumPy, SciPy as appropriate | Use established libraries for supported calculations when needed. Lumina retains the domain-specific constraints, inputs, and validation of results. |
-| Inference serving | Deployment-selected provider (for example, vLLM) | Keep serving/runtime selection outside the core. Lumina owns model selection and invocation policy, not a mandatory inference server. |
+| Inference serving | Deployment-selected runtime (for example vLLM, llama.cpp, Ollama) or provider | Keep runtime selection outside the core: runtimes are service packages and endpoints are connections ([inference resources](#inference-resources)). Lumina owns profile bindings and invocation policy, not a mandatory inference server. |
 
 ---
 
@@ -434,6 +630,8 @@ listed under [out of Framework scope](#out-of-framework-scope) instead.
 | Vector storage adapters (WS4) | Keep scoped `.npz` plus `metadata.json` storage behind a clean interface. Evaluate `sqlite-vec` or LanceDB only when measurements show a scope has outgrown it. |
 | Architecture vocabulary | Standardize architecture docs on design by contract, control plane and data plane, bounded contexts, and observation space (PPA) and action space (MCP). |
 | Enterprise fleet and lifecycle | Multi-installation spokes, staged rollout, drift detection, and rollback. See [WS13 deferred work](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#enterprise-deferred-work). |
+| Service lifecycle runner | The isolated runner that executes a service package's installer, and its upgrade, backup, or uninstall steps where the installer declares them, plus publisher signing, package catalogs from official, community, and private Git sources, and host discovery for the [compatibility assessment](#inference-resources). Starts after WS13 and WS14. See the [package model](#package-model). |
+| Inference gateway | An optional Lumina-managed inference endpoint that consumers call instead of coupling to an engine: internal workflows first, then external applications such as business software and internal tools. Exposure is configurable: internal only, private network, authenticated external access, or a mix. A deployment with only internal workflows needs no external-facing gateway. Each consumer has its own credential, quotas, and audit trail, and inference access grants no data, tool, or administrative access. Starts after WS5 bindings and WS13. |
 
 ---
 
@@ -444,6 +642,8 @@ listed under [out of Framework scope](#out-of-framework-scope) instead.
 | Which spokes, if any, must be separate installations from the start. | [WS13](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#open-decisions) |
 | Whether business units nest without limit or to a fixed depth. | [WS13](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#open-decisions) |
 | Whether the bounded black-box snapshot remains once OpenTelemetry covers diagnostics. | — |
+| Which App Packs each hierarchy node is entitled to, and how entitlements pass down. Like hosting-panel packages, a parent grants a set of App Packs (and limits) that a child can use or narrow but never widen; for example, an enterprise allows a POS pack and a maple-production pack, and the c-store unit sees only the POS pack. | [WS13](workstreams/ws13-enterprise-hierarchy-and-provisioning.md#open-decisions), [WS11](workstreams/ws11-app-pack-packaging.md#open-decisions) |
+| Whether Lumina Biz stays a separate application now that App Packs are the extension mechanism. Options: a repository of business App Packs and deployment templates, separate repositories per pack family, or a product name for a curated bundle of packs. | [Release gate](#lumina-biz-release-gate) |
 
 Decided:
 
@@ -472,3 +672,19 @@ Decided:
   `admin-operations.yaml` in WS8; no deployment runs an SLM, the file is not
   converted, and WS14's catalog replaces it
   ([WS8](workstreams/ws08-configuration-contracts.md#yaml-removal-inventory)).
+- Package model: one package contract with kinds `system`, `template`,
+  `app`, `integration`, and `service`; pack-declared, versioned capability
+  contracts; connections shared down the subtree only explicitly (off by
+  default); community sources allowed after verification, with signed
+  service packages; and installation of self-hosted software that Lumina
+  authorizes and initiates, the installer performs in an isolated runner,
+  and the users configure afterwards, deferred until after WS13 and WS14
+  ([package model](#package-model)).
+- Harness and inference: the configured environment is the AI harness, with
+  no separate AI configuration; AI is optional; inference runtimes, model
+  artifacts, deployments, and endpoints map onto the package model and
+  resolve through inference-profile bindings; routing is deterministic first,
+  with MiniLM as a conditional fallback and retrieval decoupled from routing
+  and run on demand; spaCy leaves the Framework core (packs may still use
+  it); and no generative pre-processing returns
+  ([inference resources](#inference-resources)).
