@@ -1,18 +1,18 @@
 ---
-version: 2.0.0
-last_updated: 2026-12-29
+version: 2.0.1
+last_updated: 2026-12-30
 ---
 
 # system-domain-operations
 
-**Version:** 2.0.0  
+**Version:** 2.0.1  
 **Status:** Active  
-**Last updated:** 2026-12-29  
+**Last updated:** 2026-12-30  
 
 ---
 
 Operational reference for the Project Lumina system domain: both the machine-readable
-policy layer (`cfg/system-physics.yaml`) that governs the Conversational Interface
+policy layer (`model-packs/system/cfg/system-physics.json`) that governs the Conversational Interface
 across all domains, and the live system domain pack (`model-packs/system/`) that
 provides an administration session interface for `root` and `super_admin` users.
 
@@ -27,8 +27,7 @@ domain (see `model-packs/system/cfg/domain-registry.json` → `role_defaults`).
 
 | Component | Path | Role |
 |-----------|------|------|
-| System physics source | `cfg/system-physics.yaml` | Human-editable global policy source |
-| System physics compiled | `cfg/system-physics.json` | Runtime-loaded, schema-validated |
+| System physics | `model-packs/system/cfg/system-physics.json` | Global policy source; edited directly, schema-validated, runtime-loaded |
 | System physics schema | `standards/system-physics-schema-v1.json` | JSON Schema for CI layer |
 | Domain registry entry | `model-packs/system/cfg/domain-registry.json` → `domains.system` | Routing + live session config |
 | Domain pack runtime config | `model-packs/system/cfg/runtime-config.json` | Full live-session config |
@@ -105,37 +104,27 @@ system log.
 
 ## C — System physics activation workflow
 
-Follow this workflow whenever `cfg/system-physics.yaml` is edited.
+Follow this workflow whenever `model-packs/system/cfg/system-physics.json` is edited.
 
-### 1 — Edit source YAML
+### 1 — Edit the JSON source
 
 ```
-cfg/system-physics.yaml
+model-packs/system/cfg/system-physics.json
 ```
 
 - Bump the `version` field (semver; editorial changes → patch; new
   invariants → minor; breaking schema changes → major).
-- Add or update entries in the `glossary:` block as needed.
+- Add or update entries in the `glossary` array as needed.
 
-### 2 — Compile and validate
+### 2 — Validate
 
 ```powershell
-.\.venv\Scripts\lumina-yaml-convert.exe cfg/system-physics.yaml `
-    --output cfg/system-physics.json `
-    --schema standards/system-physics-schema-v1.json
+python -c "import json, jsonschema; jsonschema.validate(json.load(open('model-packs/system/cfg/system-physics.json', encoding='utf-8')), json.load(open('standards/system-physics-schema-v1.json', encoding='utf-8')))"
 ```
 
-Expected output:
-
-```
-Validation: PASSED ✓
-Content hash (SHA-256): <64-char hex>
-Written: cfg\system-physics.json
-```
-
-A validation failure means either the YAML data does not conform to
-`standards/system-physics-schema-v1.json` or a required field is missing.
-Fix the YAML and rerun; do **not** hand-edit the compiled JSON.
+No output means the document conforms to
+`standards/system-physics-schema-v1.json`. A `ValidationError` names the
+field that does not conform; fix the JSON and rerun.
 
 ### 3 — Commit hash to system log
 
@@ -165,7 +154,7 @@ If the hash is already committed, the script is idempotent and reports
 
 To revert to a previous physics version:
 
-1. Restore the previous `cfg/system-physics.yaml` from version control.
+1. Restore the previous `model-packs/system/cfg/system-physics.json` from Git.
 2. Rerun steps 2–3 above.
 3. Append a `system_physics_rollback` CommitmentRecord to the system log
    manually (schema: `ledger/commitment-record-schema.json`).
@@ -200,9 +189,8 @@ Auditors may use `lumina-system-log-validate` to verify the hash chain:
 
 ## E — Glossary intercept in the system domain context
 
-The `glossary:` block in `cfg/system-physics.yaml` provides the controlled
-vocabulary for Lumina infrastructure terms.  It is compiled into
-`cfg/system-physics.json` and surfaced by the glossary-intercept pipeline
+The `glossary` array in `model-packs/system/cfg/system-physics.json` provides
+the controlled vocabulary for Lumina infrastructure terms.  It is surfaced by the glossary-intercept pipeline
 when the NLP semantic router classifies a message as belonging to the system
 domain.
 
@@ -237,7 +225,7 @@ without invoking the LLM on an infrastructure definition question.
 
 ### Current glossary terms
 
-The following 19 terms are defined in `cfg/system-physics.yaml` v1.1.0:
+The following 19 terms are defined in `system-physics.json` v1.3.1:
 
 `commitment_record` · `trace_event` · `escalation_record` ·
 `system_logs` · `system_physics` · `domain_physics` ·

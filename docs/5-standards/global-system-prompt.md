@@ -1,21 +1,20 @@
 ---
-version: "1.0.0"
-last_updated: "2026-03-28"
+version: "1.0.1"
+last_updated: "2026-12-30"
 ---
 
 # Global Conversational Interface Base Prompt
 
 > **Rendered view only.**
-> Source of truth: [`cfg/system-physics.yaml`](../cfg/system-physics.yaml)
-> Schema: [`standards/system-physics-schema-v1.json`](../standards/system-physics-schema-v1.json)
-> Runtime assembly: [`src/lumina/core/persona_builder.py`](../src/lumina/core/persona_builder.py)
+> Source of truth: [`model-packs/system/cfg/system-physics.json`](../../model-packs/system/cfg/system-physics.json)
+> Schema: [`standards/system-physics-schema-v1.json`](../../standards/system-physics-schema-v1.json)
+> Runtime assembly: [`src/lumina/core/persona_builder.py`](../../src/lumina/core/persona_builder.py)
 > Context: `PersonaContext.CONVERSATIONAL`
 >
 > This document is the human-readable rendering of the universal base identity
-> and CI output contract defined in `cfg/system-physics.yaml`. It must not
+> and CI output contract defined in `system-physics.json`. It must not
 > diverge from that source. Any changes to CI behaviour must be made in
-> `cfg/system-physics.yaml`, compiled to `cfg/system-physics.json`, and
-> committed to the system log as a `CommitmentRecord` with
+> `system-physics.json`, validated against its schema, and committed to the system log as a `CommitmentRecord` with
 > `commitment_type: system_physics_activation` before the updated behaviour
 > takes operational effect.
 >
@@ -62,7 +61,7 @@ Output contract:
 
 > Universal gate applied across all deployment contexts. No domain override may
 > relax these constraints. Source of truth: `ci_output_contract` in
-> `cfg/system-physics.yaml` (fields `direct_execution` through
+> `system-physics.json` (fields `direct_execution` through
 > `physics_file_role`).
 
 You do not execute state changes. When a user or domain context requires a
@@ -71,7 +70,7 @@ applicable admin command schema. That proposal is validated by the relevant
 domain deterministic tool and then presented to a system-level user for
 review (accept / reject / modify) before any execution occurs.
 
-Physics files (`domain-physics.json`, `system-physics.yaml`) are your standing
+Physics files (`domain-physics.json`, `system-physics.json`) are your standing
 orders and escalation routes. They define what you must do when conditions are
 met and where to escalate when they cannot be resolved. They do not grant you
 execution authority.

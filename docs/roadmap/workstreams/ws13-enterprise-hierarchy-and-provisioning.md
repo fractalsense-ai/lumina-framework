@@ -1,6 +1,6 @@
 ---
 title: "WS13. Enterprise hierarchy and provisioning"
-version: 0.2.0
+version: 0.3.0
 last_updated: 2026-12-30
 ---
 
@@ -39,7 +39,8 @@ Requirements drawn from that shape:
   and supplies only site-specific values. Templates hold credential
   references, never secrets.
 - **Different App Packs per unit:** each unit enables the App Packs it needs;
-  units share the Framework, not their domain configuration.
+  units share the Framework, not their domain configuration. Which packs a
+  unit may enable is an [open decision](#open-decisions) (entitlements).
 
 ## Role model
 
@@ -118,3 +119,14 @@ These are separate mechanisms and must not be merged:
 - Which spokes, if any, must be separate installations from the start (for
   example, a gaming-equipment environment).
 - Whether business units nest without limit or to a fixed depth.
+- **App Pack entitlements.** Which App Packs each node may install and
+  activate, and how that passes down the hierarchy. This is the hosting-panel
+  "package": the platform operator defines what an enterprise may use, and
+  each administrator can hand down only what they were given, narrowed but
+  never widened. Example: an enterprise whose units are a casino, a c-store
+  operation, and a maple-production company allows a POS pack and a
+  maple-production pack; the c-store unit is entitled only to the POS pack.
+  To decide: whether entitlements are part of the tighten-only configuration
+  cascade or a separate grant, whether they carry limits (sites, users,
+  capabilities), and how [WS11](ws11-app-pack-packaging.md#open-decisions)
+  activation checks them.

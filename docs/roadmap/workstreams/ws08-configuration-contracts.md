@@ -1,6 +1,6 @@
 ---
 title: "WS8. Configuration contracts"
-version: 0.2.0
+version: 0.3.0
 last_updated: 2026-12-30
 ---
 
@@ -10,7 +10,7 @@ Roadmap part: [Platform runtime](../README.md#platform-runtime). See the [workst
 
 | Field | Value |
 |---|---|
-| Status | In progress: #105, #106, and #107 landed. The rest of the [YAML removal inventory](#yaml-removal-inventory) is open. |
+| Status | In progress: #105, #106, #107, and the first cleanup PR landed. The rest of the [YAML removal inventory](#yaml-removal-inventory) is open. |
 | Phases | 2–3 |
 | Depends on | WS2 |
 | First deliverable | Migrate runtime configuration and the domain registry to JSON Schema first; then publish UI, profile, and tool-adapter schemas. |
@@ -26,6 +26,13 @@ Roadmap part: [Platform runtime](../README.md#platform-runtime). See the [workst
   there are [no live deployments](../README.md#no-live-deployments).
 - [#107](https://github.com/fractalsense-ai/lumina-framework/pull/107): tool
   adapter declarations are JSON validated against `tool-adapter-schema-v1.json`.
+- Cleanup PR 1: deleted `system-physics.yaml`, `domain-role-defaults.yaml`,
+  and both example YAMLs. Docs now treat `system-physics.json` as the source,
+  edited directly and validated against its schema, which gained the
+  `universal_base_identity` property the file already used. The YAML-only
+  `deterministic_gating_contract` section was dropped: nothing read it, and
+  it described pipeline stages the [governed runtime](ws14-typed-operation-catalog.md)
+  retires.
 
 ## YAML removal inventory
 
@@ -36,9 +43,9 @@ deleted directly.
 | Item | Where | Action | WS |
 |---|---|---|---|
 | Admin operation definitions | `model-packs/system/cfg/admin-operations.yaml`, read by the SLM admin-command parser in `core/slm.py` and by its command validation in `model-packs/system/controllers/tool_adapters.py` | Not converted. No deployment runs an SLM, and WS14 replaces the admin-command parser, so in WS8 both readers stop reading the file; `slm.py` uses its built-in fallback list. The rest of `core/slm.py` stays until [WS12](ws12-input-hygiene-and-interpreter-retirement.md) and WS14 retire it. The file stays as WS14's checklist until catalog entries replace it. | WS8, WS14 |
-| Unused role defaults | `model-packs/system/cfg/domain-role-defaults.yaml` | Delete; nothing reads it. | WS8 |
+| Unused role defaults | `model-packs/system/cfg/domain-role-defaults.yaml` | Done: deleted; nothing read it. | WS8 |
 | Fixed tier ladder | `standards/framework-tier-defaults.yaml`, read by `core/domain_roles.py` | Not converted. WS13 replaces fixed tiers with [roles granted at hierarchy nodes](ws13-enterprise-hierarchy-and-provisioning.md#role-model) and deletes the file. | WS13 |
-| System physics duplicate | `model-packs/system/cfg/system-physics.yaml` | Delete; `system-physics.json` is the source. Fix the comment in `core/persona_builder.py` that still points at the YAML. | WS8 |
+| System physics duplicate | `model-packs/system/cfg/system-physics.yaml` | Done: deleted; `system-physics.json` is the source. Its YAML-only `deterministic_gating_contract` section was unused and dropped. | WS8 |
 | Custom YAML loader | `core/yaml_loader.py`, called by `core/domain_roles.py`, `core/adapter_indexer.py`, `core/slm.py`, `ingestion/extractors.py`, `ingestion/service.py`, and the uncalled `load_yaml` helper in `model-packs/system/controllers/verify_repo.py` | WS8 removes every other caller and deletes the uncalled helper. `core/domain_roles.py` keeps it until WS13 deletes the tier file; delete the loader then. | WS8, WS13 |
 | PyYAML | `pyproject.toml` dependency; imported directly by `retrieval/housekeeper.py` and `model-packs/system/controllers/tool_adapters.py` | The housekeeper indexes JSON only, and `tool_adapters.py` stops parsing `admin-operations.yaml` (both WS8). Remove the dependency together with `yaml_loader`. | WS8, WS13 |
 | YAML fallbacks in loaders | `core/adapter_indexer.py` (`domain-physics.yaml`), `retrieval/housekeeper.py` (`*.yaml` discovery) | Remove; only JSON is discovered or read. | WS8 |
@@ -47,7 +54,7 @@ deleted directly.
 | Tool-adapter repo checks | `model-packs/system/controllers/verify_repo.py` (`check_domain_tool_adapter_linkage`) globs `*/*/domain-physics.json`, so it misses the `modules/<module>/` layout. It also only checks `tool-adapters/` for modules that declare adapters. | Remove the `*.y*ml` rejection together with PyYAML. Fix the glob, scan adapter directories whether or not adapters are declared, and add regression cases for the standard layout. | WS8 |
 | Ingestion drafts | `ingestion/service.py` and `daemon/tasks.py` carry drafts as `yaml_content` and parse them on approval | Drafts become JSON validated against the target schema. | WS8, WS12 |
 | YAML as an uploaded document type | `ingestion/extractors.py`, `ingestion/service.py`, `services/ingestion/routes.py` | Decided: keep the type. Ingest YAML uploads as plain text and never parse them as configuration, so extraction no longer calls `yaml_loader`. | WS8 |
-| Examples | `docs/8-admin/meta-authority-policy-template.yaml`, `examples/invite-onboarding-example.yaml` | Convert to JSON or delete. | WS8 |
+| Examples | `docs/8-admin/meta-authority-policy-template.yaml`, `examples/invite-onboarding-example.yaml` | Done: deleted. The invite flow is covered by the API routes reference. | WS8 |
 | Document integrity manifest | `docs/MANIFEST.yaml` | Decided: Git replaces it. Deleted with its consumers in [WS4](ws04-knowledge-revisions-and-retrieval.md#manifestyaml-replacement). | WS4 |
 | Tool-owned files | `.github/workflows/*.yml`, `.github/FUNDING.yml`, `docker-compose.test.yml` | Stay YAML; GitHub and Docker require it. | — |
 

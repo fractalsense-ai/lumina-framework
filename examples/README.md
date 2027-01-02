@@ -3,9 +3,9 @@
 Examples in this directory document framework-level behavior without requiring
 a vertical pack.
 
-| File | Description |
-|---|---|
-| `invite-onboarding-example.yaml` | Invite, password setup, and login flow. |
+No framework examples are shipped yet. The invite, password setup, and login
+flow is documented in the
+[API routes reference](../docs/2-syscalls/api-routes-reference.md).
 
 Learning-domain traces and escalation samples were removed from the active
 examples because their schemas and pack paths are retired. Their historical
