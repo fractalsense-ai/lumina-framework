@@ -42,6 +42,7 @@ step.
 | SLM admin-command parser (`slm_parse_admin_command`) and the command-interpreter spec | WS14 catalog operations called from forms, or proposed by the assistant as task-loop steps and validated against the operation's input schema. | Every operation in `admin-operations.yaml` exists in the catalog, and the web client no longer sends free-text admin commands. |
 
 Scoped routing (WS2) stays; it selects which pack and module context to load,
-not what the model does. spaCy and MiniLM remain its routing and retrieval
-layer (`core/nlp.py`); only the pre-pass use retires. No generative model
+not what the model does. It resolves scope deterministically first and uses
+MiniLM only as a fallback ([resolution order](ws02-scoped-routing-and-hmvc.md#resolution-order));
+spaCy leaves the core request path. No generative model
 pre-processes input, and installing an inference runtime does not add one.

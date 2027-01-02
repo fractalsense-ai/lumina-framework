@@ -122,7 +122,7 @@ migration window.
 | `core/yaml_loader.py` | Retire | WS8, WS13 | WS8 removes the `adapter_indexer`, `ingestion`, `slm`, and `verify_repo` callers; the loader is deleted with `domain_roles`' tier file in WS13. |
 | `core/slm.py` | Retire | WS12, WS14 | SLM admin-command parsing and physics interpretation. |
 | `core/slm_ppa_worker.py` | Change | WS6, WS12 | Remove retired work; remaining enrichment runs as governed tasks. |
-| `core/nlp.py` | Change | WS2, WS12 | Keep `classify_domain`, `search_domain`, and spaCy tokenization as WS2 routing and WS4 retrieval; retire only the pre-pass use. |
+| `core/nlp.py` | Change | WS2, WS4 | Keep `classify_domain` (lexical passes plus a MiniLM fallback replacing the spaCy pass) and `search_domain` as on-demand retrieval. Remove spaCy, `split_sentences`, and `tokenize`. See [resolution order](workstreams/ws02-scoped-routing-and-hmvc.md#resolution-order). |
 | `core/runtime_loader.py`, `persona_builder.py` | Change | WS6, WS12 | Remove turn-interpretation prompts and normalizer hooks. |
 | `core/config_contracts.py`, `module_config.py`, `profile_config.py`, `policy_validation.py` | Change | WS8, WS13 | Add the tighten-only configuration cascade, separate from the user profile. |
 | `core/pack_*`, `domain_registry.py`, `route_compiler.py`, `knowledge_index.py`, `adapter_indexer.py` | Change | WS4, WS11 | Keep scoped routing; adapt to App Pack layout. |
@@ -254,7 +254,7 @@ change.
 |---|---|---|---|---|
 | `test_multi_task_turn_interpreter` | 16 | Retire | WS6, WS12 | Turn interpreter and turn task graph schema; replaced by one-step proposal tests. |
 | `test_pipeline_fix` | 10 | Retire | WS6, WS12 | Turn interpretation and governance SLM routing in the chat pipeline. |
-| `test_nlp` | 26 | Retire | WS12 | `core/nlp.py` primitives and domain classifier; replaced by core hygiene tests. |
+| `test_nlp` | 26 | Rewrite | WS2 | Keep domain classifier tests; drop spaCy primitive tests; add resolution-order, degradation, and no-model-on-deterministic-path tests. |
 | `test_nlp_extended` | 7 | Retire | WS12 | Same module, error paths. |
 | `test_nlp_context_hooks` | 4 | Retire | WS12 | `_apply_nlp_context_enrichment` in the chat pipeline. |
 | `test_domain_lib_reference_specs` | 7 | Retire | WS12 | Validates turn and command interpreter spec files that retire. |
@@ -600,8 +600,9 @@ Some items must change together or in sequence:
 2. Task workspace and task-loop entry point land before the chat turn
    pipeline, session task initialization, and the turn interpreter are
    removed.
-3. Core hygiene lands before the NLP pre-interpreters, `nlp_preprocessor`,
-   and `core/nlp.py` are removed.
+3. Core hygiene lands before the NLP pre-interpreters and `nlp_preprocessor`
+   are removed. spaCy leaves `core/nlp.py` only after the MiniLM fallback
+   passes routing accuracy and regression tests.
 4. The last YAML callers move to JSON before `yaml_loader` and
    `yaml_converter` are removed.
 5. Daemon jobs run under a service actor before their SLM task paths are

@@ -39,6 +39,11 @@ their pack and module boundaries.
   (`LUMINA_EMBEDDING_PROVIDER` in `api/config.py`). An external embedding
   endpoint stays optional, bound through `inference.embed@1`
   ([inference resources](../README.md#inference-resources)).
+- **Retrieval on demand:** knowledge retrieval runs when a task-loop step or
+  PPA asks for knowledge, not on every chat turn. It is independent of
+  routing ([resolution order](ws02-scoped-routing-and-hmvc.md#resolution-order)),
+  reuses a request's query embedding when the model matches, and returns an
+  empty, recorded result when the embedding service is unavailable.
 - **Semantic memory:** curated, validated knowledge shared across tasks. Nothing
   moves into it automatically from logs or observations; see the
   [memory tiers](ws06-governed-task-loop-and-ppa.md#task-workspace-and-memory).

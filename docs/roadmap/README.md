@@ -247,9 +247,13 @@ A request passes through the runtime in this order:
    rules before executing the step (WS6).
 5. Record decisions and state changes in the System Log.
 
-Steps 1–3 and Lumina's checks in step 4 are deterministic. spaCy and MiniLM
-serve routing and retrieval; no generative model pre-processes input (the
-earlier SLM pre-pass is retired in WS12). When a step needs inference, it
+Steps 1–3 and Lumina's checks in step 4 are deterministic. Routing resolves
+scope from structured context first (page, workflow, event, or API metadata),
+then glossary and keyword matching, and uses MiniLM similarity only when those
+are insufficient ([resolution order](workstreams/ws02-scoped-routing-and-hmvc.md#resolution-order)).
+Knowledge retrieval is separate and runs only when a step needs it. No
+generative model pre-processes input (the earlier SLM pre-pass is retired in
+WS12), and spaCy is not part of the core request path. When a step needs inference, it
 declares an inference profile, and the router resolves it to an endpoint the
 node has bound ([inference resources](#inference-resources)).
 
@@ -577,7 +581,7 @@ schemas likewise require review before implementation.
 | Phase | Work | Evidence required to exit |
 |---|---|---|
 | 1. Establish the baseline | Review the three candidate diffs against Framework main, inventory existing runtime and test coverage, and reconcile overlapping slice status. | Pin the baseline commit and test results. For each patch, record what already exists and what needs integration or replacement. |
-| 2. Restore scoped packs and routing | Integrate only the missing behavior from the earlier patches: scoped glossary routing, declarative HMVC pack/module contracts, and selective activation. Authenticate the actor and mint a Tool Token before spaCy triage and MiniLM glossary routing. | Route to the right pack and module without loading unrelated knowledge, modules, or capabilities. Ambiguity must not broaden access; selection never grants authority. |
+| 2. Restore scoped packs and routing | Integrate only the missing behavior from the earlier patches: scoped glossary routing, declarative HMVC pack/module contracts, and selective activation. Authenticate the actor and mint a Tool Token before routing; routing uses structured context and glossary matching first, with MiniLM as a conditional fallback. | Route to the right pack and module without loading unrelated knowledge, modules, or capabilities. Ambiguity must not broaden access; selection never grants authority. |
 | 3. Separate knowledge versioning from runtime evidence | Use Git as the revision source for repository-managed knowledge and configuration. Activate pack/module libraries lazily and invalidate only affected index scopes. Retire redundant document-version tracking only after its consumers are accounted for. | A knowledge change refreshes affected scopes without a full rebuild. Source revisions remain distinct from execution evidence; this roadmap change does not remove current integrity checks. |
 | 4. Standardize governed capabilities | Use MCP as the preferred external interface. Packs declare capability references rather than duplicate native tools; cross-domain calls use the owning domain's API. External systems remain authoritative for their data, with Frappe/ERPNext optional. | Swap a compatible MCP backend without modifying core orchestration. Denied capabilities are absent from generated context and rejected at execution; connector discovery alone never authorizes invocation. |
 | 5. Restore invariant-driven PPA | Use standing orders, current state, and invariant requirements to resolve what an operation still needs. Execute established workflows deterministically. Build a just-in-time Prompt Packet Assembly (PPA) payload for each inference step, using page context, relevant knowledge, and capabilities authorized by the Tool Token. | An established workflow makes zero reasoning-model calls. Each inference step excludes unrelated context and unauthorized tools. Missing required evidence prevents progression. |
@@ -679,6 +683,8 @@ Decided:
 - Harness and inference: the configured environment is the AI harness, with
   no separate AI configuration; AI is optional; inference runtimes, model
   artifacts, deployments, and endpoints map onto the package model and
-  resolve through inference-profile bindings; spaCy and MiniLM routing stay,
-  and no generative pre-processing returns
+  resolve through inference-profile bindings; routing is deterministic first,
+  with MiniLM as a conditional fallback and retrieval decoupled from routing
+  and run on demand; spaCy leaves the Framework core (packs may still use
+  it); and no generative pre-processing returns
   ([inference resources](#inference-resources)).
