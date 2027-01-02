@@ -1,6 +1,6 @@
 ---
 title: "Restoration Scope Audit"
-version: 0.6.0
+version: 0.7.0
 last_updated: 2027-01-02
 ---
 
@@ -28,8 +28,9 @@ interpretation, NLP pre-interpreters, SLM parsing, chat routes, role-tier
 command endpoints, YAML, session state, and learning-vertical terms. Files
 with ambiguous results were read directly. For each document that means its
 title and the same marker counts, with direct reads where the marker count
-alone did not decide. The Tests and Documentation sections list every file
-with its verdict; nothing is grouped under "everything else".
+alone did not decide. The Tests section lists every test file with its
+verdict, and [WS15](workstreams/ws15-documentation-reconciliation.md#classification)
+lists every document; nothing is grouped under "everything else".
 
 The pack, source, standards, and web client tables are by module group, not
 by file. Those groups are named in full, so the scope is complete, but the
@@ -59,7 +60,7 @@ a head start:
 | Standards | Most | Admin command schemas, role and RBAC schemas | Turn task graph schema, action card schema | Vertical business schemas need review. |
 | Web client | Dashboard and panels | Chat entry point, plugins | Slash commands, chat action and query cards | — |
 | Tests: 150 files, 2,936 cases | 78 files (21 only rename vertical labels) | 50 rewrite, 4 move | 18 | 72 files change; each is listed below. |
-| Docs: 103 outside `slices/` | 35 | 36 update, 26 rewrite | 6 | Each is listed below. |
+| Docs outside `slices/` | — | — | — | Classified in [WS15](workstreams/ws15-documentation-reconciliation.md#classification). |
 | Roadmap slices: 36 | 21 | 8 mark as history, 4 update | — | 3 move to Lumina Biz. |
 
 ## System and template packs
@@ -417,125 +418,12 @@ Coverage gaps for the new architecture, with no tests today:
 
 ## Documentation
 
-Verdicts: **Keep** (accurate), **Update** (replace examples, YAML snippets,
-or references to retired parts), **Rewrite** (describes a retiring design),
-and **Retire** (mark superseded and link the roadmap section that replaces
-it, then remove). Terminology moves to "App Pack" and "governed intelligence
-platform" as each document is touched.
-
-| Verdict | Documents |
-|---|---|
-| Keep | 35 |
-| Update | 36 |
-| Rewrite | 26 |
-| Retire | 6 |
-| Total | 103 |
-
-| Document | Verdict | WS | Reason |
-|---|---|---|---|
-| `README.md` | Update | WS11 | Index; App Pack and positioning terminology. |
-| `1-commands/README.md` | Update | WS14 | Index follows the list-* changes. |
-| `1-commands/daemon-tasks.md` | Update | WS6 | Jobs run as governed tasks. |
-| `1-commands/installation-and-packaging.md` | Rewrite | WS11, WS12 | 27 SLM and 5 pre-interpreter references; App Pack install. |
-| `1-commands/integrity-check.md` | Retire | WS4 | Git replaces `docs/MANIFEST.yaml`. |
-| `1-commands/list-commands.md` | Rewrite | WS14 | Becomes catalog discovery. |
-| `1-commands/list-domains.md` | Rewrite | WS14 | Read-only catalog operation. |
-| `1-commands/list-modules.md` | Rewrite | WS14 | Read-only catalog operation. |
-| `1-commands/manifest-regenerate.md` | Retire | WS4 | Git replaces `docs/MANIFEST.yaml`. |
-| `1-commands/ppa-orchestrator-demo.md` | Keep | WS6 | — |
-| `1-commands/system-log-validator.md` | Keep | WS5 | — |
-| `1-commands/verify-repo-integrity.md` | Keep | WS4 | — |
-| `1-commands/yaml-to-json-converter.md` | Retire | WS8 | Removed with the converter; nothing to migrate. |
-| `2-syscalls/README.md` | Update | WS6 | Index. |
-| `2-syscalls/api-routes-reference.md` | Rewrite | WS6, WS14 | Chat and role-tier command routes. |
-| `2-syscalls/lumina-api-server.md` | Rewrite | WS6, WS14 | Describes the chat turn pipeline. |
-| `3-functions/README.md` | Keep | — | — |
-| `3-functions/auth.md` | Keep | WS3 | — |
-| `3-functions/domain-state-lib.md` | Update | WS1 | 15 learning-vertical examples. |
-| `3-functions/permissions.md` | Update | WS13 | Capability scope. |
-| `3-functions/persistence-adapter.md` | Keep | WS6 | — |
-| `4-formats/README.md` | Keep | — | — |
-| `4-formats/artifact-manifest-format.md` | Retire | WS4 | Git replaces `docs/MANIFEST.yaml`. |
-| `4-formats/entity-profile-format.md` | Update | WS8 | Drop the YAML migration-source wording; JSON is the only format. Done in #106. |
-| `4-formats/tool-adapter-versioning.md` | Update | WS8 | Tool adapters are JSON. |
-| `5-standards/README.md` | Keep | — | — |
-| `5-standards/adapter-naming-convention.md` | Update | WS12 | Drop interpreter adapter names. |
-| `5-standards/document-versioning-policy.md` | Update | WS8 | YAML examples. |
-| `5-standards/domain-library-lifecycle.md` | Update | WS11 | Domain libraries in App Packs. |
-| `5-standards/global-system-prompt.md` | Rewrite | WS6 | Conversational base prompt; becomes assistant guidance for page-launched tasks. |
-| `5-standards/lumina-core.md` | Update | WS8, WS1 | YAML and vertical examples. |
-| `5-standards/manifest-regen-policy.md` | Retire | WS4 | Git replaces `docs/MANIFEST.yaml`. |
-| `5-standards/orchestrator-system-prompt.md` | Update | WS1 | 18 learning-vertical examples. |
-| `5-standards/rbac-spec.md` | Rewrite | WS13 | Fixed tiers become hierarchy-scoped capabilities. |
-| `5-standards/system-log.md` | Keep | WS5 | — |
-| `6-examples/README.md` | Keep | — | — |
-| `7-concepts/README.md` | Update | WS12 | Index; drop retired concepts. |
-| `7-concepts/ai-governance-principles.md` | Keep | — | — |
-| `7-concepts/api-server-architecture.md` | Rewrite | WS6 | Chat turn path. |
-| `7-concepts/authoring-a-domain-pack.md` | Rewrite | WS11 | Teaches turn interpretation; becomes App Pack authoring. |
-| `7-concepts/baseline-before-escalation.md` | Update | WS1 | Vertical examples. |
-| `7-concepts/business-system-capability-taxonomy.md` | Keep | WS5 | — |
-| `7-concepts/command-execution-pipeline.md` | Retire | WS14 | Superseded by the operation catalog section. |
-| `7-concepts/compressed-state-pattern.md` | Rewrite | WS6, WS12 | Built around an SLM compression layer. |
-| `7-concepts/context-is-not-conversation.md` | Update | WS12 | Aligned with the direction; drop turn interpreter references. |
-| `7-concepts/cross-domain-synthesis.md` | Update | WS1 | Vertical examples. |
-| `7-concepts/domain-adapter-pattern.md` | Rewrite | WS11, WS12 | Pre-interpreter adapters and vertical examples. |
-| `7-concepts/domain-evidence-extension.md` | Update | WS1 | Vertical examples. |
-| `7-concepts/domain-pack-anatomy.md` | Rewrite | WS11 | Becomes App Pack anatomy. |
-| `7-concepts/domain-profile-spec.md` | Update | WS1 | 21 vertical examples. |
-| `7-concepts/domain-role-hierarchy.md` | Rewrite | WS13 | Unit hierarchy and delegation. |
-| `7-concepts/dsa-actor-model.md` | Update | WS1 | Vertical examples. |
-| `7-concepts/dsa-framework.md` | Update | WS1, WS12 | Vertical examples; turn interpreter references. |
-| `7-concepts/edge-vectorization.md` | Update | WS12 | Pre-interpreter references. |
-| `7-concepts/escalation-auto-freeze.md` | Keep | WS6 | — |
-| `7-concepts/execution-route-compilation.md` | Keep | WS4 | — |
-| `7-concepts/file-generation-staging.md` | Keep | WS14 | — |
-| `7-concepts/framework-boundary.md` | Keep | WS1 | — |
-| `7-concepts/graceful-degradation.md` | Rewrite | WS14 | Clarification cards become catalog validation errors. |
-| `7-concepts/group-libraries-and-tools.md` | Rewrite | WS11 | Groups move to App Packs and MCP servers. |
-| `7-concepts/hmvc-heritage.md` | Keep | WS4 | — |
-| `7-concepts/identity-and-scoped-memory.md` | Keep | WS5 | — |
-| `7-concepts/ingestion-pipeline.md` | Rewrite | WS12 | SLM interpretation stage. |
-| `7-concepts/inspection-middleware.md` | Update | WS12 | Drop the NLP stage. |
-| `7-concepts/institutional-vector-memory.md` | Keep | WS5 | — |
-| `7-concepts/ledger-tier-separation.md` | Keep | WS5 | — |
-| `7-concepts/lumina-framework-ontology.md` | Update | WS1, WS11 | Vertical examples; App Pack terminology. |
-| `7-concepts/memory-spec.md` | Keep | WS5 | — |
-| `7-concepts/microservice-boundaries.md` | Rewrite | WS14 | Command endpoints. |
-| `7-concepts/multi-task-turn-interpretation.md` | Retire | WS6, WS12 | Superseded by the governed task loop. |
-| `7-concepts/nlp-semantic-router.md` | Retire | WS12 | Superseded by core hygiene. |
-| `7-concepts/novel-synthesis-framework.md` | Update | WS6, WS12 | 25 SLM references. |
-| `7-concepts/parallel-authority-tracks.md` | Rewrite | WS13 | Separate tracks become subtree scope. |
-| `7-concepts/physics-sandbox.md` | Keep | WS14 | — |
-| `7-concepts/principles.md` | Keep | — | — |
-| `7-concepts/prompt-packet-assembly.md` | Rewrite | WS6 | Turn-based assembly with SLM stages. |
-| `7-concepts/rag-contracts.md` | Keep | WS5 | — |
-| `7-concepts/resource-monitor-daemon.md` | Keep | — | — |
-| `7-concepts/scoped-pack-layout.md` | Update | WS11 | App Pack layout. |
-| `7-concepts/slm-compute-distribution.md` | Retire | WS12, WS14 | SLM layer retires. |
-| `7-concepts/state-change-commit-policy.md` | Keep | WS5 | — |
-| `7-concepts/system-log-micro-router.md` | Update | WS12 | SLM worker examples. |
-| `7-concepts/telemetry-and-blackbox.md` | Keep | WS5 | Snapshot decision open. |
-| `7-concepts/telemetry-masking.md` | Keep | WS5 | — |
-| `7-concepts/zero-trust-architecture.md` | Update | WS12 | Pre-interpreter references. |
-| `8-admin/README.md` | Update | WS14 | Index. |
-| `8-admin/admin-command-schemas.md` | Rewrite | WS14 | Becomes the catalog descriptor reference. |
-| `8-admin/air-gapped-admin-architecture.md` | Rewrite | WS13 | Admin track becomes delegated subtree administration. |
-| `8-admin/audit-and-rollback.md` | Keep | WS5 | — |
-| `8-admin/audit-log-spec.md` | Update | WS1, WS14 | Vertical examples; catalog audit fields. |
-| `8-admin/daemon-batch-processing.md` | Update | WS6 | Service actor and lease. |
-| `8-admin/domain-authority-roles.md` | Rewrite | WS13 | Fixed tiers. |
-| `8-admin/escalation-pin-unlock.md` | Update | WS1 | Vertical examples. |
-| `8-admin/evaluation-harness.md` | Update | WS1, WS12 | Vertical examples; turn interpreter references. |
-| `8-admin/governance-dashboard.md` | Rewrite | WS9, WS14 | Chat command entry points. |
-| `8-admin/llm-assisted-governance-adapters.md` | Retire | WS12, WS14 | SLM governance adapters. |
-| `8-admin/logic-scraping.md` | Update | WS1 | Vertical examples. |
-| `8-admin/rbac-administration.md` | Rewrite | WS13, WS14 | Tier administration. |
-| `8-admin/reports-spec.md` | Keep | — | — |
-| `8-admin/secrets-and-runtime-config.md` | Update | WS8, WS12 | SLM configuration section. |
-| `8-admin/system-domain-operations.md` | Rewrite | WS14 | Operations become catalog entries. |
-| `roadmap/README.md` | Keep | — | Rewritten in 2.0.0 around the Framework scope boundary; workstream detail lives in `roadmap/workstreams/` and the slice index in `roadmap/slice-history.md`. |
-| `roadmap/restoration-scope-audit.md` | Keep | — | This document. |
+[WS15](workstreams/ws15-documentation-reconciliation.md#classification)
+classifies every document outside the roadmap slices, using the verdicts
+Keep, Update, Rewrite, Consolidate, Archive, and Remove, with a status, an
+owning workstream, and timing for each. It replaces the table that was
+here, which predated the package model and the harness and inference
+decisions.
 
 ### Roadmap slices
 

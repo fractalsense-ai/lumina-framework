@@ -1,11 +1,11 @@
 ---
-version: 2.4.0
+version: 2.5.0
 last_updated: 2027-01-02
 ---
 
 # Lumina Framework Roadmap
 
-**Version:** 2.4.0
+**Version:** 2.5.0
 **Status:** Active
 **Last updated:** 2027-01-02
 
@@ -105,6 +105,9 @@ Four December 2026 reviews shaped this roadmap:
 
 The [restoration scope audit](restoration-scope-audit.md) records what each
 workstream keeps, changes, and retires across the codebase.
+[WS15](workstreams/ws15-documentation-reconciliation.md) does the same for
+the documentation: it classifies every document and sets the authority rules
+that keep documentation from drifting away from this roadmap.
 
 ### Workstream index
 
@@ -130,6 +133,7 @@ are satisfied. Phases refer to the [delivery phases](#delivery-phases).
 | [WS12. Input hygiene and interpreter retirement](workstreams/ws12-input-hygiene-and-interpreter-retirement.md) | Platform runtime | Not started | 5–6 | WS6, WS8, WS14 |
 | [WS13. Enterprise hierarchy and provisioning](workstreams/ws13-enterprise-hierarchy-and-provisioning.md) | Administration | Not started | 2–4 | WS3, WS8 |
 | [WS14. Typed operation catalog](workstreams/ws14-typed-operation-catalog.md) | Administration | Not started | 2–6 | WS3, WS8, WS13 |
+| [WS15. Documentation reconciliation](workstreams/ws15-documentation-reconciliation.md) | Scope | Planned; audit done | 1–7 | WS0 |
 
 WS8 follows the completed WS2 and comes before the other workstreams build on
 configuration, so later work uses the published contracts.
@@ -688,3 +692,11 @@ Decided:
   and run on demand; spaCy leaves the Framework core (packs may still use
   it); and no generative pre-processing returns
   ([inference resources](#inference-resources)).
+- Documentation: this roadmap is the only place for intended architecture
+  and decisions; other documents link to it rather than restate it. Docs are
+  organized by audience (overview, admin, developers, reference, history) and
+  moved as each is next touched. Historical material lives in `docs/history/`
+  and never guides development. The D.S.A. label is retired. The CHANGELOG is
+  reset to a single restoration section, and API and operation references
+  are generated
+  ([WS15](workstreams/ws15-documentation-reconciliation.md#decisions)).
