@@ -2,7 +2,8 @@
 
 The roadmap (`docs/roadmap/README.md` and `docs/roadmap/workstreams/`) is the
 source of truth. When these guidelines and the roadmap disagree, follow the
-roadmap and flag the difference.
+roadmap and flag the difference. For pull request reviews, follow
+`.github/instructions/architecture-review.instructions.md`.
 
 ## 1. What the Framework is
 - **A governed, domain-independent platform.** Organizations configure their
