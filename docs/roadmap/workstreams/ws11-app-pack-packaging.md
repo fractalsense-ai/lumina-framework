@@ -1,7 +1,7 @@
 ---
 title: "WS11. App Pack packaging"
-version: 0.3.0
-last_updated: 2026-12-31
+version: 0.4.0
+last_updated: 2027-01-02
 ---
 
 # WS11. App Pack packaging
@@ -60,15 +60,21 @@ verification path for all kinds.
 | Framework compatibility | All | The Framework versions it supports. |
 | Source and pinned revision | All | The Git source and commit it was installed from. |
 | Package dependencies | All | Other packages it needs, by version range. |
-| Required capabilities | `app` | Capability contracts it needs, each required or optional. A specific provider may be named when necessary. |
+| Required capabilities | `app` | Capability contracts it needs, each required or optional. A specific provider may be named when necessary. Inference capabilities are optional unless a function cannot exist without them; required functions must run with no inference binding. |
 | Provided capabilities | `integration` | Capability contracts it implements, with the connector manifest. |
 | Connection schema | `integration` | JSON Schema for connection settings; credentials appear only as secret references. |
-| Installation requirements | `service` | Resources it needs (install location, port, a new or existing database, storage), the releases it offers, health checks, and any optional upgrade, backup, or uninstall support. Lumina's provisioning steps are [WS14](ws14-typed-operation-catalog.md) typed operations. |
+| Installation requirements | `service` | Resources it needs (install location, port, a new or existing database, storage), hardware requirements for the [compatibility assessment](../README.md#inference-resources) (CPU, memory, GPU and VRAM, accelerators, storage), the releases it offers, health checks, and any optional upgrade, backup, or uninstall support. Lumina's provisioning steps are [WS14](ws14-typed-operation-catalog.md) typed operations. |
 | Signature | `service` (required); others optional | Publisher signature checked against publishers the platform operator approved. Community sources are allowed for every kind after verification. |
 
 `standards/pack-manifest-schema-v1.json` is the starting point; it has
 identity, version, modules, and entry points today, and none of the fields
 above.
+
+Model artifacts are not packages. A model artifact record holds the weights'
+source, version, format, quantization, licence, declared capabilities,
+context length, memory needs, and content hash. It is verified on
+acquisition and managed separately from the runtime that serves it
+([inference resources](../README.md#inference-resources)).
 
 ## Open decisions
 

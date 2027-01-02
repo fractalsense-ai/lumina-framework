@@ -1,7 +1,7 @@
 ---
 title: "WS4. Knowledge revisions and retrieval"
-version: 0.2.0
-last_updated: 2026-12-29
+version: 0.3.0
+last_updated: 2027-01-02
 ---
 
 # WS4. Knowledge revisions and retrieval
@@ -34,6 +34,11 @@ their pack and module boundaries.
 - **Semantic retrieval:** keep the current NumPy vector store until benchmarks
   show a gap; see vector storage adapters in
   [deferred work](../README.md#deferred-work).
+- **Embeddings:** default to in-process MiniLM (sentence-transformers) so
+  retrieval needs no external service. Today the default is Ollama
+  (`LUMINA_EMBEDDING_PROVIDER` in `api/config.py`). An external embedding
+  endpoint stays optional, bound through `inference.embed@1`
+  ([inference resources](../README.md#inference-resources)).
 - **Semantic memory:** curated, validated knowledge shared across tasks. Nothing
   moves into it automatically from logs or observations; see the
   [memory tiers](ws06-governed-task-loop-and-ppa.md#task-workspace-and-memory).

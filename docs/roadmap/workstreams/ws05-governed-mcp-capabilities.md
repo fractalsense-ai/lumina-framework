@@ -1,7 +1,7 @@
 ---
 title: "WS5. Governed MCP capabilities"
-version: 0.2.0
-last_updated: 2026-12-31
+version: 0.3.0
+last_updated: 2027-01-02
 ---
 
 # WS5. Governed MCP capabilities
@@ -73,6 +73,25 @@ package model as follows:
   through governed operations. Runtime health and availability are reported
   by health checks into a separate health record that the router reads but
   that never changes configuration.
+
+### Inference capabilities
+
+Inference uses the same contracts, connections, and bindings
+([inference resources](../README.md#inference-resources)):
+
+- Inference is a capability contract, such as `inference.generate@1` and
+  `inference.embed@1`, with input and output schemas and a conformance suite
+  like any other.
+- A node binds each inference profile (`light`, `standard`, `heavy`) to an
+  inference endpoint connection. The router resolves the profile a step
+  declares to that binding; with no binding, inference is unavailable and
+  the task follows its non-AI path.
+- `api/llm.py` selects one provider for the whole process
+  (`LUMINA_LLM_PROVIDER`). Its provider adapters stay; the global setting is
+  replaced by binding resolution.
+- Permission to call an inference endpoint grants nothing else: no records,
+  MCP servers, capability contracts, pack functions, tool execution, or
+  administrative operations.
 
 ## Sandbox-first tool verification
 

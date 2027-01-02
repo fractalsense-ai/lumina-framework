@@ -1,7 +1,7 @@
 ---
 title: "WS12. Input hygiene and interpreter retirement"
-version: 0.1.0
-last_updated: 2026-12-29
+version: 0.2.0
+last_updated: 2027-01-02
 ---
 
 # WS12. Input hygiene and interpreter retirement
@@ -42,4 +42,6 @@ step.
 | SLM admin-command parser (`slm_parse_admin_command`) and the command-interpreter spec | WS14 catalog operations called from forms, or proposed by the assistant as task-loop steps and validated against the operation's input schema. | Every operation in `admin-operations.yaml` exists in the catalog, and the web client no longer sends free-text admin commands. |
 
 Scoped routing (WS2) stays; it selects which pack and module context to load,
-not what the model does.
+not what the model does. spaCy and MiniLM remain its routing and retrieval
+layer (`core/nlp.py`); only the pre-pass use retires. No generative model
+pre-processes input, and installing an inference runtime does not add one.

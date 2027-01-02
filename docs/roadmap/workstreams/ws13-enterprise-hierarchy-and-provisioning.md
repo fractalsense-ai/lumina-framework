@@ -1,7 +1,7 @@
 ---
 title: "WS13. Enterprise hierarchy and provisioning"
-version: 0.4.0
-last_updated: 2026-12-31
+version: 0.5.0
+last_updated: 2027-01-02
 ---
 
 # WS13. Enterprise hierarchy and provisioning
@@ -82,6 +82,9 @@ Decided in the [package model](../README.md#package-model):
   resources; the [WS5 router](ws05-governed-mcp-capabilities.md#connection-records-and-routing)
   only reads them. Managing the instance is IT
   authority at that node; it does not grant access to the instance's data.
+- Inference deployments are service instances and inference endpoints are
+  connections, owned, shared, and revoked the same way
+  ([inference resources](../README.md#inference-resources)).
 - A node may bind capabilities to a connection owned by an ancestor only when
   the owner explicitly shares it down the subtree. Example: central IT shares
   its ERPNext with the c-store unit, while the casino unit binds its own
@@ -131,7 +134,7 @@ These are separate mechanisms and must not be merged:
 |---|---|
 | Multi-installation fleet | Separate spoke installations that register with the hub, report health, and receive signed configuration. Start after WS13 works in a single deployment. |
 | Lifecycle management | Staged rollout of App Pack and configuration versions by site, drift detection against the template, and rollback. Prefer Git-backed, signed configuration history. |
-| Service lifecycle runner | Runs a service package's installer in isolation, outside the Framework process, with least privilege and secrets resolved only by the runner. Starts after WS13 and WS14. See the [package model](../README.md#package-model). |
+| Service lifecycle runner | Runs a service package's installer in isolation, outside the Framework process, with least privilege and secrets resolved only by the runner. It also collects host facts on local or authorized remote targets for the compatibility assessment. Starts after WS13 and WS14. See the [package model](../README.md#package-model). |
 | Data synchronization | Keep synchronization in connectors and MCP services, with the system of record winning. Add reusable sync helpers only once two consumers need them. |
 | Learning engine | Built as an App Pack. The Framework supplies page context, competency fields in the user profile, and sandbox practice environments. Demographic data is opt-in through the consent mechanism. |
 | Developer experience | Pack scaffolding, local sandbox runs, and a published "time to first working integration" metric, measured in WS7. |

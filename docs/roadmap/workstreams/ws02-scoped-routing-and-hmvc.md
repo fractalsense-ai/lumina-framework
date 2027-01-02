@@ -1,7 +1,7 @@
 ---
 title: "WS2. Scoped routing and HMVC"
-version: 0.1.0
-last_updated: 2026-12-29
+version: 0.2.0
+last_updated: 2027-01-02
 ---
 
 # WS2. Scoped routing and HMVC
@@ -25,3 +25,4 @@ Roadmap part: [Platform runtime](../README.md#platform-runtime). See the [workst
 | Pack glossary source | `pack.json` may declare `routing.glossary_source`, a JSON physics file inside the pack. The `system` pack points to `modules/system-core/domain-physics.json`, so its glossary stays routable. Paths outside the pack are rejected. |
 | Pack manifest format | `pack.yaml` becomes `pack.json`, validated against `standards/pack-manifest-schema-v1.json` with `jsonschema`, which becomes a runtime dependency. The custom YAML loader dropped every key after a folded block scalar, so `pack.yaml` routing and `default_module` declarations were unreliable. |
 | HMVC and selective activation | WS2 integrates pack/module layout validation, selected-pack module glossary discovery, and lazy module/route activation. Pack and module contracts use JSON Schema; WS8 handles the remaining configuration formats. Module discovery does not grant authorization, and activation follows the existing access gate. |
+| spaCy and MiniLM | Kept as the deterministic routing and retrieval layer: `core/nlp.py` (`classify_domain`, `search_domain`, spaCy tokenization) and the MiniLM vector stores. WS12 retires only the NLP pre-pass. No generative model pre-processes input. |
