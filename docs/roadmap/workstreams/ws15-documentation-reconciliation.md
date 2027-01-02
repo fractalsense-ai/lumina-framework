@@ -13,8 +13,8 @@ Roadmap part: [Scope](../README.md#scope). See the [workstream index](../README.
 | Status | Planned. The audit below is complete; no document has been changed or removed yet. |
 | Phases | 1–7 (front door and removals now; rewrites land with their workstreams) |
 | Depends on | WS0 |
-| First deliverable | Authority scaffolding: the `status` and `owner` frontmatter rule, `docs/history/`, and the documentation drift check. |
-| Done when | No broken links; every document declares `status` and `owner`; retired terms appear only in `docs/history/` or in transitional documents on the shrinking allowlist; the front door (README, CONTRIBUTING, GOVERNANCE, SECURITY, CHANGELOG, issue templates) describes the current Framework; every Rewrite and Consolidate below has closed with its workstream. |
+| First deliverable | Authority scaffolding: the `status` and `owner` frontmatter rule, `docs/history/`, the documentation drift check with its baseline, and the on-demand documentation inventory. |
+| Done when | The [drift baseline](#drift-checks-and-baseline) is empty: no broken links, every document declares `status` and `owner`, and retired terms appear only in `docs/history/`; the front door (README, CONTRIBUTING, GOVERNANCE, SECURITY, CHANGELOG, issue templates) describes the current Framework; every Rewrite and Consolidate below has closed with its workstream. |
 
 Much of the documentation predates the current architecture: it was written
 while Lumina was a learning project, before the Framework scope, package
@@ -83,7 +83,7 @@ current behavior until then).
 | `SECURITY.md` | Update | current | WS3 | Now | Good structure, stale vocabulary: D.S.A. orchestrator, domain pack, `orchestrator-system-prompt-v1.md`. The threat model should add lease bypass, capability escalation, inference-grant escalation and connection administration. |
 | `CODE_OF_CONDUCT.md` | Keep | current | — | — | Project-neutral. |
 | `CHANGELOG.md` | Rewrite (reset) | current | WS15 | Now | Reset to a single "Unreleased — Framework restoration" section. The signal-era entries describe removed features and a missing specification track; Git history keeps them. |
-| `.github/copilot-instructions.md` | Keep | current | WS0 | — | Rewritten in #118. |
+| `.github/copilot-instructions.md` | Update | current | WS15 | PR 2 | Rewritten in #118. Once the [inventory](#documentation-inventory) exists, tell agents to query it before loading whole documents. |
 | `.github/pull_request_template.md` | Keep | current | WS0 | — | Rewritten in #118. |
 | `.github/instructions/architecture-review.instructions.md` | Update | current | WS15 | Now | Added in #118. Add the rule that `docs/history/` never justifies a design. |
 | `.github/ISSUE_TEMPLATE/bug_report.md` | Rewrite | current | WS15 | Now | Generic defaults. Ask for the affected component, steps, System Log excerpt and workstream. |
@@ -260,8 +260,8 @@ Excluding the canonical roadmap, its workstreams and the slices.
 
 | Verdict | Count |
 |---|---|
-| Keep | 24 |
-| Update | 39 |
+| Keep | 23 |
+| Update | 40 |
 | Rewrite | 34 |
 | Consolidate | 14 |
 | Archive | 4 |
@@ -310,13 +310,72 @@ About a quarter of the changes (Remove, Archive and the Now updates) need no cod
 7. **History never guides.** `docs/history/` carries a banner. The review
    guide and Copilot instructions say historical docs never justify a
    design.
-8. **Automated drift checks** (a test in `tests/`):
-   - repo-wide relative-link and anchor check;
-   - frontmatter presence (`version`, `last_updated`, `status`, `owner`);
-   - a retired-term lint outside `docs/history/` (SLM pre-interpreter, turn
-     interpreter, D.S.A., model pack, domain pack, role tiers, neuro-symbolic,
-     MANIFEST, YAML config), with an allowlist that shrinks as
-     transitional docs are rewritten.
+8. **Drift is checked automatically**, against a baseline that only
+   shrinks. See [drift checks and baseline](#drift-checks-and-baseline).
+9. **A workstream is not complete until its documentation is reconciled.**
+   Its "done when" evidence includes:
+   - every document it owns has left `transitional` status (rewritten,
+     consolidated, archived, or removed as classified here) and lost its
+     banner;
+   - no drift-baseline entries remain for the documents it owns;
+   - the inventory query for the workstream
+     (`--owner WSn --status transitional`) returns nothing.
+
+### Drift checks and baseline
+
+One test in `tests/` runs three checks over every project-maintained
+document:
+
+- relative links and anchors resolve;
+- frontmatter declares `version`, `last_updated`, `status`, and `owner`;
+- retired terms do not appear outside `docs/history/`: SLM pre-interpreter,
+  turn interpreter, D.S.A., model pack, domain pack, role tiers,
+  neuro-symbolic, MANIFEST, and YAML configuration.
+
+Turning these on strictly would fail every unrelated PR: 135 broken links
+exist today, and no document declares `status` or `owner` yet. So the test
+runs against a committed baseline:
+
+- **Baseline file.** `tests/fixtures/docs-drift-baseline.json` lists each
+  existing violation as file, check, and target (the link target, missing
+  field, or term). Entries are keyed without line numbers, so unrelated
+  edits do not churn the baseline.
+- **No new violations.** The test fails on any violation not in the
+  baseline.
+- **Only shrinks.** The test also fails when a baseline entry no longer
+  occurs, so the PR that fixes a violation removes its entry. The baseline
+  gains entries only in the PR that introduces the check; adding one later
+  is a review finding that needs a stated reason.
+- **Reaches zero.** Each workstream clears the entries for the documents it
+  owns before it completes (rule 9). WS15 is done when the baseline is
+  empty; the test then runs without one.
+
+### Documentation inventory
+
+Agents and contributors should be able to find the right document without
+loading whole files. `scripts/docs_inventory.py` builds a machine-readable
+inventory **on demand** from frontmatter and links:
+
+| Field | Source |
+|---|---|
+| `path`, `title` | File path; frontmatter `title` or the first heading. |
+| `version`, `last_updated`, `status`, `owner` | Frontmatter. |
+| `depends_on` | Frontmatter, where a document declares it (optional). |
+| `links`, `schemas` | Derived: outbound document links and `standards/*.json` references. |
+| `linked_by` | Derived: reverse links, so a reader can see what depends on a document. |
+| `violations` | Derived: the document's current drift-check findings. |
+
+- It prints JSON to stdout (or `--output <path>`) and filters by
+  `--status`, `--owner`, and `--path`. For example,
+  `--owner WS13 --status transitional` lists what WS13 must still
+  reconcile.
+- The output shape is published as a JSON Schema in `standards/`, like
+  other Framework records.
+- **Never committed.** There is no stored inventory, no hashes, and no
+  regeneration step, so it cannot go stale the way `docs/MANIFEST.yaml`
+  did. Frontmatter and Git remain the record; the inventory is a view.
+- The drift-check test and the inventory use the same parser, so they
+  cannot disagree.
 
 ---
 
@@ -401,7 +460,7 @@ screenshots.
 | # | PR | Depends on | Code? |
 |---|---|---|---|
 | 1 | This workstream and its roadmap entry; the audit's Documentation section becomes a link here. | #117 | No |
-| 2 | Authority scaffolding: `status` and `owner` frontmatter rule in the versioning policy, `docs/history/` with banner, the drift-check test (with a baseline allowlist), the docs map. | 1 | Test only |
+| 2 | Authority scaffolding: `status` and `owner` frontmatter rule in the versioning policy, `docs/history/` with banner, the drift-check test and its baseline, the inventory script and its output schema, the Copilot instructions pointer, the docs map. | 1 | Script and test |
 | 3 | Front door: README rewrite, CONTRIBUTING, GOVERNANCE split, SECURITY, issue templates, CHANGELOG. | 1 | No |
 | 4 | Remove and archive: the 13 Remove docs without code coupling and the 4 Archive docs; transitional banners on Rewrite docs. | 2 | No |
 | 5 | Broken links and standards renderings: `5-standards` index and `lumina-core`, system-log, formats, concepts. | 2 | No |
@@ -420,3 +479,6 @@ screenshots.
 | D4 | Where this plan lives | This workstream (WS15), in its own PR after #117. |
 | D5 | CHANGELOG | Reset to a single restoration section; Git history keeps the earlier entries. |
 | D6 | API and operation references | Generated from the OpenAPI schema and the operation catalog (WS14), not hand-written. |
+| D7 | Workstream completion | A workstream is complete only when the documents it owns are reconciled and have no baseline entries (rule 9). |
+| D8 | Enforcement | Baseline-aware: no new violations, the baseline only shrinks, and WS15 ends at zero. |
+| D9 | Documentation inventory | Generated on demand from frontmatter and links; never committed. |

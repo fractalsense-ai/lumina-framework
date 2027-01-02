@@ -113,8 +113,10 @@ that keep documentation from drifting away from this roadmap.
 
 Each workstream starts from the current Framework `main`, lands in small
 reviewable PRs, and records the commands and results that satisfy its exit
-evidence. A workstream may run in parallel with others once its dependencies
-are satisfied. Phases refer to the [delivery phases](#delivery-phases).
+evidence. A workstream is not complete until the documents it owns are
+reconciled ([WS15 rule 9](workstreams/ws15-documentation-reconciliation.md#authority-and-ownership-rules)).
+A workstream may run in parallel with others once its dependencies are
+satisfied. Phases refer to the [delivery phases](#delivery-phases).
 
 | Workstream | Part | Status | Phases | Depends on |
 |---|---|---|---|---|
@@ -698,5 +700,8 @@ Decided:
   moved as each is next touched. Historical material lives in `docs/history/`
   and never guides development. The D.S.A. label is retired. The CHANGELOG is
   reset to a single restoration section, and API and operation references
-  are generated
+  are generated. A workstream is complete only when the documents it owns
+  are reconciled. Drift checks run against a baseline of existing
+  violations that only shrinks, and a documentation inventory is generated
+  on demand from frontmatter, never committed
   ([WS15](workstreams/ws15-documentation-reconciliation.md#decisions)).
