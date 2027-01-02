@@ -1,13 +1,13 @@
 ---
-version: 1.3.0
-last_updated: 2026-03-30
+version: 1.3.1
+last_updated: 2026-12-30
 ---
 
 # SLM Compute Distribution
 
-**Version:** 1.3.0  
+**Version:** 1.3.1  
 **Status:** Active  
-**Last updated:** 2026-03-30  
+**Last updated:** 2026-12-30  
 
 ---
 
@@ -191,7 +191,7 @@ An enterprise deployment may run a small cluster of local SLMs behind a load bal
 
 ## F. Configuration in System Physics
 
-The `slm_config` block in `system-physics.yaml` controls SLM behaviour system-wide:
+The `slm_config` block in `system-physics.json` controls SLM behaviour system-wide:
 
 ```yaml
 slm_config:

@@ -1,13 +1,13 @@
 ---
-version: 1.1.0
-last_updated: 2026-04-16
+version: 1.1.1
+last_updated: 2026-12-30
 ---
 
 # Prompt Packet Assembly
 
-**Version:** 1.1.0
+**Version:** 1.1.1
 **Status:** Active
-**Last updated:** 2026-04-16
+**Last updated:** 2026-12-30
 
 ---
 
@@ -199,6 +199,6 @@ This boundary is not an accident. The domain authority does not want the student
 - [`docs/7-concepts/nlp-semantic-router.md`](nlp-semantic-router.md) — Tier 1 domain classification and Tier 2 anchor extraction
 - [`docs/7-concepts/slm-compute-distribution.md`](slm-compute-distribution.md) — SLM compute distribution: Librarian, Physics Interpreter, Command Translator
 - [`standards/prompt-contract-schema-v1.json`](../../standards/prompt-contract-schema-v1.json) — JSON schema for the assembled prompt contract
-- [`specs/global-system-prompt-v1.md`](../../specs/global-system-prompt-v1.md) — Global Base Prompt specification (rendered view; source of truth is `cfg/system-physics.yaml`)
-- [`cfg/system-physics.yaml`](../../cfg/system-physics.yaml) — system physics: source of truth for global-layer rules and hash
+- [`specs/global-system-prompt-v1.md`](../../specs/global-system-prompt-v1.md) — Global Base Prompt specification (rendered view; source of truth is `system-physics.json`)
+- [`system-physics.json`](../../model-packs/system/cfg/system-physics.json) — system physics: source of truth for global-layer rules and hash
 - [`standards/lumina-core-v1.md`](../../standards/lumina-core-v1.md) — provenance metadata fields in System Log TraceEvents; system physics hash injection

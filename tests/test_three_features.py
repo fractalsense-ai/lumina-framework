@@ -340,6 +340,14 @@ class TestSystemIdentityConfig:
         note = data["system_identity"]["disambiguation_note"]
         assert "immersion" in note.lower()
 
+    @pytest.mark.unit
+    def test_system_physics_json_conforms_to_schema(self) -> None:
+        import jsonschema
+
+        data = json.loads((_REPO_ROOT / "model-packs" / "system" / "cfg" / "system-physics.json").read_text(encoding="utf-8"))
+        schema = json.loads((_REPO_ROOT / "standards" / "system-physics-schema-v1.json").read_text(encoding="utf-8"))
+        jsonschema.validate(data, schema)
+
 
 class TestDepartmentTag:
     """department property is in the domain-physics schema and tagged modules."""

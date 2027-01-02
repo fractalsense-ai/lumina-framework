@@ -1,6 +1,6 @@
 ---
-version: "1.1.0"
-last_updated: "2026-03-09"
+version: "1.1.1"
+last_updated: "2026-12-30"
 ---
 
 > **Archive note:** Paths and behavior examples for retired vertical packs in this document describe historical implementations, not active framework packs. Their source is preserved in the [`archive/learning-verticals-2026-12` tag](https://github.com/fractalsense-ai/lumina-framework/tree/archive/learning-verticals-2026-12).
@@ -8,9 +8,9 @@ last_updated: "2026-03-09"
 
 # Domain Authority Roles — Project Lumina
 
-**Version:** 1.1.0  
+**Version:** 1.1.1  
 **Status:** Active  
-**Last updated:** 2026-03-09
+**Last updated:** 2026-12-30
 
 ---
 
@@ -182,7 +182,6 @@ For the full specification, see [`../specs/rbac-spec-v1.md`](../specs/rbac-spec-
 ## References
 
 - [`GOVERNANCE.md`](../GOVERNANCE.md) — fractal authority structure
-- [`meta-authority-policy-template.yaml`](meta-authority-policy-template.yaml) — Meta Authority policy
 - [`../specs/rbac-spec-v1.md`](../specs/rbac-spec-v1.md) — RBAC specification
 - [`../standards/rbac-permission-schema-v1.json`](../standards/rbac-permission-schema-v1.json) — permission schema
 - [`../standards/role-definition-schema-v1.json`](../standards/role-definition-schema-v1.json) — role definition schema

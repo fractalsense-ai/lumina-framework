@@ -1,7 +1,7 @@
 ---
 title: "WS6. Governed task loop and PPA"
-version: 0.1.0
-last_updated: 2026-12-29
+version: 0.2.0
+last_updated: 2027-01-02
 ---
 
 # WS6. Governed task loop and PPA
@@ -54,6 +54,12 @@ Loop rules:
   whether the completion criteria are met.
 - **Model plans:** a plan the model writes is stored as a revisable
   observation, never as a contract.
+- **Inference:** a step that needs the model declares an inference profile,
+  and Lumina resolves it through the node's bindings
+  ([inference resources](../README.md#inference-resources)). Deterministic
+  workflows never call a model. When no inference is bound, the task runs
+  its deterministic path and forms, and steps that need reasoning go to a
+  person instead.
 
 ## Task workspace and memory
 

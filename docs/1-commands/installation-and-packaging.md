@@ -1,13 +1,13 @@
 ---
-version: 2.0.0
-last_updated: 2026-12-29
+version: 2.0.1
+last_updated: 2026-12-30
 ---
 
 # installation-and-packaging(1)
 
-**Version:** 2.0.0
+**Version:** 2.0.1
 **Status:** Active
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 ---
 
@@ -495,7 +495,7 @@ Computes the canonical SHA-256 of `cfg/system-physics.json` and writes a
 (`$LUMINA_LOG_DIR/system/system.jsonl`). Safe to run multiple times — idempotent
 if the hash is already committed.
 
-Run this whenever `cfg/system-physics.yaml` is edited and recompiled. The server
+Run this whenever `system-physics.json` is edited. The server
 will refuse to start until the active hash is committed.
 
 The System Log directory is resolved from the `-LogDir` parameter, then from

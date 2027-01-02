@@ -1,6 +1,6 @@
 {
   "id": "system/lumina/conversational-interface/v1",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "meta_authority_id": "root",
   "conforms_to": "lumina-core-v1.0.0",
   "description": "System-layer physics for the Project Lumina Conversational Interface. Defines the invariants the CI must always uphold, the bounded automated responses for violations, and the escalation path to the Meta Authority. These rules are unconditional — they apply before any domain contract is loaded and cannot be overridden by domain configuration.\n",
@@ -185,7 +185,7 @@
     },
     {
       "term": "system_physics",
-      "definition": "The machine-readable policy layer governing the Conversational Interface unconditionally — before and regardless of which domain is active. Stored in cfg/system-physics.yaml (source) and cfg/system-physics.json (compiled runtime form).",
+      "definition": "The machine-readable policy layer governing the Conversational Interface unconditionally — before and regardless of which domain is active. Stored in model-packs/system/cfg/system-physics.json and validated against standards/system-physics-schema-v1.json.",
       "aliases": [
         "system physics",
         "global physics",
@@ -301,7 +301,7 @@
         "domain_pack",
         "domain_physics"
       ],
-      "example_in_context": "The admin for a pack may update the escalation thresholds in domain-physics.yaml; the change must be committed to the System Logs before it takes effect."
+      "example_in_context": "The admin for a pack may update the escalation thresholds in domain-physics.json; the change must be committed to the System Logs before it takes effect."
     },
     {
       "term": "meta_authority",
